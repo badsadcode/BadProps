@@ -295,29 +295,40 @@ internal static class Storage
         Settings = [Setting.Choice("lid", "Lid", new("closed", "Nailed shut"), new("open", "Open", 2)), Setting.Choice("inside", "Inside", new("empty", "Empty"), new("linen", "Cloth", 2)), Setting.Switch("braced", "Cross braces", false), Common.Wood, Common.Cloth],
         Make = m =>
         {
-            float x = m.W / 2, z = m.D / 2, h = m.H, frame = Math.Clamp(MathF.Min(m.W, h) * 0.13f, 0.035f, 0.11f), sunk = MathF.Min(0.018f, frame * 0.35f);
             bool open = m.Choice("lid") == "open";
-            int boards = Math.Clamp((int)MathF.Round(h / 0.15f), 2, 5);
-            if (m.Level == 2) { m.Block(m.Boards, new(-x, 0, -z), new(x, h, z), hide: Faces.Bottom, grain: 0); return; }
-            // Boards inside a frame, on all four sides.
-            for (int side = 0; side < 4; side++)
-            {
-                float half = side % 2 == 0 ? x : z, far = side % 2 == 0 ? z : x;
-                m.At(Matrix4x4.CreateRotationY(side * MathF.PI / 2), () =>
-                {
-                    m.Planking(new(-half + frame, frame, far - sunk - 0.012f), new(half - frame, h - frame, far - sunk), 0, 1, boards, 0.006f, Edges.Front, Faces.Back | Faces.Left | Faces.Right | Faces.Bottom | Faces.Top);
-                    Maker.Sides(s => m.Block(m.Wood, new(s * (half - frame / 2) - frame / 2, 0, far - sunk - 0.012f), new(s * (half - frame / 2) + frame / 2, h, far), 0.007f, Edges.Front, Faces.Back | Faces.Bottom, 1));
-                    foreach (int t in (int[])[0, 1]) m.Block(m.Wood, new(-half + frame, t * (h - frame), far - sunk - 0.012f), new(half - frame, t * (h - frame) + frame, far), 0.007f, Edges.Front, Faces.Back | Faces.Left | Faces.Right | (t == 0 ? Faces.Bottom : Faces.None), 0);
-                    if (m.On("braced")) m.Beam(m.Wood, new(-half + frame, frame, far - sunk / 2), new(half - frame, h - frame, far - sunk / 2), Vector3.UnitZ, frame * 0.8f, sunk * 0.9f, 0.004f, Edges.Top, Faces.Bottom | Faces.Left | Faces.Right);
-                    if (m.Close && !m.On("braced")) foreach (int s in (int[])[-1, 1]) foreach (int t in (int[])[0, 1]) m.Stud(m.Iron, new(s * (half - frame / 2), t == 0 ? frame / 2 : h - frame / 2, far), Vector3.UnitZ, 0.007f);
-                });
-            }
-            float inner = 0.012f + sunk;
+            Case(m, m.Size, open, m.On("braced"));
+            float inner = 0.012f + Sunk(m.Size), x = m.W / 2, z = m.D / 2, h = m.H;
             if (open) Hollow(m, new(-x + inner, 0.02f, -z + inner), new(x - inner, h - 0.004f, z - inner), m.Wood.Shade(0.65f), m.Choice("inside"));
-            else m.Planking(new(-x + sunk, h - sunk, -z + sunk), new(x - sunk, h - 0.003f, z - sunk), 0, 2, Math.Clamp((int)MathF.Round(m.D / 0.15f), 2, 6), 0.006f, Edges.Top, Faces.Bottom);
             if (open) m.Use("open", new(0, h, 0), Vector3.UnitZ); else m.Holds(new(0, h, 0), m.W, m.D, 1);
         },
     };
+
+    private static float Frame(Vector3 size) => Math.Clamp(MathF.Min(size.X, size.Y) * 0.13f, 0.035f, 0.11f);
+    /// <summary>How far the boards lie behind the frame.</summary>
+    private static float Sunk(Vector3 size) => MathF.Min(0.018f, Frame(size) * 0.35f);
+
+    /// <summary>Boards inside a frame on all four sides, and a lid unless it is open.</summary>
+    /// <param name="simple">For one of several: its boards stay in the texture whatever the detail.</param>
+    internal static void Case(Maker m, Vector3 size, bool open, bool braced, bool simple = false)
+    {
+        float x = size.X / 2, z = size.Z / 2, h = size.Y, frame = Frame(size), sunk = Sunk(size);
+        int boards = simple ? 1 : Math.Clamp((int)MathF.Round(h / 0.15f), 2, 5);
+        if (m.Level == 2) { m.Block(m.Boards, new(-x, 0, -z), new(x, h, z), hide: Faces.Bottom, grain: 0); return; }
+        // Boards inside a frame, on all four sides.
+        for (int side = 0; side < 4; side++)
+        {
+            float half = side % 2 == 0 ? x : z, far = side % 2 == 0 ? z : x;
+            m.At(Matrix4x4.CreateRotationY(side * MathF.PI / 2), () =>
+            {
+                m.Planking(new(-half + frame, frame, far - sunk - 0.012f), new(half - frame, h - frame, far - sunk), 0, 1, boards, 0.006f, Edges.Front, Faces.Back | Faces.Left | Faces.Right | Faces.Bottom | Faces.Top, m.Boards);
+                Maker.Sides(s => m.Block(m.Wood, new(s * (half - frame / 2) - frame / 2, 0, far - sunk - 0.012f), new(s * (half - frame / 2) + frame / 2, h, far), 0.007f, Edges.Front, Faces.Back | Faces.Bottom, 1));
+                foreach (int t in (int[])[0, 1]) m.Block(m.Wood, new(-half + frame, t * (h - frame), far - sunk - 0.012f), new(half - frame, t * (h - frame) + frame, far), 0.007f, Edges.Front, Faces.Back | Faces.Left | Faces.Right | (t == 0 ? Faces.Bottom : Faces.None), 0);
+                if (braced) m.Beam(m.Wood, new(-half + frame, frame, far - sunk / 2), new(half - frame, h - frame, far - sunk / 2), Vector3.UnitZ, frame * 0.8f, sunk * 0.9f, 0.004f, Edges.Top, Faces.Bottom | Faces.Left | Faces.Right);
+                if (m.Close && !braced && !simple) foreach (int s in (int[])[-1, 1]) foreach (int t in (int[])[0, 1]) m.Stud(m.Iron, new(s * (half - frame / 2), t == 0 ? frame / 2 : h - frame / 2, far), Vector3.UnitZ, 0.007f);
+            });
+        }
+        if (!open) m.Planking(new(-x + sunk, h - sunk, -z + sunk), new(x - sunk, h - 0.003f, z - sunk), 0, 2, simple ? 1 : Math.Clamp((int)MathF.Round(size.Z / 0.15f), 2, 6), 0.006f, Edges.Top, Faces.Bottom, m.Boards);
+    }
 
     public static readonly PropType Sacks = new("sacks", "Sacks", Category.Storage)
     {
@@ -342,7 +353,7 @@ internal static class Storage
         },
     };
 
-    private static void Sack(Maker m, float r, float h, float turn, string? inside, bool lying = false)
+    internal static void Sack(Maker m, float r, float h, float turn, string? inside, bool lying = false)
     {
         // Heavy at the bottom, squarish where it is full, folds where it is tied. It leans a little, each one its own way.
         float lean = lying ? 0 : 0.10f * r;

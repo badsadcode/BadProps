@@ -198,6 +198,36 @@ public sealed partial class Maker
         }));
     }
 
+    /// <summary>Charcoal glowing in the middle, as on a forge. Like <see cref="Fire"/> without the logs, and with small flames.</summary>
+    public void Coals(Vector3 at, float radius, float height, int burning, float range, Vector3? facing = null)
+    {
+        var random = Random("coals");
+        float heap = radius * 0.42f;
+        At(at.X, at.Y, at.Z, () =>
+        {
+            Lathe(new(Bands.Soot, new(1.9f, 1.8f, 1.75f)), [(radius, 0), (radius * 0.72f, heap * 0.7f), (0, heap)], 9, crease: 60, heap: true, warp: p => new(p.X, p.Y * (0.9f + 0.1f * MathF.Sin(p.X * 40 + p.Z * 31)), p.Z));
+            if (burning > 0) Lathe(new(Bands.Embers, Vector3.One), [(radius * 0.60f, heap * 0.72f), (radius * 0.34f, heap * 1.12f), (0, heap * 1.18f)], 8, crease: 80, heap: true);
+        });
+        Shine("fire", at + new Vector3(0, heap * 1.5f, 0), burning == 0 ? Vector3.Zero : new Vector3(1, 0.45f, 0.15f) * (burning == 2 ? 1 : 0.4f), burning == 0 ? 0 : range, facing);
+        if (burning < 2) return;
+        Loose("fire", at, () => At(at.X, at.Y + heap * 0.9f, at.Z, () =>
+        {
+            for (int i = 0; i < (Close ? 3 : 1); i++)
+            {
+                float a = i * 2.2f + random.Next(), far = i == 0 ? 0 : radius * 0.30f, tall = (height - heap) * (i == 0 ? 1 : random.Between(0.5f, 0.75f));
+                Always(() => Tongue(new(MathF.Sin(a) * far, 0, MathF.Cos(a) * far), tall, tall * 0.24f, i % 2 == 0 ? 0.1f : -0.1f, 5, a));
+            }
+        }));
+    }
+
+    /// <summary>An iron pot with stew, hanging from its handle. Its top is 2.13 times <paramref name="r"/> above <paramref name="at"/>. A node of its own.</summary>
+    public void Kettle(Vector3 at, float r) => Loose("kettle", at + new Vector3(0, r * 2, 0), () => At(at.X, at.Y, at.Z, () =>
+    {
+        Lathe(Iron, [(r * 0.25f, 0), (r * 0.80f, r * 0.24f), (r, r * 0.72f), (r * 0.86f, r * 1.22f), (r * 0.98f, r * 1.34f), (r * 0.80f, r * 1.32f), (r * 0.74f, r * 1.05f)], 11, crease: 50);
+        Lathe(new(Bands.Clay, new(0.66f, 0.48f, 0.32f)), [(r * 0.80f, r * 1.1f), (0, r * 1.12f)], 8);
+        At(0, r * 1.28f, 0, () => Bail(Iron, r * 0.94f, r * 0.85f, 0.007f));
+    }));
+
     // ---------------------------------------------------------------- stone
 
     /// <summary>One hewn stone. No two are quite alike.</summary>

@@ -1,10 +1,10 @@
 # BadProps
 
-Makes game-ready props: furniture, containers, lamps, fires. For any era, although nearly everything so far is medieval. One recipe and one seed always give the same files, byte for byte.
+Makes game-ready props: furniture, containers, lamps, fires, and what stands in smithies and on quays. For any era, although nearly everything so far is medieval. One recipe and one seed always give the same files, byte for byte.
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-This is the first slice: the core, 21 medieval types and one or two small ones from each other era, to show that the core does not mind.
+There are 58 types: 55 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -40,7 +40,7 @@ badprops set examples/cottage.set.json --out props
 | `chest_collision.glb` | A box or two. With `--godot` it is inside the model and Godot makes a static body of it. |
 | `chest.prop.json` | Size, triangles, distances for the levels, how parts move, and the recipe that makes it again. |
 
-One opaque material per file with colour, normal, roughness and glow. `--shared` writes one texture page beside the models that all props of the era use. Fires and candles say where their light is, seats where one sits.
+One opaque material per file with colour, normal, roughness and glow. The model's root has the name of the prop, with `_prop` added to a name such as `wagon_wheel`, whose end Godot would take for an order to make a vehicle's wheel. `--shared` writes one texture page beside the models that all props of the era use. Fires and candles say where their light is, seats where one sits.
 
 ## Fires
 
@@ -61,6 +61,20 @@ The same rooms from BadVillages in Godot, on the left with its own pieces, on th
 | Tavern | 3756 | 7259 | 3484 |
 
 Triangles of the furniture that BadProps can make. So close by it costs two to two and a half times as much, and about the same from 6 times its own size on, where the second level takes over.
+
+## Smithy and harbour
+
+![Forge, fire pit, anvil, bellows, grindstone, workbench, two racks, trough, rope, fish, lobster pot, nets, bedding, book and chart](docs/images/smithy_and_harbour.jpg)
+
+A smithy from BadVillages with its own pieces, and with all 13 places filled: 1604 triangles become 3298 close by and 1926 from the middle distance.
+
+![The village's smithy on the left, BadProps on the right](docs/images/smithy.jpg)
+
+## Farm and yard
+
+![Stacks of barrels, crates, sacks, wood and timber, jars, grain, fish, lobster pots, hay, loose straw, manger, ladder, well, cart, wheel and hitching rail](docs/images/farm_and_yard.jpg)
+
+`loose_straw` lies flat on the floor of a barn or in front of it, from a few stalks (54 triangles) to a thin patch (405). The stalks are real shapes, because the one material is opaque.
 
 ## Other eras
 

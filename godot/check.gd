@@ -84,7 +84,7 @@ func _part(model: Node3D, id: String, part: String, moves: Dictionary) -> void:
 	if node == null: _expect(false, "%s has no node %s" % [id, part]); return
 	_expect(node.get_meta("extras", {}).has("moves"), "%s: %s does not say how it moves" % [id, part])
 	var before := _count(node).box as AABB
-	if moves.kind == "turn": node.rotate(_vector(moves.axis).normalized(), deg_to_rad(moves.max))
+	if moves.kind == "turn": node.rotate(_vector(moves.axis).normalized(), deg_to_rad(minf(moves.max, 180))) # a wheel that turns all the way would be back where it was
 	else: node.position += _vector(moves.axis) * moves.max
 	var after := (node.global_transform * (node as MeshInstance3D).get_aabb()) as AABB
 	_expect(after.get_center().distance_to(before.get_center()) > 0.02, "%s: %s does not move" % [id, part])

@@ -114,7 +114,7 @@ public static class Exporter
             {
                 var parts = prop.Levels[level].Parts;
                 if (!options.MovingParts && parts.Count > 1) parts = [Prop.Merge(parts)];
-                int root = glb.Node(id, null, extras: new JsonObject { ["prop"] = Slot.Describe(prop) });
+                int root = glb.Node(NodeName(id), null, extras: new JsonObject { ["prop"] = Slot.Describe(prop) });
                 foreach (var part in parts)
                 {
                     int mesh = glb.Mesh(props.Count > 1 ? $"{id}_{part.Name}" : part.Name, part.Mesh.On(atlas), part.Mesh.Indices, material);
@@ -127,9 +127,14 @@ public static class Exporter
         }
         if (!options.Collision) return;
         var solids = new Glb();
-        foreach (var (id, prop) in props) Solids(solids, solids.Node(id, null), id, prop, "");
+        foreach (var (id, prop) in props) Solids(solids, solids.Node(NodeName(id), null), id, prop, "");
         output.Write(name + "_collision.glb", solids.Build());
     }
+
+    /// <summary>Godot takes the end of some names as an order: a wagon_wheel would become the wheel of a vehicle and lose what it says about itself.</summary>
+    internal static string NodeName(string id) => _orders.Contains(id[(id.LastIndexOfAny(['_', '-', '$']) + 1)..].ToLowerInvariant()) && id.IndexOfAny(['_', '-', '$']) >= 0 ? id + "_prop" : id;
+
+    private static readonly HashSet<string> _orders = ["wheel", "vehicle", "col", "colonly", "convcol", "convcolonly", "rigid", "navmesh", "occ", "occonly", "noimp", "loop", "cycle"];
 
     private static (Vector3 At, Quaternion Turn) Rest(PropPart part) => part.Motion switch
     {

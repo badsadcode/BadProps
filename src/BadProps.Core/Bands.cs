@@ -33,10 +33,10 @@ public static class Bands
         Iron = new("iron", 64, 0.8f, 0.08f, PaintIron),
         Metal = new("metal", 32, 0.8f, 0.05f, PaintMetal),
         Stone = new("stone", 128, 1.6f, 0.24f, PaintStone),
-        Rubble = new("rubble", 192, 1.6f, 0.6f, PaintRubble),
+        Rubble = new("rubble", 160, 1.6f, 0.6f, PaintRubble),
         Brick = new("brick", 160, 1.6f, 0.5f, PaintBrick, 7),
         Plaster = new("plaster", 96, 1.6f, 0.4f, PaintPlaster),
-        Tiles = new("tiles", 96, 1.6f, 0.2f, PaintTiles, 1, false, true),
+        Tiles = new("tiles", 64, 1.6f, 0.2f, PaintTiles, 1, false, true),
         Glaze = new("glaze", 64, 0.8f, 0.16f, PaintGlaze),
         Clay = new("clay", 64, 0.8f, 0.16f, PaintClay),
         Cloth = new("cloth", 96, 0.8f, 0.2f, PaintCloth),
@@ -50,6 +50,8 @@ public static class Bands
         Embers = new("embers", 64, 0.8f, 0.16f, PaintEmbers, 0, true),
         Pane = new("pane", 32, 0.4f, 0.1f, PaintPane, 0, true, true),
         Arcane = new("arcane", 64, 0.8f, 0.2f, PaintArcane, 0, true),
+        Net = new("net", 32, 0.8f, 0.06f, PaintNet),
+        Hay = new("hay", 64, 0.8f, 0.16f, PaintHay),
         Panel = new("panel", 128, 1.6f, 0.4f, PaintPanel),
         Plastic = new("plastic", 32, 0.8f, 0.1f, (u, v) => { float n = Noise.At(u * 256, v * 24, 256, 81); return new(new Vector3(0.93f) * (0.985f + n * 0.03f), n * 0.12f, 0.42f); }),
         Screen = new("screen", 32, 0.4f, 0.1f, PaintScreen, 0, true, true),
@@ -58,7 +60,7 @@ public static class Bands
     /// <summary>In the order of the atlas. New bands go to the end of their page, so that older exports keep fitting.</summary>
     public static IReadOnlyList<Band> All { get; } = Number(
         Wood, Boards, EndGrain, Iron, Metal, Stone, Rubble, Brick, Plaster, Tiles, Glaze, Clay, Cloth, Burlap, Leather, Wax, Rope, Glass, Soot, Flame, Embers, Pane, Arcane,
-        Panel, Plastic, Screen, Bulb);
+        Panel, Plastic, Screen, Bulb, Net, Hay);
 
     private static readonly Band[] Workshop = [Panel, Plastic, Screen, Bulb];
 
@@ -208,6 +210,34 @@ public static class Bands
     {
         float strand = MathF.Abs(MathF.Sin((u * 20 + v * 1.5f) * MathF.PI)), fibre = Noise.At(u * 120 + v * 9, v * 12, 120, 155);
         return new(Rgb(0.80f, 0.67f, 0.47f) * (0.42f + strand * 0.45f + fibre * 0.16f), strand * 3, 0.95f);
+    }
+
+    /// <summary>Stalks along V, so that they hang down and may be stretched. Some lie across the others.</summary>
+    private static Texel PaintHay(float u, float v)
+    {
+        float height = 0, tone = 0.15f;
+        for (int layer = 0; layer < 4; layer++)
+        {
+            // Each layer leans another way and lies on top of the one before.
+            int count = 70 - layer * 10;
+            float across = u * count + (v - 0.5f) * (layer - 1.5f) * 3.2f + layer * 0.37f, column = MathF.Floor(across), t = across - column;
+            column = (column % count + count) % count;
+            float shown = Smooth(0.42f, 0.52f, Noise.At(column + 0.5f, v * 2.2f + layer * 9, count, 201 + layer)), round = 1 - MathF.Abs(t * 2 - 1), body = shown * Smooth(0.10f, 0.45f, round);
+            tone = Lerp(tone, 0.30f + layer * 0.08f + 0.36f * Noise.At(column + 0.5f, layer + 0.5f, count, 205) + round * 0.14f, body);
+            height = Lerp(height, layer + round, body);
+        }
+        return new(Vector3.Lerp(Rgb(0.36f, 0.27f, 0.14f), Rgb(0.90f, 0.78f, 0.53f), tone), height * 1.3f, 0.95f);
+    }
+
+    /// <summary>A net with another one in the shade behind it. One mesh from the upper to the lower edge, so that it can be mirrored there.</summary>
+    private static Texel PaintNet(float u, float v)
+    {
+        // Threads that cross in the middle and at the corners of a mesh.
+        float x = MathF.Abs(u * 14 % 1 - 0.5f) * 2, y = MathF.Abs(v - 0.5f) * 2, thread = 1 - Smooth(0.10f, 0.22f, MathF.Abs(x - y)), knot = 1 - Smooth(0.16f, 0.30f, MathF.Min(x + y, 2 - x - y));
+        float body = MathF.Max(thread, knot), fibre = Noise.At(u * 200, v * 14, 200, 157);
+        float bx = MathF.Abs((u * 28 + 0.3f) % 1 - 0.5f) * 2, by = MathF.Abs((v * 2 + 0.25f) % 1 - 0.5f) * 2, behind = 1 - Smooth(0.12f, 0.45f, MathF.Abs(bx - by));
+        var dark = Vector3.Lerp(Rgb(0.13f, 0.115f, 0.09f), Rgb(0.40f, 0.34f, 0.25f), behind);
+        return new(Vector3.Lerp(dark, Rgb(0.80f, 0.72f, 0.56f) * (0.8f + fibre * 0.25f), body), body * 4, 0.95f);
     }
 
     private static Texel PaintGlass(float u, float v)

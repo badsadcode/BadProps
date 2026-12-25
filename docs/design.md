@@ -12,7 +12,7 @@ BadProps makes the things that stand around in a game: furniture, tools, contain
 ## Eras and categories
 
 - Eras: medieval, fantasy, sci-fi, modern. A type lists the eras it can be made for. An era is an input like the others: `bottle` is glass in the Middle Ages and glows in a fantasy world.
-- Categories: furniture, storage, household, lighting, fire. They only sort the lists. Next would be tools and machines.
+- Categories: furniture, storage, household, lighting, fire, workshop, harbour, yard. They only sort the lists.
 
 ## How a type is made
 
@@ -49,6 +49,8 @@ The function runs once per level. The shapes themselves drop what cannot be seen
 ## The texture
 
 The page is a trim sheet: every material is a strip that repeats sideways. That gives any length of beam sharp grain without a texture of its own. A single export carries only the strips it uses; a set carries the union; `--shared` writes the whole page once beside the models.
+
+The page for hand-made things is full: all of its 2048 rows are taken. Hay got its rows from rubble and tiles, which moved the bands after them: models exported with `--shared` before that need their page exported again. The next material needs a smaller one elsewhere too, or a second page.
 
 Glass is dark and shiny, not see-through. That keeps one opaque material, and nothing has to be sorted.
 

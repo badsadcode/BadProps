@@ -4,10 +4,10 @@ namespace BadProps.Core.Types;
 
 internal static class Casks
 {
-    private static readonly ChoiceSetting Hoops = Setting.Choice("hoops", "Hoops", new("wood", "Bent wood", 0, 0.25f), new("iron", "Iron", 0.12f));
-    private static readonly Finish Water = new(Bands.Glass, new(0.23f, 0.36f, 0.40f));
+    internal static readonly ChoiceSetting Hoops = Setting.Choice("hoops", "Hoops", new("wood", "Bent wood", 0, 0.25f), new("iron", "Iron", 0.12f));
+    internal static readonly Finish Water = new(Bands.Glass, new(0.23f, 0.36f, 0.40f));
 
-    private static Finish HoopFinish(Maker m) => m.Choice("hoops") == "iron" ? m.Iron : new Finish(Bands.Wood, m.Wood.Tint * 0.62f);
+    internal static Finish HoopFinish(Maker m) => m.Choice("hoops") == "iron" ? m.Iron : new Finish(Bands.Wood, m.Wood.Tint * 0.62f);
 
     public static readonly PropType Barrel = new("barrel", "Barrel", Category.Storage)
     {

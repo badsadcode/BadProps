@@ -16,6 +16,37 @@ internal static class Beds
         Make = Build,
     };
 
+    public static readonly PropType Bedding = new("bedding", "Bedding", Category.Furniture)
+    {
+        About = "Mattress, pillow and blanket for a bunk that is there already. The head is at the back.",
+        Mounts = [Mount.Surface, Mount.Floor],
+        Size = new(0.9f, 0.18f, 1.9f), Min = new(0.4f, 0.08f, 0.9f), Max = new(2.2f, 0.45f, 2.4f), Budget = 170,
+        Settings = [Setting.Switch("made", "Made", true, "Off leaves the blanket turned back"), Common.Cloth],
+        Make = m =>
+        {
+            float x = m.W / 2, z = m.D / 2, thick = m.H * 0.56f, inner = x - 0.014f, from = -z + (m.On("made") ? 0.24f : 0.52f) * m.D, wave = m.Random("blanket").Next() * 6;
+            m.Block(m.Wealth < 0.3f ? m.Burlap : m.Linen, new(-inner, 0, -z), new(inner, thick, z - 0.012f), 0.03f, Edges.Top | Edges.AlongY, Faces.Bottom, 2);
+            int pillows = m.W > 1.25f ? 2 : 1;
+            float wide = inner * 2 / pillows, deep = MathF.Min(0.40f, m.D * 0.21f);
+            for (int i = 0; i < pillows; i++) m.Cushion(m.Linen, new(-inner + wide * (i + 0.06f), thick - 0.01f, -z + 0.02f), new(-inner + wide * (i + 0.94f), m.H, -z + 0.02f + deep));
+            Cover(m.Cloth, x - 0.004f, from, z, m.H * 0.09f, 0.01f, 5);
+            Cover(m.Linen, x, from - 0.03f, from + 0.13f, m.H * 0.15f, thick * 0.45f, 1);
+            m.Use("sleep", new(0, thick, 0), Vector3.UnitZ);
+
+            void Cover(Finish cloth, float side, float a, float b, float puff, float hem, int along) => m.Sheet(cloth, 5, along, new(m.W + thick * 2, b - a), (u, v) =>
+            {
+                // The first two rows are the end that hangs down at the foot of the bed.
+                float zz = along == 1 ? Geo.Lerp(b, a, v) : v < 0.01f ? b : Geo.Lerp(b - 0.014f, a, (v * along - 1) / (along - 1)), ripple = 0.5f + 0.5f * MathF.Sin(zz * 10 + wave), corner = MathF.Max(thick * 0.75f, thick - 0.02f), top = thick + puff * (0.6f + 0.4f * ripple);
+                if (along > 1 && v < 0.01f) top = hem;
+                return (int)MathF.Round(u * 5) switch
+                {
+                    0 => new(-side, hem, zz), 1 => new(-side + 0.003f * ripple, MathF.Min(top, corner), zz), 2 => new(-side + 0.05f, top, zz),
+                    3 => new(side - 0.05f, top, zz), 4 => new(side - 0.003f * ripple, MathF.Min(top, corner), zz), _ => new(side, hem, zz),
+                };
+            });
+        },
+    };
+
     private static void Build(Maker m)
     {
         float w = m.W, d = m.D, x = w / 2, z = d / 2;

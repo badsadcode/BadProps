@@ -7,11 +7,15 @@ public static class Catalog
 {
     public static IReadOnlyList<PropType> All { get; } =
     [
-        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Beds.Bed,
+        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Beds.Bed, Beds.Bedding,
         Storage.Chest, Storage.Cupboard, Storage.Shelf, Casks.Barrel, Casks.Bucket, Storage.Crate, Storage.Sacks,
-        Tableware.Bottle, Tableware.Jug, Tableware.Bowl,
+        Stacks.Barrels, Stacks.Crates, Stacks.SackStack, Stacks.ClayJars, Farm.GrainBin,
+        Tableware.Bottle, Tableware.Jug, Tableware.Bowl, Desk.Book, Desk.Chart,
         Lights.Candle, Lights.Lantern,
-        Hearths.Fireplace, Hearths.Stove, Hearths.Furnace,
+        Hearths.Fireplace, Hearths.Stove, Hearths.Furnace, OpenFires.Forge, OpenFires.FirePit,
+        Smithy.Anvil, Smithy.Bellows, Smithy.Grindstone, Smithy.Workbench, Smithy.ToolRack, Smithy.SmithRack, Smithy.WaterTrough,
+        Harbour.RopeCoil, Harbour.FishCrate, Harbour.LobsterPot, Harbour.NetPile, Stacks.FishCrates, Stacks.LobsterPots,
+        Stacks.Woodpile, Stacks.Timber, Farm.HayPile, Farm.LooseStraw, Farm.Haystack, Farm.Manger, Farm.Ladder, Yard.Well, Yard.Cart, Yard.WagonWheel, Yard.HitchingRail,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

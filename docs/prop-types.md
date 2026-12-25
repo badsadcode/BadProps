@@ -84,6 +84,7 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `stool` |  | medieval | floor | 0.36 x 0.45 x 0.36 | 0.2 x 0.2 x 0.2 | 0.6 x 0.8 x 0.6 | 190 |
 | `bench` | `pew` | medieval | floor | 1.5 x 0.45 x 0.34 | 0.6 x 0.3 x 0.22 | 3.2 x 1.2 x 0.7 | 130 |
 | `bed` |  | medieval | floor | 1.1 x 0.95 x 2 | 0.6 x 0.45 x 1.2 | 2.2 x 2.4 x 2.5 | 450 |
+| `bedding` |  | medieval | surface, floor | 0.9 x 0.18 x 1.9 | 0.4 x 0.08 x 0.9 | 2.2 x 0.45 x 2.4 | 170 |
 
 ### Storage
 
@@ -95,6 +96,11 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `barrel` | `cask`, `keg` | medieval | floor | 0.62 x 0.86 x 0.62 | 0.2 x 0.25 x 0.2 | 1.4 x 1.8 x 1.4 | 360 |
 | `crate` | `box` | medieval | floor | 0.62 x 0.46 x 0.46 | 0.25 x 0.18 x 0.2 | 1.6 x 1.6 x 1.4 | 260 |
 | `sacks` | `sack` | medieval | floor | 1 x 0.75 x 0.7 | 0.25 x 0.25 x 0.25 | 2.4 x 1.4 x 1.8 | 700 |
+| `barrel_stack` |  | medieval | floor | 1.9 x 1.2 x 0.95 | 0.7 x 0.4 x 0.4 | 4 x 2.6 x 2 | 860 |
+| `crate_stack` |  | medieval | floor | 1.7 x 1.2 x 1.1 | 0.7 x 0.45 x 0.45 | 3.6 x 2.8 x 2.2 | 620 |
+| `sack_stack` |  | medieval | floor | 1.66 x 0.82 x 1.04 | 0.6 x 0.2 x 0.4 | 3.2 x 1.6 x 2 | 760 |
+| `clay_jars` | `jars` | medieval | floor, surface | 1.17 x 0.8 x 0.92 | 0.35 x 0.25 x 0.25 | 2.4 x 1.6 x 2 | 760 |
+| `grain_bin` |  | medieval | floor | 1.4 x 0.88 x 0.8 | 0.5 x 0.4 x 0.35 | 2.8 x 1.5 x 1.6 | 170 |
 | `supply_case` |  | scifi | floor | 1 x 0.5 x 0.55 | 0.35 x 0.2 x 0.25 | 2.4 x 1.4 x 1.4 | 300 |
 
 ### Household
@@ -105,6 +111,8 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `bottle` | `bottles`, `potion` | medieval, fantasy | surface, floor | 0.1 x 0.27 x 0.1 | 0.04 x 0.08 x 0.04 | 0.8 x 0.6 x 0.5 | 620 |
 | `jug` | `pitcher`, `jar`, `amphora` | medieval | surface, floor | 0.2 x 0.26 x 0.17 | 0.07 x 0.08 x 0.07 | 0.8 x 1.1 x 0.8 | 260 |
 | `bowl` | `plate`, `dish` | medieval | surface, floor | 0.2 x 0.075 x 0.2 | 0.06 x 0.02 x 0.06 | 0.7 x 0.4 x 0.7 | 440 |
+| `book` |  | medieval | surface, floor | 0.21 x 0.05 x 0.15 | 0.08 x 0.015 x 0.06 | 0.8 x 0.2 x 0.6 | 110 |
+| `chart` | `map` | medieval | surface | 0.63 x 0.012 x 0.44 | 0.2 x 0.006 x 0.15 | 1.6 x 0.08 x 1.2 | 90 |
 
 ### Lighting
 
@@ -122,12 +130,53 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `fireplace` | `hearth`, `wall_fireplace` | medieval | floor | 1.8 x 2.4 x 0.95 | 1 x 1.2 x 0.6 | 3.2 x 4.5 x 1.6 | 1150 |
 | `stove` | `oven` | medieval | floor | 1.25 x 2.2 x 1.1 | 0.8 x 1.2 x 0.7 | 2.4 x 4.5 x 2.2 | 1150 |
 | `furnace` | `smelter`, `bloomery`, `kiln` | medieval | floor | 1.5 x 1.9 x 1.4 | 0.8 x 1 x 0.8 | 3 x 4 x 3 | 1050 |
+| `forge` |  | medieval | floor | 1.3 x 2.8 x 1.05 | 0.9 x 1.8 x 0.7 | 2.4 x 5.5 x 1.8 | 520 |
+| `fire_pit` | `campfire`, `firepit` | medieval | floor | 1.1 x 1.15 x 1.1 | 0.45 x 0.35 x 0.45 | 4.5 x 2.2 x 2 | 620 |
+
+### Workshop
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `anvil` |  | medieval | floor | 0.84 x 0.87 x 0.52 | 0.4 x 0.45 x 0.26 | 1.3 x 1.2 x 0.9 | 230 |
+| `bellows` |  | medieval | floor | 0.6 x 0.92 x 1.24 | 0.3 x 0.6 x 0.7 | 1.1 x 1.4 x 2.2 | 170 |
+| `grindstone` |  | medieval | floor | 0.9 x 0.9 x 0.56 | 0.45 x 0.5 x 0.3 | 1.6 x 1.6 x 1 | 300 |
+| `workbench` |  | medieval | floor | 1.6 x 0.95 x 0.7 | 0.8 x 0.6 x 0.4 | 3.2 x 1.3 x 1.2 | 250 |
+| `tool_rack` |  | medieval | floor | 1.2 x 1.72 x 0.28 | 0.5 x 1.1 x 0.18 | 2.4 x 2.3 x 0.6 | 330 |
+| `smith_rack` |  | medieval | floor | 1.3 x 1.89 x 0.24 | 0.6 x 1.2 x 0.16 | 2.4 x 2.4 x 0.6 | 570 |
+| `water_trough` | `trough` | medieval | floor | 1.2 x 0.56 x 0.52 | 0.5 x 0.25 x 0.3 | 3 x 1 x 1.2 | 200 |
+
+### Harbour
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `rope_coil` | `rope` | medieval | floor, surface | 0.44 x 0.16 x 0.44 | 0.15 x 0.05 x 0.15 | 1.2 x 0.6 x 1.2 | 460 |
+| `fish_crate` |  | medieval | floor, surface | 0.64 x 0.2 x 0.42 | 0.3 x 0.1 x 0.2 | 1.2 x 0.45 x 0.9 | 560 |
+| `lobster_pot` |  | medieval | floor, surface | 0.6 x 0.34 x 0.42 | 0.3 x 0.18 x 0.22 | 1.2 x 0.7 x 0.9 | 400 |
+| `net_pile` | `nets` | medieval | floor | 1.1 x 0.42 x 0.9 | 0.4 x 0.15 x 0.3 | 2.6 x 0.9 x 2.2 | 620 |
+| `fish_crates` |  | medieval | floor | 0.94 x 0.6 x 0.69 | 0.4 x 0.24 x 0.3 | 1.6 x 1.4 x 1.2 | 700 |
+| `lobster_pots` |  | medieval | floor | 1.11 x 0.72 x 0.88 | 0.5 x 0.34 x 0.4 | 2 x 1.4 x 1.7 | 700 |
+
+### Yard
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `woodpile` | `firewood` | medieval | floor | 2.1 x 1.1 x 0.85 | 0.6 x 0.4 x 0.3 | 5 x 2 x 1.4 | 680 |
+| `timber_stack` | `beams` | medieval | floor | 4.1 x 0.86 x 1.1 | 0.8 x 0.25 x 0.4 | 8 x 2 x 2.4 | 180 |
+| `hay_pile` | `hay` | medieval | floor | 2.4 x 1.45 x 2 | 0.5 x 0.3 x 0.5 | 5 x 3 x 5 | 170 |
+| `loose_straw` | `straw`, `loose_hay`, `straw_litter` | medieval | floor | 1.6 x 0.05 x 1.3 | 0.3 x 0.02 x 0.3 | 4 x 0.15 x 4 | 420 |
+| `haystack` |  | medieval | floor | 3.1 x 3.1 x 3.1 | 1 x 1 x 1 | 6 x 6 x 6 | 280 |
+| `manger` |  | medieval | floor | 1.6 x 0.88 x 0.8 | 0.6 x 0.45 x 0.35 | 3.2 x 1.3 x 1.2 | 230 |
+| `ladder` |  | medieval | floor | 0.5 x 2.6 x 0.9 | 0.28 x 0.8 x 0.1 | 0.9 x 6 x 2.4 | 110 |
+| `well` |  | medieval | floor | 2.6 x 2.88 x 1.9 | 1 x 0.6 x 0.8 | 4 x 4 x 3.2 | 420 |
+| `cart` |  | medieval | floor | 1.68 x 1.35 x 5 | 0.7 x 0.6 x 1.6 | 2.6 x 2.4 x 7 | 900 |
+| `wagon_wheel` | `cartwheel` | medieval | floor | 1.06 x 1.05 x 0.31 | 0.3 x 0.3 x 0.1 | 2 x 2 x 0.9 | 330 |
+| `hitching_rail` |  | medieval | floor | 2.5 x 1.05 x 0.14 | 0.8 x 0.6 x 0.08 | 6 x 1.5 x 0.4 | 120 |
 
 <!-- end of types -->
 
-Of the 71 names BadVillages uses, 18 can be filled: `barrel`, `bed`, `bench`, `bucket`, `candle_stand`, `chest`, `crate`, `cupboard`, `fireplace`, `long_table_set`, `pew`, `sacks`, `shelf`, `stool`, `stove`, `table`, `table_set`, `wall_fireplace`. The others are under Planned.
+Of the 71 names BadVillages uses, 45 can be filled: `anvil`, `barrel`, `barrel_stack`, `bed`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `crate`, `crate_stack`, `cupboard`, `fire_pit`, `fireplace`, `fish_crates`, `forge`, `grain_bin`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `net_pile`, `pew`, `sack_stack`, `sacks`, `shelf`, `smith_rack`, `stool`, `stove`, `table`, `table_set`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
-BadShipyard uses `chest`, `crate`, `barrel`, `sacks`, `lantern` and `stove` from this list; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
+Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
 ## Planned
 
@@ -135,14 +184,6 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 | Type | Used by | Remark |
 |---|---|---|
-| `forge` | V | Open hearth of a smithy. The next fire to make |
-| `fire_pit` | V | |
-| `anvil` | V | |
-| `bellows` | V | Is a part of `furnace` already |
-| `grindstone` | V | |
-| `smith_rack` | V | |
-| `tool_rack` | V | |
-| `workbench` | V | |
 | `weapon_rack` | V | The rack only. Weapons come from NoorArmory |
 | `cradle` | V | |
 | `throne` | V | |
@@ -153,37 +194,12 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | `bar_counter` | V | |
 | `spinning_wheel` | V | |
 | `millworks` | V | |
-| `grain_bin` | V | |
-| `manger` | V | |
-| `water_trough` | V | |
-| `ladder` | V | |
-| `hay_pile` | V | |
-| `net_pile` | V, S | |
-| `barrel_stack` | V | From `barrel` |
-| `crate_stack` | V | From `crate` |
-| `sack_stack` | V | From `sacks` |
-| `timber_stack` | V | |
-| `woodpile` | V | |
-| `clay_jars` | V | From `jug` |
-| `well` | V | |
-| `cart` | V | |
-| `wagon_wheel` | V | |
 | `market_stall` | V | |
 | `awning` | V | |
-| `hitching_rail` | V | |
-| `haystack` | V | |
 | `beehives` | V | |
 | `drying_rack` | V | |
 | `fish_rack` | V | |
 | `net_rack` | V | |
-| `fish_crates` | V | Several. A single one is `fish_crate` |
-| `fish_crate` | S | |
-| `lobster_pots` | V | Several. A single one is `lobster_pot` |
-| `lobster_pot` | S | |
-| `rope_coil` | S | |
-| `bedding` | S | Mattress, blanket and pillow on a bunk that is there already |
-| `chart` | S | |
-| `book` | S | |
 | `shield` | S | Perhaps NoorArmory's |
 | `mortar` | V | |
 | `anchor` | V | One lying ashore. The one in use belongs to its ship |

@@ -236,8 +236,11 @@ public sealed partial class Maker
         if (masonry && !upright) shift = 0;
         int waves = Math.Max(2, 2 * (int)MathF.Round(around / f.Band.Width / 2)), firstPlank = (int)(shift * 8);
         var (v0, v1) = masonry && !upright ? (0, 1) : Strip(f.Band, along[^1], middle);
+        float girth = f.Band != Bands.Hay ? 0 : MathF.Max(1, MathF.Round(Enumerable.Range(0, rows).Max(r => Enumerable.Range(0, sides).Sum(c => Vector3.Distance(points[r, c], points[r, c + 1]))) / f.Band.Length));
         Vector2 Uv(int r, int c, int cell)
         {
+            // Hay hangs down. Each row has the whole band, which stretches along the stalks.
+            if (f.Band == Bands.Hay) return new(c / (float)sides * girth + shift, r % 2);
             if (heap) return new(points[r, c].X / f.Band.Length + shift, PingPong(0.5f + points[r, c].Z / f.Band.Width));
             if (planks) { int k = (firstPlank + cell * all / sides) % f.Band.Planks; return new(along[r] / f.Band.Length + shift, (k + c - cell) / (float)f.Band.Planks); }
             if (upright) return new(along[r] / f.Band.Length + shift, PingPong(c / (float)sides * waves));
@@ -381,6 +384,23 @@ public sealed partial class Maker
         var (v0, v1) = Strip(f.Band, size.Y, middle);
         float shift = Rng.At(middle, 1);
         Grid(f, points, (r, c, _) => new(c / (float)across * size.X / f.Band.Length + shift, Lerp(v1, v0, r / (float)up)), Varied(f, middle), sharpRows);
+    }
+
+    /// <summary>Hay or straw that lies on something, seen from above only. Its light comes from straight up, so that it blends in with the ground.</summary>
+    /// <param name="along">Its left and right edge from one end to the other. Where both are the same it is a tip.</param>
+    public void Strand(Finish f, (Vector3 Left, Vector3 Right)[] along)
+    {
+        if (!Visible(Vector3.Distance(along[0].Left, along[^1].Left), Vector3.Distance(along[0].Left, along[0].Right))) return;
+        float shift = Rng.At(along[0].Left, 3);
+        int[] left = Side(p => p.Left, 0), right = Side(p => p.Right, 1);
+        for (int i = 1; i < along.Length; i++)
+        {
+            if (along[i - 1].Left != along[i - 1].Right) Triangle(left[i - 1], left[i], right[i - 1]);
+            if (along[i].Left != along[i].Right) Triangle(right[i - 1], left[i], right[i]);
+        }
+
+        int[] Side(Func<(Vector3 Left, Vector3 Right), Vector3> edge, int across) =>
+            [.. along.Select((p, i) => Vertex(f, edge(p), Vector3.UnitY, new(shift + across * Vector3.Distance(along[^2].Left, along[^2].Right) / f.Band.Length, i / (along.Length - 1f)), f.Tint))];
     }
 
     /// <summary>

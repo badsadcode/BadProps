@@ -5,16 +5,16 @@ namespace BadProps.Core.Types;
 /// <summary>Everything a fire burns in.</summary>
 internal static class Hearths
 {
-    private static readonly Setting Burning = Setting.Choice("fire", "Fire", new("burning", "Burning"), new("embers", "Embers", 2), new("cold", "Cold ash", 2));
-    private static int Heat(Maker m) => m.Choice("fire") switch { "burning" => 2, "embers" => 1, _ => 0 };
-    private static readonly Finish Sooty = new(Bands.Soot, new(1.7f, 1.6f, 1.5f));
+    internal static readonly Setting Burning = Setting.Choice("fire", "Fire", new("burning", "Burning"), new("embers", "Embers", 2), new("cold", "Cold ash", 2));
+    internal static int Heat(Maker m) => m.Choice("fire") switch { "burning" => 2, "embers" => 1, _ => 0 };
+    internal static readonly Finish Sooty = new(Bands.Soot, new(1.7f, 1.6f, 1.5f));
 
     /// <summary>The way out for the smoke: as the slot says, or straight up in the middle of the back.</summary>
-    private static (Vector3 At, Vector2 Size) Flue(Maker m, float width, float depth)
+    internal static (Vector3 At, Vector2 Size) Flue(Maker m, float width, float depth)
         => m.Chimney is { } c ? (c.At, c.Size) : (new(0, m.H, -m.D / 2 + depth / 2), new(width, depth));
 
     /// <summary>The open end of a chimney. A building that asked for one carries it on, so then there is none.</summary>
-    private static void FlueTop(Maker m, Finish f, Vector3 at, Vector2 size)
+    internal static void FlueTop(Maker m, Finish f, Vector3 at, Vector2 size)
     {
         if (m.Chimney is not null) return;
         var hole = size - new Vector2(m.Close ? 0.12f : 0);
@@ -105,12 +105,7 @@ internal static class Hearths
             if (m.On("kettle") && lintel - floor > 0.75f)
             {
                 float r = MathF.Min(0.15f, half * 0.34f), y = floor + (lintel - floor) * 0.47f, z = middle + 0.02f, bar = lintel - (arch ? 0.24f : 0.08f);
-                m.Loose("kettle", new(0, y + r * 2, z), () =>
-                {
-                    m.At(0, y, z, () => m.Lathe(m.Iron, [(r * 0.25f, 0), (r * 0.80f, r * 0.24f), (r, r * 0.72f), (r * 0.86f, r * 1.22f), (r * 0.98f, r * 1.34f), (r * 0.80f, r * 1.32f), (r * 0.74f, r * 1.05f)], 11, crease: 50));
-                    m.Lathe(new(Bands.Clay, new(0.66f, 0.48f, 0.32f)), [(r * 0.80f, y + r * 1.1f), (0, y + r * 1.12f)], 8, warp: p => p + new Vector3(0, 0, z));
-                    m.At(0, y + r * 1.28f, z, () => m.Bail(m.Iron, r * 0.94f, r * 0.85f, 0.007f));
-                });
+                m.Kettle(new(0, y, z), r);
                 m.Beam(m.Iron, new(-half - 0.02f, bar, z), new(half + 0.02f, bar, z), Vector3.UnitY, 0.024f, 0.024f, 0, Edges.None, Faces.Left | Faces.Right);
                 m.Chain(m.Iron, new(0, bar, z), new(0, y + r * 2.1f, z), 0.03f);
             }
@@ -417,7 +412,7 @@ internal static class Hearths
     };
 
     /// <summary>Two boards with leather between them, blowing to the right.</summary>
-    private static void Bellows(Maker m, float x0, float x1, float z, float y, float wide)
+    internal static void Bellows(Maker m, float x0, float x1, float z, float y, float wide)
     {
         float length = x1 - x0, tail = x0 + length * 0.06f, nose = x0 + length * 0.70f, gape = MathF.Min(0.30f, length * 0.6f);
         var leather = new Finish(Bands.Leather, new(0.86f, 0.78f, 0.70f));

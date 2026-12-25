@@ -124,7 +124,7 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void FiresAndCandlesSayWhereTheirLightIs()
     {
-        foreach (string type in (string[])["fireplace", "stove", "furnace", "candle", "lantern", "crystal_lamp", "desk_lamp"])
+        foreach (string type in (string[])["fireplace", "stove", "furnace", "forge", "fire_pit", "candle", "lantern", "crystal_lamp", "desk_lamp"])
         {
             var light = Prop.Generate(PropRecipe.For(type)).Uses.First(u => u.Kind is "fire" or "light");
             Assert.True(light.Range > 0 && light.Color is { X: > 0 }, type);

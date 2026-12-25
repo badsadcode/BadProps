@@ -27,6 +27,7 @@ public class SlotTests
     [Theory]
     [InlineData("stove")]
     [InlineData("fireplace")]
+    [InlineData("forge")]
     public void HeatersEndAtTheChimneyWhateverTheirStyle(string type)
     {
         for (int i = 0; i < 12; i++)
