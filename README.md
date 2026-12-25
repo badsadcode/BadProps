@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 77 types: 74 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 78 types: 75 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 

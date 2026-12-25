@@ -153,6 +153,7 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `tool_rack` |  | medieval | floor | 1.2 x 1.72 x 0.28 | 0.5 x 1.1 x 0.18 | 2.4 x 2.3 x 0.6 | 330 |
 | `smith_rack` |  | medieval | floor | 1.3 x 1.89 x 0.24 | 0.6 x 1.2 x 0.16 | 2.4 x 2.4 x 0.6 | 570 |
 | `water_trough` | `trough` | medieval | floor | 1.2 x 0.56 x 0.52 | 0.5 x 0.25 x 0.3 | 3 x 1 x 1.2 | 200 |
+| `millworks` |  | medieval | floor | 1.9 x 2.17 x 1.6 | 1.2 x 1.5 x 1.05 | 3 x 3.2 x 2.6 | 1300 |
 
 ### Harbour
 
@@ -202,7 +203,7 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 
 <!-- end of types -->
 
-Of the 71 names BadVillages uses, 64 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
+Of the 80 names BadVillages uses, 65 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
 Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
@@ -213,10 +214,18 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | Type | Used by | Remark |
 |---|---|---|
 | `weapon_rack` | V | The rack only. Weapons come from NoorArmory |
-| `millworks` | V | |
 | `shield` | S | Perhaps NoorArmory's |
 | `mortar` | V | |
 | `training_dummy` | V | |
 | `archery_target` | V | |
 | `water_tower` | V | Perhaps a building rather than a prop |
 | `granary` | V | Perhaps a building rather than a prop |
+| `cushion` | V | For low tables |
+| `drawer_chest` | V | |
+| `folding_screen` | V | |
+| `baskets` | V | |
+| `washstand` | V | |
+| `loom` | V | |
+| `quern` | V | |
+| `rocking_chair` | V | |
+| `piano` | V | |

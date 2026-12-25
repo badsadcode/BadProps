@@ -9,7 +9,7 @@ public enum Edges { None = 0, Top = 1, Bottom = 2, AlongX = 4, AlongY = 8, Along
 
 /// <summary>Which faces of a block are left out, because nobody can see them.</summary>
 [Flags]
-public enum Faces { None = 0, Right = 1, Left = 2, Top = 4, Bottom = 8, Front = 16, Back = 32 }
+public enum Faces { None = 0, Right = 1, Left = 2, Top = 4, Bottom = 8, Front = 16, Back = 32, All = 63 }
 
 /// <summary>Basic shapes. Each leaves itself out, or loses detail, when the level of detail asks for it.</summary>
 public sealed partial class Maker
