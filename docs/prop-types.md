@@ -83,8 +83,11 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `chair` |  | medieval | floor | 0.48 x 0.98 x 0.5 | 0.34 x 0.7 x 0.34 | 0.8 x 1.7 x 0.75 | 420 |
 | `stool` |  | medieval | floor | 0.36 x 0.45 x 0.36 | 0.2 x 0.2 x 0.2 | 0.6 x 0.8 x 0.6 | 190 |
 | `bench` | `pew` | medieval | floor | 1.5 x 0.45 x 0.34 | 0.6 x 0.3 x 0.22 | 3.2 x 1.2 x 0.7 | 130 |
+| `throne` | `high_seat` | medieval | floor | 1 x 2.06 x 0.84 | 0.65 x 1.2 x 0.55 | 1.8 x 3.4 x 1.6 | 520 |
+| `bar_counter` | `bar` | medieval | floor | 2.3 x 1.6 x 1.7 | 0.9 x 0.85 x 0.4 | 5 x 2.4 x 2.6 | 1320 |
 | `bed` |  | medieval | floor | 1.1 x 0.95 x 2 | 0.6 x 0.45 x 1.2 | 2.2 x 2.4 x 2.5 | 450 |
 | `bedding` |  | medieval | surface, floor | 0.9 x 0.18 x 1.9 | 0.4 x 0.08 x 0.9 | 2.2 x 0.45 x 2.4 | 170 |
+| `cradle` |  | medieval | floor | 0.64 x 0.6 x 0.84 | 0.4 x 0.4 x 0.55 | 0.95 x 1.1 x 1.4 | 330 |
 
 ### Storage
 
@@ -111,6 +114,8 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `bottle` | `bottles`, `potion` | medieval, fantasy | surface, floor | 0.1 x 0.27 x 0.1 | 0.04 x 0.08 x 0.04 | 0.8 x 0.6 x 0.5 | 620 |
 | `jug` | `pitcher`, `jar`, `amphora` | medieval | surface, floor | 0.2 x 0.26 x 0.17 | 0.07 x 0.08 x 0.07 | 0.8 x 1.1 x 0.8 | 260 |
 | `bowl` | `plate`, `dish` | medieval | surface, floor | 0.2 x 0.075 x 0.2 | 0.06 x 0.02 x 0.06 | 0.7 x 0.4 x 0.7 | 440 |
+| `spinning_wheel` |  | medieval | floor | 0.9 x 0.94 x 0.5 | 0.5 x 0.55 x 0.28 | 1.6 x 1.6 x 0.9 | 760 |
+| `floor_mat` | `rug`, `carpet` | medieval | floor | 1.64 x 0.1 x 0.5 | 0.4 x 0.02 x 0.3 | 4 x 0.3 x 3 | 130 |
 | `book` |  | medieval | surface, floor | 0.21 x 0.05 x 0.15 | 0.08 x 0.015 x 0.06 | 0.8 x 0.2 x 0.6 | 110 |
 | `chart` | `map` | medieval | surface | 0.63 x 0.012 x 0.44 | 0.2 x 0.006 x 0.15 | 1.6 x 0.08 x 1.2 | 90 |
 
@@ -181,7 +186,7 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 
 <!-- end of types -->
 
-Of the 71 names BadVillages uses, 52 can be filled: `anchor`, `anvil`, `awning`, `barrel`, `barrel_stack`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `crate`, `crate_stack`, `cupboard`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `forge`, `grain_bin`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `net_pile`, `net_rack`, `pew`, `sack_stack`, `sacks`, `shelf`, `smith_rack`, `stool`, `stove`, `table`, `table_set`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
+Of the 71 names BadVillages uses, 57 can be filled: `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `forge`, `grain_bin`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `net_pile`, `net_rack`, `pew`, `sack_stack`, `sacks`, `shelf`, `smith_rack`, `spinning_wheel`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
 Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
@@ -192,14 +197,9 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | Type | Used by | Remark |
 |---|---|---|
 | `weapon_rack` | V | The rack only. Weapons come from NoorArmory |
-| `cradle` | V | |
-| `throne` | V | |
 | `altar` | V | |
 | `font` | V | |
 | `offering_table` | V | |
-| `floor_mat` | V | |
-| `bar_counter` | V | |
-| `spinning_wheel` | V | |
 | `millworks` | V | |
 | `shield` | S | Perhaps NoorArmory's |
 | `mortar` | V | |

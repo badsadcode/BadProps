@@ -7,10 +7,10 @@ public static class Catalog
 {
     public static IReadOnlyList<PropType> All { get; } =
     [
-        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Beds.Bed, Beds.Bedding,
+        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Home.Throne, Taproom.Bar, Beds.Bed, Beds.Bedding, Home.Cradle,
         Storage.Chest, Storage.Cupboard, Storage.Shelf, Casks.Barrel, Casks.Bucket, Storage.Crate, Storage.Sacks,
         Stacks.Barrels, Stacks.Crates, Stacks.SackStack, Stacks.ClayJars, Farm.GrainBin,
-        Tableware.Bottle, Tableware.Jug, Tableware.Bowl, Desk.Book, Desk.Chart,
+        Tableware.Bottle, Tableware.Jug, Tableware.Bowl, Home.SpinningWheel, Home.Mat, Desk.Book, Desk.Chart,
         Lights.Candle, Lights.Lantern,
         Hearths.Fireplace, Hearths.Stove, Hearths.Furnace, OpenFires.Forge, OpenFires.FirePit,
         Smithy.Anvil, Smithy.Bellows, Smithy.Grindstone, Smithy.Workbench, Smithy.ToolRack, Smithy.SmithRack, Smithy.WaterTrough,
