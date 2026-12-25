@@ -36,7 +36,11 @@ A wall prop reaches from `-height/2` to `+height/2` and from the wall towards +Z
 The front is +Z, up is +Y. Nodes have a position and a turn, never a scale.
 
 **Tags that change something:** `poor`, `common`, `rich`, `noble` (wealth); `new`, `old`, `worn`, `ruined` (wear); `medieval`, `fantasy`, `scifi`, `modern` (era, if the type has it);
+the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
+
+**Villages:** `alpine`, `cabins`, `english`, `highland`, `japanese`, `medieval`, `mediterranean`, `mudhuts`, `nordic`, `oasis`, `savanna`, `slavic`, `stonehuts`, `vietnamese`, `viking`, `vikingturf`, `wildwest`. These are the styles of BadVillages.
+A village decides the colour of the wood, the stone and the cloth, not the shape. A wood or cloth that is named in the tags comes first. `medieval` is an era and a village at once.
 
 Fill one from the command line:
 

@@ -38,6 +38,7 @@ public sealed class ParameterPanel : StackPanel
         Title("Every prop has");
         if (t.Eras.Length > 1) Row("Era", "", List([.. t.Eras.Select(Say)], r => Array.IndexOf(t.Eras, r.Era), (r, i) => r with { Era = t.Eras[i] }));
         if (t.Mounts.Length > 1) Row("Placed on", "Where it stands or hangs. The size changes with it.", List([.. t.Mounts.Select(m => m.ToString())], r => Array.IndexOf(t.Mounts, r.Mount), (r, i) => r.On(t.Mounts[i])));
+        Row("Village", "Whose colours it has: wood, stone and cloth. What you choose below comes first", List(["Any", .. VillageStyle.All.Select(s => s.Label)], r => VillageStyle.All.ToList().FindIndex(s => s.Id == r.Village) + 1, (r, i) => r with { Village = i == 0 ? "" : VillageStyle.All[i - 1].Id }));
         Number("Width", "Metres", t.Min.X, t.Max.X, 0.01f, r => r.Size.X, (r, v) => r with { Size = r.Size with { X = v } });
         Number("Height", "Metres", t.Min.Y, t.Max.Y, 0.01f, r => r.Size.Y, (r, v) => r with { Size = r.Size with { Y = v } });
         Number("Depth", "Metres", t.Min.Z, t.Max.Z, 0.01f, r => r.Size.Z, (r, v) => r with { Size = r.Size with { Z = v } });

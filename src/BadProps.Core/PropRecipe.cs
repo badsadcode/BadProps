@@ -27,6 +27,8 @@ public sealed record PropRecipe
     public string Type { get; init; } = "stool";
     public Era Era { get; init; }
     public Mount Mount { get; init; }
+    /// <summary>Whose colours it has: the name of a <see cref="VillageStyle"/>, or nothing.</summary>
+    public string Village { get; init; } = "";
     public Vector3 Size { get; init; }
     /// <summary>From 0, a hovel, to 1, a palace.</summary>
     public float Wealth { get; init; } = 0.45f;
@@ -69,6 +71,7 @@ public sealed record PropRecipe
         if (!t.Eras.Contains(Era)) throw new FormatException($"There is no {Word(Era)} {Type}. It comes as: {string.Join(", ", t.Eras.Select(Word))}.");
         if (!t.Mounts.Contains(Mount)) throw new FormatException($"A {Type} cannot be mounted on the {Word(Mount)}. It takes: {string.Join(", ", t.Mounts.Select(m => Word(m)))}.");
         if (!(Size.X > 0 && Size.Y > 0 && Size.Z > 0 && Size.Length() < 100)) throw new FormatException("The size needs three numbers above 0, in metres.");
+        VillageStyle.Find(Village);
         // Rounded as in the file, so that the file makes the same prop.
         var clean = this with { Type = t.Id, Size = new(Round(Size.X), Round(Size.Y), Round(Size.Z)), Wealth = Round(Unit(Wealth, "wealth")), Wear = Round(Unit(Wear, "wear")),
             Chimney = Chimney is { } c ? new(new(Round(c.At.X), Round(c.At.Y), Round(c.At.Z)), new(Round(c.Size.X), Round(c.Size.Y))) : null, Settings = Settings.Clear() };
@@ -102,6 +105,7 @@ public sealed record PropRecipe
         json["type"] = Type;
         json["era"] = Word(Era);
         json["mount"] = Word(Mount);
+        if (Village != "") json["village"] = Village;
         json["size"] = Numbers(Size);
         json["wealth"] = Round(Wealth);
         json["wear"] = Round(Wear);
@@ -130,7 +134,7 @@ public sealed record PropRecipe
             var r = For((string?)o["type"] ?? throw new FormatException("The recipe has no type."));
             r = r with
             {
-                Name = (string?)o["name"] ?? "", Era = o["era"] is { } era ? Parse<Era>((string)era!) : r.Era, Mount = o["mount"] is { } mount ? Parse<Mount>((string)mount!) : r.Mount,
+                Name = (string?)o["name"] ?? "", Village = (string?)o["village"] ?? "", Era = o["era"] is { } era ? Parse<Era>((string)era!) : r.Era, Mount = o["mount"] is { } mount ? Parse<Mount>((string)mount!) : r.Mount,
                 Wealth = (float?)o["wealth"] ?? r.Wealth, Wear = (float?)o["wear"] ?? r.Wear, Detail = o["detail"] is { } detail ? Parse<Detail>((string)detail!) : r.Detail, Seed = o["seed"] is { } seed ? Whole(seed) : r.Seed,
                 Chimney = o["chimney"] is JsonObject c ? new Chimney(Vector(c["at"], "chimney"), Pair(c["size"])) : null,
             };

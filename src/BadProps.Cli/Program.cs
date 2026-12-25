@@ -65,6 +65,7 @@ namespace BadProps.Cli
               --size 1.2,0.8,0.6    width, height and depth in metres
               --mount wall          floor, surface, wall or ceiling
               --era fantasy  --wealth 0.8  --wear 0.2  --seed 7  --name my_chest
+              --village japanese    the colours of a village; see docs/prop-types.md
               --detail rich         every board and edge, for things seen from very near
               --tags old,oak        words as in a slot
               --<setting> value     see 'describe', for example --lid domed
@@ -112,6 +113,7 @@ namespace BadProps.Cli
             if (Take(options, "tags") is { } tags) r = Slot.Tagged(r, tags.Split(',', StringSplitOptions.TrimEntries));
             if (Take(options, "size") is { } size) { var n = size.Split(',', 'x').Select(p => PropRecipe.Parse(p, "--size")).ToArray(); r = n.Length == 3 ? r with { Size = new(n[0], n[1], n[2]) } : throw new FormatException("--size needs width, height and depth, like 1.2,0.8,0.6."); }
             if (Take(options, "era") is { } era) r = r with { Era = PropRecipe.Parse<Era>(era) };
+            if (Take(options, "village") is { } village) r = r with { Village = village == "any" ? "" : village };
             if (Take(options, "wealth") is { } wealth) r = r with { Wealth = PropRecipe.Parse(wealth, "--wealth") };
             if (Take(options, "wear") is { } wear) r = r with { Wear = PropRecipe.Parse(wear, "--wear") };
             if (Take(options, "detail") is { } detail) r = r with { Detail = PropRecipe.Parse<Detail>(detail) };
@@ -208,6 +210,8 @@ namespace BadProps.Cli
             string path = Take(options, "out") ?? "out/sheet.png";
             bool dusk = Flag(options, "dusk"), wire = Flag(options, "wire");
             var detail = PropRecipe.Parse<Detail>(Take(options, "detail") ?? "lean");
+            string village = Take(options, "village") ?? "";
+            VillageStyle.Find(village);
             Mount? mount = Take(options, "mount") is { } text ? PropRecipe.Parse<Mount>(text) : null;
             if (options.Count > 0) return;
             var types = words.Count > 0 ? words.Select(Catalog.Get).ToList() : [.. Catalog.All];
@@ -216,7 +220,7 @@ namespace BadProps.Cli
             for (int row = 0; row < types.Count; row++)
                 for (int column = 0; column < seeds; column++)
                 {
-                    var recipe = PropRecipe.For(types[row].Id) with { Seed = (ulong)column + 1, Wealth = seeds == 1 ? 0.5f : 0.08f + 0.86f * column / (seeds - 1), Wear = wear, Detail = detail };
+                    var recipe = PropRecipe.For(types[row].Id) with { Seed = (ulong)column + 1, Wealth = seeds == 1 ? 0.5f : 0.08f + 0.86f * column / (seeds - 1), Wear = wear, Detail = detail, Village = village };
                     if (mount is { } m && types[row].Mounts.Contains(m)) recipe = recipe.On(m);
                     var prop = Prop.Generate(recipe);
                     sheet.Paste(snapshot.Portrait(prop, width, height, 0.58f, 0.34f, lod, open, wire ? ViewMode.Wireframe : ViewMode.Shaded, dusk), column * width, row * height);

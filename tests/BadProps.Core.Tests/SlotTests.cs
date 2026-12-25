@@ -51,6 +51,42 @@ public class SlotTests
         Assert.Equal(PropRecipe.For("chest").Size, r.Size);
     }
 
+    [Fact]
+    public void EveryVillageHasItsOwnColours()
+    {
+        var looks = new HashSet<string>();
+        foreach (var village in VillageStyle.All)
+        {
+            var recipe = Slot.Fill($$"""{"type":"bed","tags":["{{village.Id}}"],"seed":7}""");
+            Assert.Equal(village.Id, recipe.Village);
+            Assert.Equal(recipe.ToJson(), PropRecipe.FromJson(recipe.ToJson()).ToJson());
+            Assert.True(looks.Add(Colours(recipe)), $"{village.Id} looks like another village.");
+        }
+        Assert.Throws<FormatException>(() => (PropRecipe.For("bed") with { Village = "atlantis" }).Checked());
+    }
+
+    [Fact]
+    public void AChosenWoodAndClothComeBeforeTheVillage()
+    {
+        var plain = PropRecipe.For("bed").With("wood", "pine").With("cloth", "woad");
+        Assert.Equal(Colours(plain), Colours(plain with { Village = "japanese" }));
+    }
+
+    /// <summary>An export says what it is in the words of a slot, so filling that slot has to give the same village and era again.</summary>
+    [Theory]
+    [InlineData("bed", "")]
+    [InlineData("bed", "medieval")]
+    [InlineData("bed", "oasis")]
+    [InlineData("crystal_lamp", "nordic")]
+    public void AnExportKeepsItsVillage(string type, string village)
+    {
+        var recipe = PropRecipe.For(type) with { Village = village };
+        var again = Slot.Fill(Slot.Describe(Prop.Generate(recipe)).ToJsonString());
+        Assert.Equal((recipe.Village, recipe.Era), (again.Village, again.Era));
+    }
+
+    private static string Colours(PropRecipe r) => string.Join(",", Prop.Generate(r).Levels[0].Parts.SelectMany(p => p.Mesh.Vertices.Select(v => v.Color)));
+
     [Theory]
     [InlineData("long_table_set", "table_set")]
     [InlineData("wall_fireplace", "fireplace")]

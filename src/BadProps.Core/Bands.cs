@@ -21,6 +21,16 @@ public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0
 public sealed record Band(string Name, int Rows, float Length, float Width, Func<float, float, Texel> Paint, int Planks = 0, bool Glows = false, bool Whole = false)
 {
     public int Index { get; internal set; }
+
+    private readonly Lazy<Vector3> _average = new(() =>
+    {
+        const int across = 96, down = 16;
+        var sum = Vector3.Zero;
+        for (int y = 0; y < down; y++) for (int x = 0; x < across; x++) sum += VillageStyle.Linear(Vector3.Clamp(Paint((x + 0.5f) / across, (y + 0.5f) / down).Color, Vector3.Zero, Vector3.One));
+        return sum / (across * down);
+    });
+    /// <summary>Its colour as a whole, linear.</summary>
+    internal Vector3 Average => _average.Value;
 }
 
 /// <summary>Every surface there is.</summary>

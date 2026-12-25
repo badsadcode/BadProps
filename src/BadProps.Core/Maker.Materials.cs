@@ -48,13 +48,26 @@ public sealed partial class Maker
 
     private void ChooseMaterials()
     {
-        var tint = WoodTints[Has("wood") ? Choice("wood") : Wealth < 0.2f ? "weathered" : Wealth < 0.7f ? "oak" : "walnut"];
+        // What somebody chose comes first, then what is usual in the village.
+        var village = VillageStyle.Find(_recipe.Village);
+        var tint = village is not null && !Chosen("wood") ? Vector3.Lerp(VillageStyle.Tint(village.Boards, Bands.Wood, 0.72f), VillageStyle.Tint(village.Wood, Bands.Wood, 0.72f), 0.15f + Wealth * 0.85f)
+            : WoodTints[Has("wood") ? Choice("wood") : Wealth < 0.2f ? "weathered" : Wealth < 0.7f ? "oak" : "walnut"];
         // Old wood loses its colour before it falls apart.
         tint = Vector3.Lerp(tint, new Vector3(0.74f, 0.77f, 0.82f) * MathF.Max(tint.X, 0.5f), Wear * 0.35f) * (1 + Random("wood tone").Around(0.06f));
         Wood = new(Bands.Wood, tint, Bands.EndGrain);
         Boards = new(Bands.Boards, tint, Bands.EndGrain);
-        Cloth = new(Bands.Cloth, Vector3.Lerp(ClothTints[Has("cloth") ? Choice("cloth") : "undyed"], new(0.70f, 0.66f, 0.58f), Wear * 0.4f));
+        Cloth = new(Bands.Cloth, Vector3.Lerp(village is not null && Has("cloth") && !Chosen("cloth") ? VillageCloth(village) : ClothTints[Has("cloth") ? Choice("cloth") : "undyed"], new(0.70f, 0.66f, 0.58f), Wear * 0.4f));
         Metal = (Has("metal") ? Choice("metal") : "iron") switch { "brass" => Brass, "steel" => Steel, "gold" => new(Bands.Metal, new(1, 0.78f, 0.28f)), _ => Iron };
-        Stone = new(Bands.Stone, Random("stone").Pick<Vector3>([new(0.94f, 0.91f, 0.86f), new(0.84f, 0.85f, 0.87f), new(0.96f, 0.86f, 0.74f)]));
+        Stone = new(Bands.Stone, village is not null ? VillageStyle.Tint(village.Stone, Bands.Stone, 0.5f) * (1 + Random("stone").Around(0.06f))
+            : Random("stone").Pick<Vector3>([new(0.94f, 0.91f, 0.86f), new(0.84f, 0.85f, 0.87f), new(0.96f, 0.86f, 0.74f)]));
+    }
+
+    private bool Chosen(string key) => Has(key) && !IsOpen(key);
+
+    /// <summary>Mostly the colour the village likes best. Dye costs money, so the poor have less of it.</summary>
+    private Vector3 VillageCloth(VillageStyle village)
+    {
+        float luck = Random("village cloth").Next();
+        return luck < 0.45f - Wealth * 0.4f ? ClothTints["undyed"] : VillageStyle.Tint(luck < 0.75f ? village.Accent : village.Second, Bands.Cloth, 0.8f);
     }
 }

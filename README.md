@@ -26,6 +26,7 @@ dotnet run --project src/BadProps.Cli -c Release -- help
 badprops list
 badprops describe chest
 badprops make chest --wealth 0.9 --lid domed --seed 7 --out props
+badprops make bed --village japanese --out props
 badprops slot place.json --out props
 badprops set examples/cottage.set.json --out props
 ```

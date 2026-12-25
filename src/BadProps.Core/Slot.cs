@@ -50,7 +50,10 @@ public static class Slot
         foreach (string tag in tags)
         {
             if (Words.TryGetValue(tag, out var word)) r = word(r);
-            else if (r.Definition.Settings.OfType<ChoiceSetting>().FirstOrDefault(s => s.Options.Any(o => o.Id == tag)) is { } choice) r = r.With(choice.Key, tag);
+            // "medieval" is both an era and a village.
+            if (VillageStyle.All.Any(s => s.Id == tag)) r = r with { Village = tag };
+            if (word is not null) continue;
+            if (r.Definition.Settings.OfType<ChoiceSetting>().FirstOrDefault(s => s.Options.Any(o => o.Id == tag)) is { } choice) r = r.With(choice.Key, tag);
         }
         return r;
     }
@@ -59,6 +62,14 @@ public static class Slot
     private static Mount Usable(PropType type, Mount wanted) => type.Mounts.Contains(wanted) ? wanted
         : wanted is Mount.Floor or Mount.Surface && type.Mounts.FirstOrDefault(m => m is Mount.Floor or Mount.Surface, Mount.Wall) is var other and not Mount.Wall ? other : wanted;
 
+    // Without a village it doesn't say "medieval", which would be read as one. That era goes without saying.
+    private static IEnumerable<string> Tags(PropRecipe r)
+    {
+        if (r.Era != r.Definition.Eras[0] || r.Era != Era.Medieval) yield return PropRecipe.Word(r.Era);
+        if (r.Village != "") yield return r.Village;
+        yield return r.Wealth < 0.3f ? "poor" : r.Wealth > 0.7f ? "rich" : "common";
+    }
+
     /// <summary>What an exported prop says about itself, in the same words.</summary>
     public static JsonObject Describe(Prop prop)
     {
@@ -66,7 +77,7 @@ public static class Slot
         var json = new JsonObject
         {
             ["type"] = r.Type, ["size"] = PropRecipe.Numbers(r.Size), ["mount"] = PropRecipe.Word(r.Mount),
-            ["tags"] = new JsonArray([PropRecipe.Word(r.Era), r.Wealth < 0.3f ? "poor" : r.Wealth > 0.7f ? "rich" : "common"]), ["seed"] = r.Seed,
+            ["tags"] = new JsonArray([.. Tags(r).Select(t => (JsonNode)t)]), ["seed"] = r.Seed,
         };
         if (prop.Uses.Count > 0)
             json["use"] = new JsonArray([.. prop.Uses.Select(u =>

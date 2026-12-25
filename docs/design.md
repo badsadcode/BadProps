@@ -34,6 +34,7 @@ public static readonly PropType Stool = new("stool", "Stool", Category.Furniture
 ```
 
 - `Settings` are all there is to the parameter panel, the command line options and the tags of a slot. Nothing else has to be written for them.
+- A **village** (`VillageStyle.cs`) only gives colours: wood, stone and cloth. `Maker.Materials.cs` uses them where the wood and cloth are left on *auto*.
 - An option may say for which **wealth** it is usual (`0, 0.7f`). Left on *auto*, the seed picks among the options that suit.
 - **Wealth**, **wear**, **era**, **seed** and the **size** are the same for all types. Wealth also chooses wood and metal; wear bleaches, dirties and loosens boards.
 - `Maker` has three layers: shapes (`Block`, `Lathe`, `Tube`, `Sheet`, `Face`...), materials (`Wood`, `Boards`, `Metal`, `Cloth`...), and parts (`TurnedLeg`, `Panelled`, `Candle`, `Fire`, `Arch`...). A part that a second type needs moves from the type into `Maker.Parts.cs`.
