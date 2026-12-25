@@ -62,7 +62,8 @@ The root node of a prop has the same `prop` object, so an export can be replaced
 
 | Field | Meaning |
 |---|---|
-| `use` | Where something is done, in the prop's own space: `kind` is `sit`, `sleep`, `open`, `fire` or `light`, with `at` and mostly `facing`. |
+| `use` | Where something is done, in the prop's own space: `kind` is `sit`, `sleep`, `open`, `fire`, `light`, `grip` or `support`, with `at` and mostly `facing`. |
+| `up` | In a `use` of kind `grip` or `support`: along the handle, towards the head of the tool. **New here.** See "Tools" below. |
 | `color`, `range` | In a `use` of kind `fire` or `light`: linear RGB and metres for a game's light. A cold hearth has range 0. **New here**; BadVillages does not write them. |
 | `holds` | Flat places where something smaller can stand: `at`, `size` [width, depth] and how much height is `clear`. **New here.** |
 
@@ -73,6 +74,16 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 ```
 
 `turn` is in degrees around `axis`, `slide` in metres along it. `rest` is how far it is open in the file. Flames, kettles and crystals are nodes without `moves`, so that a game can hide or swap them.
+
+## Tools
+
+A hand tool can be put in three ways, and its place decides which:
+
+- **Lying**, on `floor` or `surface`: the handle runs along X with the head on the right.
+- **Leaning**, on `floor` or `surface` in a place that is taller than wide: against whatever is behind it, at -Z. Axes and shovels stand on their heads, the rest has them up.
+- **Hanging**, on `wall`.
+
+To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the grip, `up` runs along the handle to the head and `facing` is the working side, such as the edge of an axe. Moved and turned so that `at` is the origin, `up` is +Y and `facing` is +Z, it is held upright. `support` is the place of the second hand, if it takes two.
 
 ## Types that exist
 
@@ -115,6 +126,7 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
 |---|---|---|---|---|---|---|---|
 | `bucket` | `pail` | medieval | floor, surface | 0.34 x 0.5 x 0.32 | 0.14 x 0.18 x 0.14 | 0.7 x 0.9 x 0.7 | 300 |
+| `tub` | `washtub`, `wash_tub` | medieval | floor | 0.8 x 0.4 x 0.72 | 0.35 x 0.18 x 0.32 | 1.8 x 0.9 x 1.6 | 330 |
 | `bottle` | `bottles`, `potion` | medieval, fantasy | surface, floor | 0.1 x 0.27 x 0.1 | 0.04 x 0.08 x 0.04 | 0.8 x 0.6 x 0.5 | 620 |
 | `jug` | `pitcher`, `jar`, `amphora` | medieval | surface, floor | 0.2 x 0.26 x 0.17 | 0.07 x 0.08 x 0.07 | 0.8 x 1.1 x 0.8 | 260 |
 | `bowl` | `plate`, `dish` | medieval | surface, floor | 0.2 x 0.075 x 0.2 | 0.06 x 0.02 x 0.06 | 0.7 x 0.4 x 0.7 | 440 |
@@ -154,6 +166,47 @@ Moving parts are nodes with their origin on the hinge. They have `moves` in thei
 | `smith_rack` |  | medieval | floor | 1.3 x 1.89 x 0.24 | 0.6 x 1.2 x 0.16 | 2.4 x 2.4 x 0.6 | 570 |
 | `water_trough` | `trough` | medieval | floor | 1.2 x 0.56 x 0.52 | 0.5 x 0.25 x 0.3 | 3 x 1 x 1.2 | 200 |
 | `millworks` |  | medieval | floor | 1.9 x 2.17 x 1.6 | 1.2 x 1.5 x 1.05 | 3 x 3.2 x 2.6 | 1300 |
+
+### Tools
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `hammer` | `mallet` | medieval, fantasy, modern | surface, floor, wall | 0.34 x 0.04 x 0.13 | 0.065 x 0.02 x 0.02 | 0.578 x 0.578 x 0.221 | 190 |
+| `sledgehammer` | `sledge`, `beetle` | medieval, fantasy, modern | floor, wall | 0.92 x 0.08 x 0.19 | 0.095 x 0.04 x 0.04 | 1.564 x 1.564 x 0.469 | 100 |
+| `axe` | `felling_axe`, `woodaxe` | medieval, fantasy, modern | floor, wall | 0.82 x 0.045 x 0.21 | 0.105 x 0.022 x 0.022 | 1.394 x 1.394 x 0.418 | 110 |
+| `hatchet` | `hand_axe` | medieval, fantasy, modern | surface, floor, wall | 0.4 x 0.032 x 0.145 | 0.072 x 0.016 x 0.016 | 0.68 x 0.68 x 0.246 | 90 |
+| `adze` |  | medieval, fantasy, modern | floor, wall | 0.7 x 0.085 x 0.21 | 0.105 x 0.042 x 0.042 | 1.19 x 1.19 x 0.357 | 90 |
+| `wrench` | `spanner` | medieval, fantasy, modern | surface, floor, wall | 0.28 x 0.018 x 0.072 | 0.036 x 0.009 x 0.009 | 0.476 x 0.476 x 0.143 | 200 |
+| `crowbar` | `pry_bar` | medieval, fantasy, modern | floor, wall | 0.76 x 0.034 x 0.12 | 0.06 x 0.017 x 0.017 | 1.292 x 1.292 x 0.388 | 150 |
+| `tongs` | `smith_tongs` | medieval, fantasy, modern | surface, floor, wall | 0.52 x 0.034 x 0.11 | 0.055 x 0.017 x 0.017 | 0.884 x 0.884 x 0.265 | 210 |
+| `pincers` | `pliers` | medieval, fantasy, modern | surface, floor, wall | 0.24 x 0.02 x 0.07 | 0.035 x 0.01 x 0.01 | 0.408 x 0.408 x 0.122 | 170 |
+| `chisel` | `punch` | medieval, fantasy, modern | surface, floor, wall | 0.27 x 0.034 x 0.036 | 0.018 x 0.017 x 0.017 | 0.459 x 0.459 x 0.138 | 80 |
+| `file` | `rasp` | medieval, fantasy, modern | surface, floor, wall | 0.36 x 0.03 x 0.034 | 0.017 x 0.015 x 0.015 | 0.612 x 0.612 x 0.184 | 80 |
+| `hand_saw` | `saw`, `bow_saw` | medieval, fantasy, modern | floor, wall | 0.62 x 0.03 x 0.2 | 0.1 x 0.015 x 0.015 | 1.054 x 1.054 x 0.34 | 210 |
+| `crosscut_saw` |  | medieval, fantasy, modern | floor, wall | 1.6 x 0.034 x 0.3 | 0.15 x 0.017 x 0.017 | 2.72 x 2.72 x 0.816 | 220 |
+| `hand_plane` | `plane` | medieval, fantasy, modern | surface, floor | 0.26 x 0.13 x 0.07 | 0.035 x 0.065 x 0.035 | 0.442 x 0.442 x 0.221 | 110 |
+| `auger` | `brace`, `drill` | medieval, fantasy, modern | surface, floor, wall | 0.48 x 0.036 x 0.3 | 0.15 x 0.018 x 0.018 | 0.816 x 0.816 x 0.51 | 270 |
+| `drawknife` |  | medieval, fantasy, modern | surface, floor, wall | 0.42 x 0.032 x 0.13 | 0.065 x 0.016 x 0.016 | 0.714 x 0.714 x 0.221 | 125 |
+| `trowel` |  | medieval, fantasy, modern | surface, floor, wall | 0.29 x 0.055 x 0.11 | 0.055 x 0.028 x 0.028 | 0.493 x 0.493 x 0.187 | 125 |
+| `shears` | `sheep_shears` | medieval, fantasy, modern | surface, floor, wall | 0.32 x 0.024 x 0.09 | 0.045 x 0.012 x 0.012 | 0.544 x 0.544 x 0.163 | 100 |
+| `poker` | `fire_iron` | medieval, fantasy, modern | floor, wall | 0.82 x 0.036 x 0.13 | 0.065 x 0.018 x 0.018 | 1.394 x 1.394 x 0.418 | 130 |
+| `ladle` |  | medieval, fantasy, modern | surface, floor, wall | 0.4 x 0.07 x 0.1 | 0.05 x 0.035 x 0.035 | 0.68 x 0.68 x 0.204 | 130 |
+| `shovel` | `spade` | medieval, fantasy, modern | floor, wall | 1.35 x 0.09 x 0.26 | 0.13 x 0.045 x 0.045 | 2.295 x 2.295 x 0.689 | 120 |
+| `pitchfork` | `hayfork`, `hay_fork` | medieval, fantasy, modern | floor, wall | 1.65 x 0.1 x 0.25 | 0.125 x 0.05 x 0.05 | 2.805 x 2.805 x 0.842 | 210 |
+| `rake` |  | medieval, fantasy, modern | floor, wall | 1.65 x 0.09 x 0.6 | 0.3 x 0.045 x 0.045 | 2.805 x 2.805 x 1.02 | 240 |
+| `hoe` |  | medieval, fantasy, modern | floor, wall | 1.45 x 0.16 x 0.2 | 0.1 x 0.08 x 0.08 | 2.465 x 2.465 x 0.74 | 90 |
+| `scythe` |  | medieval, fantasy, modern | floor, wall | 1.6 x 0.13 x 0.86 | 0.43 x 0.065 x 0.065 | 2.72 x 2.72 x 1.462 | 260 |
+| `sickle` | `billhook` | medieval, fantasy, modern | surface, floor, wall | 0.44 x 0.032 x 0.22 | 0.11 x 0.016 x 0.016 | 0.748 x 0.748 x 0.374 | 120 |
+| `threshing_flail` | `flail` | medieval, fantasy, modern | floor, wall | 1.45 x 0.05 x 0.17 | 0.085 x 0.025 x 0.025 | 2.465 x 2.465 x 0.74 | 130 |
+| `pickaxe` | `pick`, `mattock` | medieval, fantasy, modern | floor, wall | 0.92 x 0.05 x 0.6 | 0.3 x 0.025 x 0.025 | 1.564 x 1.564 x 1.02 | 125 |
+| `broom` | `besom` | medieval, fantasy | floor, wall | 1.35 x 0.13 x 0.26 | 0.13 x 0.065 x 0.065 | 2.295 x 2.295 x 0.689 | 130 |
+| `tool_set` | `tools` | medieval, fantasy, modern | surface, floor | 1 x 0.06 x 0.62 | 0.5 x 0.03 x 0.3 | 2 x 0.12 x 1.2 | 700 |
+| `toolbox` | `tool_box` | medieval, fantasy, modern | floor, surface | 0.62 x 0.32 x 0.28 | 0.35 x 0.18 x 0.16 | 1.2 x 0.65 x 0.55 | 480 |
+| `tool_barrel` |  | medieval, fantasy | floor | 0.8 x 1.75 x 0.8 | 0.5 x 1 x 0.5 | 1.4 x 2.4 x 1.4 | 720 |
+| `chopping_block` | `stump` | medieval, fantasy, modern | floor | 0.92 x 0.96 x 0.5 | 0.5 x 0.5 x 0.28 | 1.7 x 1.6 x 1 | 230 |
+| `saw_horse` | `sawhorse`, `sawbuck`, `trestle` | medieval, fantasy, modern | floor | 1.1 x 0.74 x 0.62 | 0.5 x 0.4 x 0.32 | 2.2 x 1.2 x 1.1 | 110 |
+| `wheelbarrow` | `barrow` | medieval, fantasy | floor | 0.66 x 0.66 x 1.6 | 0.4 x 0.4 x 0.9 | 1.1 x 1.1 x 2.4 | 480 |
+| `watering_can` |  | medieval, fantasy | floor, surface | 0.56 x 0.38 x 0.21 | 0.25 x 0.18 x 0.1 | 1 x 0.7 x 0.42 | 230 |
 
 ### Harbour
 

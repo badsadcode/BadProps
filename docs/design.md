@@ -62,7 +62,7 @@ Glass is dark and shiny, not see-through. That keeps one opaque material, and no
 | BadVillages | Buildings with doors, windows, stairs, fences | It leaves places, BadProps fills them ([prop-types.md](prop-types.md)) |
 | BadShipyard | Ships and what is bolted to them: helm, cannon, anchor gear | A barrel or a lantern on deck may come from here |
 | BadVeggies | Plants, crops, fruit | Pots, sacks and crates are here, what grows is not. Loaves and stew are decoration on a table |
-| NoorArmory | Weapons | Racks to put them on are here |
-| AvatarLab | Clothes, and things held in the hand during an animation | A bucket standing on the floor is here |
+| NoorArmory | Weapons | Racks to put them on are here, and axes and hammers that are for work |
+| AvatarLab | Clothes, and things held in the hand during an animation | Tools and buckets that lie, lean or hang are here. They say where a hand holds them, so a game may pick them up |
 
 Nothing is imported from any of them. Files are the only contact.

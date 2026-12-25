@@ -133,6 +133,22 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(0, cold.Range);
     }
 
+    [Theory]
+    [InlineData("scythe", 1.6f, 0.13f, 0.86f, 1)] // lying
+    [InlineData("scythe", 0.86f, 1.7f, 0.5f, 1)] // leaning, blade up
+    [InlineData("axe", 0.21f, 0.82f, 0.3f, -1)] // leaning, head down
+    public void AToolSaysHowAHandHoldsIt(string type, float w, float h, float d, int up)
+    {
+        var prop = Prop.Generate(PropRecipe.For(type) with { Size = new(w, h, d) });
+        var grip = prop.Uses.Single(u => u.Kind == "grip");
+        var other = prop.Uses.Single(u => u.Kind == "support");
+        Assert.True((h > w ? grip.Up!.Value.Y : grip.Up!.Value.X) * up > 0.9f, $"The handle points to {grip.Up}");
+        Assert.True(MathF.Abs(Vector3.Dot(grip.Up.Value, grip.Facing!.Value)) < 1e-3f);
+        // The second hand is further up the same handle.
+        Assert.True(Vector3.Dot(Vector3.Normalize(other.At - grip.At), grip.Up.Value) > 0.999f);
+        Assert.True(prop.Bounds.Min.Y > -0.005f);
+    }
+
     [Fact]
     public void APlaceThatIsTooSmallShrinksTheWholeProp()
     {

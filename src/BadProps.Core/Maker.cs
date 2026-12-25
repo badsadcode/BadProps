@@ -35,6 +35,8 @@ public sealed partial class Maker
     private Node _node = new("body", default, null);
     private Matrix4x4 _transform = Matrix4x4.Identity;
     private bool _keepAll;
+    /// <summary>Cut edges and round sides on every piece from close by, however thin it is. For things that a player holds in front of the camera.</summary>
+    internal bool Fine { get; set; }
 
     internal List<Node> Nodes { get; } = [];
     internal List<Use> Uses { get; } = [];
@@ -136,6 +138,8 @@ public sealed partial class Maker
     // ---------------------------------------------------------------- what games need to know
 
     public void Use(string kind, Vector3 at, Vector3? facing = null) => Uses.Add(new(kind, Vector3.Transform(at, _transform), facing is { } f ? Vector3.TransformNormal(f, _transform) : null));
+    /// <summary>Where a hand holds a tool: <paramref name="kind"/> is grip for the first hand and support for the second. The working side is at <paramref name="facing"/>.</summary>
+    public void Grip(string kind, Vector3 at, Vector3 facing, Vector3 up) => Uses.Add(new(kind, Vector3.Transform(at, _transform), Vector3.TransformNormal(facing, _transform), Up: Vector3.TransformNormal(up, _transform)));
     /// <summary>A light source: <paramref name="kind"/> is light for candles and lamps, fire for a hearth.</summary>
     public void Shine(string kind, Vector3 at, Vector3 color, float range, Vector3? facing = null) => Uses.Add(new(kind, Vector3.Transform(at, _transform), facing is { } f ? Vector3.TransformNormal(f, _transform) : null, color, range));
     /// <summary>Room for smaller things to stand on, <paramref name="clear"/> metres high.</summary>
@@ -163,7 +167,7 @@ public sealed partial class Maker
     };
 
     /// <summary>Like a cup on a big table.</summary>
-    private bool Small(float radius) => radius < _diagonal * 0.045f;
+    private bool Small(float radius) => !(Fine && Close) && radius < _diagonal * 0.045f;
 
     /// <summary>How many sides something round has at this level. A cup on a big table needs fewer than a cup alone.</summary>
     private int Round(int sides, float radius) => sides <= 4 ? sides : Level switch { 0 => sides < 7 ? sides : Math.Max(6, (int)MathF.Ceiling(sides * (Small(radius) ? 0.7f : 0.85f) * (Rich ? 1.18f : 1))), 1 => Math.Max(5, (int)MathF.Ceiling(sides * 0.6f)), _ => Math.Max(4, (int)MathF.Ceiling(sides * 0.4f)) };

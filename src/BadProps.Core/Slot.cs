@@ -84,6 +84,7 @@ public static class Slot
             {
                 var use = new JsonObject { ["kind"] = u.Kind, ["at"] = PropRecipe.Numbers(u.At) };
                 if (u.Facing is { } facing) use["facing"] = PropRecipe.Numbers(facing);
+                if (u.Up is { } up) use["up"] = PropRecipe.Numbers(up);
                 if (u.Color is { } color) { use["color"] = PropRecipe.Numbers(color); use["range"] = PropRecipe.Round(u.Range); }
                 return (JsonNode)use;
             })]);

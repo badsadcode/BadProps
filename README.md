@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 78 types: 75 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 115 types: 112 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -70,6 +70,13 @@ Triangles of the furniture that BadProps can make. So close by it costs two to t
 A smithy from BadVillages with its own pieces, and with all 13 places filled: 1604 triangles become 3298 close by and 1926 from the middle distance.
 
 ![The village's smithy on the left, BadProps on the right](docs/images/smithy.jpg)
+
+## Tools
+
+![Hand tools of smiths, carpenters, masons and farmers, tool sets, toolbox, barrel of tools, chopping block, saw horse, wheelbarrow, watering can, washtub and buckets](docs/images/tools.jpg)
+
+29 hand tools, most of them in two to five kinds, with about 250 triangles at most. They lie on the ground or a bench, hang on a wall, or lean against it if their place is taller than wide. Each says where one or two hands hold it.
+`tool_set` lays out what a smith, carpenter, mason or farmer needs.
 
 ## Farm and yard
 

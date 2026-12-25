@@ -10,7 +10,7 @@ public enum Era { Medieval, Fantasy, SciFi, Modern }
 /// </summary>
 public enum Mount { Floor, Surface, Wall, Ceiling }
 
-public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Harbour, Yard, Worship }
+public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Tools, Harbour, Yard, Worship }
 
 /// <summary>Something the user can set for one type of prop. The panel in the app and the options of the command line come from these.</summary>
 public abstract record Setting(string Key, string Label, string Help)
@@ -78,10 +78,11 @@ public sealed record PropType(string Id, string Label, Category Category)
 }
 
 /// <summary>A place where something is used or happens, in the prop's own coordinates.</summary>
-/// <param name="Kind">sit, sleep, open, fire or light.</param>
+/// <param name="Kind">sit, sleep, open, fire, light, grip or support.</param>
 /// <param name="Color">For lights: linear RGB.</param>
 /// <param name="Range">For lights: metres.</param>
-public sealed record Use(string Kind, Vector3 At, Vector3? Facing = null, Vector3? Color = null, float Range = 0);
+/// <param name="Up">For grips: along the handle, towards the head of the tool.</param>
+public sealed record Use(string Kind, Vector3 At, Vector3? Facing = null, Vector3? Color = null, float Range = 0, Vector3? Up = null);
 
 /// <summary>A flat place where something smaller can stand.</summary>
 public sealed record Shelfspace(Vector3 At, Vector2 Size, float Clear);

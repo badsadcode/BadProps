@@ -44,6 +44,7 @@ public sealed partial class Maker
     public Finish Rope { get; } = new(Bands.Rope, Vector3.One);
 
     public static Finish Brass { get; } = new(Bands.Metal, new(0.93f, 0.70f, 0.36f));
+    public static Finish Bronze { get; } = new(Bands.Metal, new(0.74f, 0.51f, 0.30f));
     public static Finish Steel { get; } = new(Bands.Metal, new(0.80f, 0.82f, 0.85f));
 
     private void ChooseMaterials()
@@ -57,7 +58,7 @@ public sealed partial class Maker
         Wood = new(Bands.Wood, tint, Bands.EndGrain);
         Boards = new(Bands.Boards, tint, Bands.EndGrain);
         Cloth = new(Bands.Cloth, Vector3.Lerp(village is not null && Has("cloth") && !Chosen("cloth") ? VillageCloth(village) : ClothTints[Has("cloth") ? Choice("cloth") : "undyed"], new(0.70f, 0.66f, 0.58f), Wear * 0.4f));
-        Metal = (Has("metal") ? Choice("metal") : "iron") switch { "brass" => Brass, "steel" => Steel, "gold" => new(Bands.Metal, new(1, 0.78f, 0.28f)), _ => Iron };
+        Metal = (Has("metal") ? Choice("metal") : "iron") switch { "brass" => Brass, "steel" => Steel, "bronze" => Bronze, "gold" => new(Bands.Metal, new(1, 0.78f, 0.28f)), _ => Iron };
         Stone = new(Bands.Stone, village is not null ? VillageStyle.Tint(village.Stone, Bands.Stone, 0.5f) * (1 + Random("stone").Around(0.06f))
             : Random("stone").Pick<Vector3>([new(0.94f, 0.91f, 0.86f), new(0.84f, 0.85f, 0.87f), new(0.96f, 0.86f, 0.74f)]));
     }

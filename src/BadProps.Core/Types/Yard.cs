@@ -69,7 +69,7 @@ internal static class Yard
     }
 
     /// <summary>A wheel with spokes around the X axis, its middle at the origin. Its outer side looks to +X.</summary>
-    private static void Wheel(Maker m, float r, float thick, int spokes)
+    internal static void Wheel(Maker m, float r, float thick, int spokes)
     {
         const int sides = 13;
         float t = thick / 2, rim = r * 0.86f, tyre = MathF.Min(0.012f, r * 0.025f), hub = MathF.Max(0.05f, r * 0.17f);

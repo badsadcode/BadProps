@@ -27,7 +27,7 @@ public sealed partial class Maker
         if (grain < 0) grain = size.X >= size.Y && size.X >= size.Z ? 0 : size.Z >= size.Y ? 2 : 1;
         // Edges along one axis only are limited by the other two sizes.
         float room = edges switch { Edges.AlongX => MathF.Min(size.Y, size.Z), Edges.AlongY => MathF.Min(size.X, size.Z), Edges.AlongZ => MathF.Min(size.X, size.Y), _ => least };
-        bool shows = Rich || Close && size.X + size.Y + size.Z - longest - least > _diagonal * 0.11f;
+        bool shows = Rich || Close && Fine || Close && size.X + size.Y + size.Z - longest - least > _diagonal * 0.11f;
         bevel = shows ? MathF.Min(bevel, room * 0.45f) : 0;
         if (bevel <= 0) edges = Edges.None;
 
@@ -320,7 +320,7 @@ public sealed partial class Maker
     {
         float length = path.Zip(path.Skip(1), Vector3.Distance).Sum();
         if (!Visible(length, radius * 2)) return;
-        if (!Rich) sides = Close && !Small(radius * 2) ? Math.Min(sides, 5) : 3;
+        if (!Rich && !(Fine && Close)) sides = Close && !Small(radius * 2) ? Math.Min(sides, 5) : 3;
         var line = Simplify(path, Level switch { 0 => Rich ? 0 : _diagonal * 0.005f, 1 => _diagonal * 0.012f, _ => _diagonal * 0.04f });
         int rows = line.Count;
         var points = new Vector3[rows, sides + 1];
