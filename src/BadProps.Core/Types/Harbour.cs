@@ -62,8 +62,9 @@ internal static class Harbour
         },
     };
 
+    /// <param name="most">The number of fish at most.</param>
     /// <param name="covered">Another one stands on it, so there is no need to count the fish.</param>
-    internal static void Box(Maker m, Vector3 size, bool fish, bool covered = false)
+    internal static void Box(Maker m, Vector3 size, bool fish, bool covered = false, int most = 9)
     {
         float x = size.X / 2, z = size.Z / 2, h = size.Y * 0.92f, thick = MathF.Min(0.018f, size.Z * 0.06f);
         Maker.Sides(s =>
@@ -80,7 +81,7 @@ internal static class Harbour
         if (fish && !covered && m.Level < 2)
         {
             float length = inZ * 1.82f, room = length * 0.20f;
-            int count = Math.Clamp((int)(inX * 2 / room), 2, 9);
+            int count = Math.Clamp((int)(inX * 2 / room), 2, most);
             for (int i = 0; i < count; i++)
             {
                 float big = random.Between(0.84f, 1), px = Geo.Lerp(-inX + length * 0.12f, inX - length * 0.12f, i / (count - 1f)), turn = random.Around(0.10f) + (random.Chance(0.4f) ? MathF.PI : 0), up = MathF.Min(bed + length * (i % 2 == 0 ? 0.045f : 0.07f), size.Y - length * 0.066f);
@@ -171,6 +172,47 @@ internal static class Harbour
                 m.At(Matrix4x4.CreateRotationZ(MathF.PI / 2) * Geo.Place(at, a + random.Around(0.5f)), () => m.Lathe(new(Bands.Wood, new(1, 0.80f, 0.58f), Bands.EndGrain), [(r * 0.75f, -r * 0.7f), (r, 0), (r * 0.75f, r * 0.7f)], 7, true, 80, top: true, bottom: true));
             }
             m.Bump(new(-x * 0.9f, 0, -z * 0.9f), new(x * 0.9f, h * 0.6f, z * 0.9f));
+        },
+    };
+
+    public static readonly PropType Anchor = new("anchor", "Anchor", Category.Harbour)
+    {
+        About = "Ashore, lying on one arm. The one that is in use belongs to its ship.",
+        Size = new(1.9f, 0.87f, 0.9f), Min = new(0.4f, 0.25f, 0.2f), Max = new(4.0f, 2.2f, 2.4f), Budget = 230,
+        Settings = [Setting.Switch("rope", "Rope", true), Setting.Choice("stock", "Stock", new("wood", "Wood", 0, 0.7f), new("iron", "Iron", 0.5f)), Common.Wood],
+        Make = m =>
+        {
+            // All as parts of the shank's length, before it falls over: the crown at the bottom, the ring at the top.
+            const float tilt = 2.03f;
+            bool rope = m.On("rope");
+            float s = MathF.Min(m.H / 0.865f, MathF.Min(m.W / 1.09f, m.D / 0.5f)), stock = MathF.Min(m.D / 2, s * 0.46f), shift = -MathF.Min(m.W / 2 - s * 0.09f, rope ? m.W / 2 - s * 0.09f : s * 0.45f);
+            float sin = MathF.Sin(tilt), cos = MathF.Cos(tilt);
+            // The tip of the lower arm touches the ground, and so does the ring.
+            Vector3 P(float x, float y, float z = 0) => new(shift + (x * cos + y * sin) * s, (0.575f - x * sin + y * cos) * s, z * s);
+            Vector3 up = Vector3.UnitZ;
+            m.Always(() => m.Beam(m.Iron, P(0, -0.03f), P(0, 1.0f), up, 0.075f * s, 0.075f * s, 0.012f * s, Edges.AlongX, Faces.None, 0.75f));
+            (float X, float Y)[] arm = [(0, 0), (0.19f, 0.03f), (0.34f, 0.14f), (0.44f, 0.32f)];
+            Maker.Sides(t =>
+            {
+                m.Always(() => m.Tube(m.Iron, [.. arm.Select(p => P(p.X * t, p.Y))], 0.046f * s, 5, 0.6f, true));
+                // The palm sits on the inside of the arm, square to it.
+                Vector3 a = P(0.31f * t, 0.115f), b = P(0.455f * t, 0.38f), n = Vector3.Normalize(Vector3.Cross(b - a, up)) * t;
+                m.Always(() => m.Beam(m.Iron, a, b, n, 0.24f * s, 0.03f * s, 0.006f * s, Edges.None, Faces.None, 0.45f));
+            });
+            var bar = m.Choice("stock") == "iron" ? m.Iron : m.Wood;
+            float wide = (m.Choice("stock") == "iron" ? 0.06f : 0.10f) * s;
+            Maker.Sides(t => m.Always(() => m.Beam(bar, P(0, 0.86f), P(0, 0.86f) with { Z = t * stock }, Vector3.UnitY, wide, wide, wide * 0.12f, Edges.AlongX, Faces.Left, 0.65f)));
+            var eye = P(0, 1.055f);
+            float ring = 0.075f * s;
+            if (m.Close) m.Tube(m.Iron, [.. Enumerable.Range(0, 8).Select(i => { float a = MathF.Tau * i / 7; return eye + new Vector3(MathF.Cos(a) * ring, MathF.Sin(a) * ring, 0); })], 0.014f * s, 4);
+            if (rope)
+            {
+                float thick = MathF.Min(0.022f, 0.03f * s), from = eye.X + ring * 0.6f, room = m.W / 2 - from - thick, z = MathF.Min(m.D / 2 - thick, 0.2f);
+                float wave = m.Random("rope").Around(0.5f);
+                if (room > 0.08f) m.Tube(m.Rope, [eye + new Vector3(ring * 0.5f, thick, 0), .. Enumerable.Range(1, 7).Select(i => { float t = i / 7f; return new Vector3(from + room * (t * 0.99f), thick, z * MathF.Sin(t * 5.5f + wave * t)); })], thick, 5, ends: true);
+            }
+            m.Bump(new(shift - 0.06f * s, 0, -0.1f * s), new(shift + 0.52f * s, m.H, 0.1f * s));
+            m.Bump(new(shift + 0.5f * s, 0, -stock), new(shift + 1.0f * s, 0.32f * s, stock));
         },
     };
 }

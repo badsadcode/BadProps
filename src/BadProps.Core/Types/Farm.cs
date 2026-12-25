@@ -189,4 +189,58 @@ internal static class Farm
             }
         },
     };
+
+    public static readonly PropType Beehives = new("beehives", "Beehives", Category.Yard)
+    {
+        About = "Hives of coiled straw on a bench. The way in is in front.",
+        Size = new(2.0f, 0.94f, 0.5f), Min = new(0.4f, 0.55f, 0.35f), Max = new(4.0f, 1.4f, 0.9f), Budget = 660, Aliases = ["beehive", "skeps"],
+        Settings = [Setting.Choice("hive", "Hives", new("straw", "Straw baskets", 0, 0.7f), new("box", "Wooden boxes", 0.4f)), Common.Wood],
+        Make = m =>
+        {
+            float x = m.W / 2, z = m.D / 2, seat = m.H * 0.40f, thick = 0.045f, high = m.H - seat;
+            m.Planking(new(-x, seat - thick, -z), new(x, seat, z), 0, 2, 3, 0.008f, Edges.Top, Faces.None);
+            Maker.Sides(s => m.Always(() => m.Block(m.Wood, new(s * x * 0.78f - 0.03f, 0, -z * 0.86f), new(s * x * 0.78f + 0.03f, seat - thick, z * 0.86f), 0.006f, Edges.None, Faces.Top | Faces.Bottom, 1)));
+            if (m.Close) m.Block(m.Wood, new(-x * 0.78f, seat * 0.35f, -0.02f), new(x * 0.78f, seat * 0.35f + 0.09f, 0.02f), 0, Edges.None, Faces.Left | Faces.Right, 0);
+            m.Bump(new(-x, 0, -z), new(x, seat, z));
+
+            bool box = m.Choice("hive") == "box";
+            float r = MathF.Min(z * 0.92f, high * 0.52f);
+            int count = Math.Clamp((int)(m.W / (r * 2.35f)), 1, 4);
+            r = MathF.Min(r, x / count * 0.96f);
+            var random = m.Random("hives");
+            for (int i = 0; i < count; i++)
+            {
+                float px = (i + 0.5f) * m.W / count - x, tall = high * (i == 0 ? 1 : random.Between(0.88f, 1)), shade = random.Between(0.88f, 1.05f);
+                m.At(Geo.Place(px, seat, 0, box ? 0 : random.Around(0.15f)), () => { if (box) Box(r * 0.86f, tall, shade); else Skep(r, tall, shade); });
+                m.Bump(new(px - r, seat, -r), new(px + r, seat + tall, r), !box);
+            }
+
+            void Skep(float r, float tall, float shade)
+            {
+                var straw = new Finish(Bands.Rope, new Vector3(1.05f, 0.90f, 0.58f) * shade);
+                int coils = m.Level switch { 0 => 7, 1 => 4, _ => 2 };
+                float R(float t) => r * MathF.Pow(MathF.Max(0, 1 - MathF.Pow(t, 2.6f)), 0.55f) * (0.95f + 0.05f * MathF.Sin(t * 3));
+                // Every coil has the rope once from its lower to its upper edge.
+                for (int k = 0; k < coils; k++)
+                {
+                    float a = k / (float)coils, b = (k + 1f) / coils, top = tall - 0.05f;
+                    m.Always(() => m.Lathe(straw, [(R(a), a * top), (k == coils - 1 ? 0.028f : R(b), b * top)], 10));
+                }
+                m.Lathe(straw.Shade(0.9f), [(0.028f, tall - 0.055f), (0.034f, tall - 0.02f), (0, tall)], 6, crease: 90);
+                // The way in, with a little board to land on.
+                float w = r * 0.17f, h = tall * 0.11f, at = R(0.1f) * 1.0f + 0.004f;
+                m.Face(new(Bands.Soot, Vector3.One * 0.7f), new(-w, 0.004f, at), new(w, 0.004f, at), new(w * 0.7f, h, at), new(-w * 0.7f, h, at));
+            }
+
+            void Box(float half, float tall, float shade)
+            {
+                float roof = 0.035f, body = tall - roof - 0.05f;
+                m.Always(() => m.Block(m.Boards.Shade(shade), new(-half, 0, -half), new(half, body, half), 0.008f, Edges.AlongY, Faces.Bottom, 0));
+                m.Always(() => m.Block(m.Boards.Shade(shade * 0.8f), new(-half * 1.12f, body, -half * 1.12f), new(half * 1.12f, body + roof, half * 1.12f), 0.006f, Edges.Top, Faces.None, 0, p => p with { Y = p.Y + 0.05f * (1 - p.Z / (half * 1.12f)) / 2 }));
+                m.Block(m.Wood.Shade(shade), new(-half * 1.02f, body * 0.5f, -half * 1.02f), new(half * 1.02f, body * 0.5f + 0.022f, half * 1.02f), 0, Edges.None, Faces.None, 0);
+                float w = half * 0.45f;
+                m.Face(new(Bands.Soot, Vector3.One * 0.7f), new(-w, 0.006f, half + 0.002f), new(w, 0.006f, half + 0.002f), new(w, 0.026f, half + 0.002f), new(-w, 0.026f, half + 0.002f));
+            }
+        },
+    };
 }

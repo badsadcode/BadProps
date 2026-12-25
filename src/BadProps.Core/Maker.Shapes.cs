@@ -374,16 +374,17 @@ public sealed partial class Maker
     }
 
     /// <summary>A soft surface: <paramref name="shape"/> gives a point for U from left to right and V from bottom to top, seen from outside.</summary>
-    public void Sheet(Finish f, int across, int up, Vector2 size, Func<float, float, Vector3> shape, bool[]? sharpRows = null)
+    /// <param name="mesh">Every row has the whole band, enlarged as much one way as the other. For nets.</param>
+    public void Sheet(Finish f, int across, int up, Vector2 size, Func<float, float, Vector3> shape, bool[]? sharpRows = null, bool mesh = false)
     {
         if (!Visible(MathF.Max(size.X, size.Y), MathF.Min(size.X, size.Y))) return;
-        if (Level > 0) { (across, up) = (Math.Max(1, across >> Level), Math.Max(1, up >> Level)); sharpRows = null; }
+        if (Level > 0) { (across, up) = (Math.Max(1, across >> Level), Math.Max(1, up >> (mesh ? Level - 1 : Level))); sharpRows = null; }
         var points = new Vector3[up + 1, across + 1];
         for (int r = 0; r <= up; r++) for (int c = 0; c <= across; c++) points[r, c] = shape(c / (float)across, r / (float)up);
         var middle = points[up / 2, across / 2];
         var (v0, v1) = Strip(f.Band, size.Y, middle);
-        float shift = Rng.At(middle, 1);
-        Grid(f, points, (r, c, _) => new(c / (float)across * size.X / f.Band.Length + shift, Lerp(v1, v0, r / (float)up)), Varied(f, middle), sharpRows);
+        float shift = Rng.At(middle, 1), larger = size.Y / up / f.Band.Width;
+        Grid(f, points, (r, c, _) => mesh ? new(c / (float)across * size.X / f.Band.Length / larger, r % 2) : new(c / (float)across * size.X / f.Band.Length + shift, Lerp(v1, v0, r / (float)up)), Varied(f, middle), sharpRows);
     }
 
     /// <summary>Hay or straw that lies on something, seen from above only. Its light comes from straight up, so that it blends in with the ground.</summary>
