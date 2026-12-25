@@ -7,8 +7,8 @@ public static class Catalog
 {
     public static IReadOnlyList<PropType> All { get; } =
     [
-        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Home.Throne, Taproom.Bar, Beds.Bed, Beds.Bedding, Home.Cradle,
-        Storage.Chest, Storage.Cupboard, Storage.Shelf, Casks.Barrel, Casks.Bucket, Casks.Tub, Storage.Crate, Storage.Sacks,
+        Tables.Table, Tables.TableSet, Seats.Chair, Seats.Stool, Seats.Bench, Home.Throne, Taproom.Bar, Beds.Bed, Beds.Bedding, Beds.BoxBed, FloorRooms.Futon, FloorRooms.LowBed, Home.Cradle, FloorRooms.LowTable, FloorRooms.Cushion, FloorRooms.Screen,
+        Storage.Chest, Storage.Cupboard, Drawers.Chest, Storage.Shelf, Casks.Barrel, Casks.Bucket, Casks.Tub, Storage.Crate, Storage.Sacks,
         Stacks.Barrels, Stacks.Crates, Stacks.SackStack, Stacks.ClayJars, Farm.GrainBin,
         Tableware.Bottle, Tableware.Jug, Tableware.Bowl, Home.SpinningWheel, Home.Mat, Desk.Book, Desk.Chart,
         Lights.Candle, Lights.Lantern,
@@ -25,6 +25,13 @@ public static class Catalog
     ];
 
     private static readonly Dictionary<string, PropType> ByName = All.SelectMany(t => t.Aliases.Prepend(t.Id).Select(n => (n, t))).ToDictionary(p => p.n, p => p.t);
+
+    /// <summary>The type that a place asks for with its name and tags. The first tag that leads to another type counts.</summary>
+    public static string Meant(string name, IEnumerable<string> tags)
+    {
+        string type = Get(name).Id;
+        return tags.Select(tag => All.FirstOrDefault(t => t.For == (type, tag))?.Id).FirstOrDefault(id => id is not null) ?? type;
+    }
 
     public static bool Knows(string name) => ByName.ContainsKey(name);
     public static PropType Get(string name) => ByName.TryGetValue(name, out var type) ? type

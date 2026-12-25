@@ -19,7 +19,7 @@ public static class Slot
     private static PropRecipe To(PropRecipe r, Era era) => r.Definition.Eras.Contains(era) ? r with { Era = era } : r;
 
     /// <summary>
-    /// The recipe that fills a slot. Tags that name wealth, wear, an era or an option of the type (like "oak") are used, others are left alone,
+    /// The recipe that fills a slot. A tag may lead to another type, like futon on a bed. Tags that name wealth, wear, an era or an option of the type (like "oak") are used, others are left alone,
     /// because a slot may say more than a prop needs to know.
     /// </summary>
     public static PropRecipe Fill(JsonNode? prop)
@@ -28,11 +28,12 @@ public static class Slot
         if (prop is not JsonObject o || o["type"] is null) throw new FormatException("A slot is an object with at least a type, like {\"type\":\"chest\"}.");
         try
         {
-            var r = PropRecipe.For((string)o["type"]!);
+            string[] tags = [.. (o["tags"] as JsonArray ?? []).Select(t => (string?)t ?? "")];
+            var r = PropRecipe.For(Catalog.Meant((string)o["type"]!, tags));
             if (o["mount"] is { } mount) r = r.On(Usable(r.Definition, PropRecipe.Parse<Mount>((string)mount!)));
             if (o["size"] is { } size) r = r with { Size = PropRecipe.Vector(size, "size") };
             if (o["seed"] is { } seed) r = r with { Seed = PropRecipe.Whole(seed) };
-            if (o["tags"] is JsonArray tags) r = Tagged(r, tags.Select(t => (string?)t ?? ""));
+            r = Tagged(r, tags);
             if (o["connect"] is JsonArray ends && ends.FirstOrDefault(e => (string?)e?["kind"] == "chimney") is { } end) r = r with { Chimney = new Chimney(PropRecipe.Vector(end["at"], "chimney"), PropRecipe.Pair(end["size"])) };
             return r.Checked();
         }

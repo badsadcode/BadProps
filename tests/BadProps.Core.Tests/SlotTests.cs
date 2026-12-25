@@ -94,6 +94,21 @@ public class SlotTests
     [InlineData("pew", "bench")]
     public void OtherNamesWork(string name, string type) => Assert.Equal(type, Slot.Fill($$"""{"type":"{{name}}","mount":"floor"}""").Type);
 
+    /// <summary>With the tags that BadVillages writes, in its order.</summary>
+    [Theory]
+    [InlineData("bed", "cloth,straw,futon,low,japanese", "futon")]
+    [InlineData("bed", "wood,straw,low,vietnamese", "low_bed")]
+    [InlineData("bed", "wood,cloth,box_bed,tall", "box_bed")]
+    [InlineData("table_set", "wood,cloth,low", "low_table")]
+    [InlineData("table_set", "wood,chairs", "table_set")]
+    [InlineData("bed", "wood,cloth", "bed")]
+    public void ATagMayAskForAnotherType(string name, string tags, string type)
+        => Assert.Equal(type, Slot.Fill($$"""{"type":"{{name}}","tags":["{{tags.Replace(",", "\",\"")}}"]}""").Type);
+
+    [Fact]
+    public void WhoSleepsInABoxBedLiesAlongTheWall()
+        => Assert.Equal(System.Numerics.Vector3.UnitX, Prop.Generate(Slot.Fill("""{"type":"bed","size":[2.12,1.95,1.04],"tags":["box_bed"]}""")).Uses.Single(u => u.Kind == "sleep").Facing);
+
     /// <summary>Entries as they stand in the JSON of a ship.</summary>
     [Theory]
     [InlineData("""{"id":"prop_crate_3","type":"crate","label":"Crate","position":[0,1,2],"rotation":[0,0,0,1],"size":[0.59,0.46,0.54],"mount":"surface","on":"prop_crate_2","tags":["wood"],"seed":5}""")]

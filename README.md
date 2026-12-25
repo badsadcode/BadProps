@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 115 types: 112 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 122 types: 119 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -95,6 +95,13 @@ If no kind is chosen, a grave marker decides by its place: a thin one gets a woo
 ![Bar counter with kegs, throne, cradle, spinning wheel, mat, and a throne of stone](docs/images/tavern_and_home.jpg)
 
 The wheel of the spinning wheel turns. Mats can be made in any size up to 4 x 3 m.
+
+## Low rooms
+
+![Low tables with cushions, futon, low bed, box bed, folding screens, a pile of cushions and drawer chests](docs/images/floor_rooms.jpg)
+
+For homes where people live close to the floor, as in Japan and Vietnam: low table with cushions, futon, low bed, folding screen and drawer chest. The drawers slide, and the chest like a staircase can be climbed.
+The box bed is for the north. It stands along the wall and has a door that opens.
 
 ## Market and fishing
 

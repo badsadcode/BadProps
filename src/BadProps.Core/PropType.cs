@@ -71,6 +71,8 @@ public sealed record PropType(string Id, string Label, Category Category)
     public Setting[] Settings { get; init; } = [];
     /// <summary>Other names that slots may use for it.</summary>
     public string[] Aliases { get; init; } = [];
+    /// <summary>A place for another type with this tag is meant for this one, like a bed tagged futon.</summary>
+    public (string Type, string Tag)? For { get; init; }
     public required Action<Maker> Make { get; init; }
 
     public Vector3 UsualSize(Mount mount) => OtherSizes.FirstOrDefault(o => o.Mount == mount) is { Size: var s } && s != default ? s : Size;

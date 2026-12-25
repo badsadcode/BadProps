@@ -4,7 +4,7 @@ namespace BadProps.Core.Types;
 
 internal static class Storage
 {
-    private static readonly NumberSetting Open = Setting.Number("open", "Open", 0, 0, 1, 0.05f, "How far it stands open in the exported file. A game can still move it.");
+    internal static readonly NumberSetting Open = Setting.Number("open", "Open", 0, 0, 1, 0.05f, "How far it stands open in the exported file. A game can still move it.");
 
     public static readonly PropType Chest = new("chest", "Chest", Category.Storage)
     {
