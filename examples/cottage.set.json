@@ -1,0 +1,20 @@
+{
+  "format": "badprops-set-1",
+  "name": "cottage",
+  "props": [
+    { "format": "badprops-1", "type": "stove", "size": [1.25, 2.2, 1.1], "seed": 4, "settings": { "style": "whitewashed", "tiles": "blue" } },
+    { "format": "badprops-1", "type": "table_set", "seed": 2 },
+    { "format": "badprops-1", "type": "cupboard", "seed": 3, "wealth": 0.5, "settings": { "style": "dresser" } },
+    { "format": "badprops-1", "type": "bed", "seed": 5, "settings": { "cloth": "woad" } },
+    { "format": "badprops-1", "type": "chest", "seed": 6, "settings": { "lid": "domed" } },
+    { "format": "badprops-1", "type": "shelf", "seed": 7, "settings": { "goods": "pantry" } },
+    { "format": "badprops-1", "type": "barrel", "seed": 8 },
+    { "format": "badprops-1", "type": "bucket", "seed": 9 },
+    { "format": "badprops-1", "type": "sacks", "seed": 10, "settings": { "inside": "grain" } },
+    { "format": "badprops-1", "type": "crate", "seed": 11 },
+    { "format": "badprops-1", "type": "stool", "seed": 12 },
+    { "format": "badprops-1", "type": "lantern", "seed": 13 },
+    { "format": "badprops-1", "type": "candle", "seed": 14 },
+    { "format": "badprops-1", "type": "jug", "seed": 15 }
+  ]
+}

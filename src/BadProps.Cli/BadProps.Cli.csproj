@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>badprops</AssemblyName><RootNamespace>BadProps.Cli</RootNamespace><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Silk.NET.Windowing" Version="2.23.0" />
+    <ProjectReference Include="../BadProps.Rendering/BadProps.Rendering.csproj" />
+  </ItemGroup>
+</Project>

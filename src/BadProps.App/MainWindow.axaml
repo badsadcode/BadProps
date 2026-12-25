@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:BadProps.App"
+        x:Class="BadProps.App.MainWindow" Title="BadProps" Width="1480" Height="920" MinWidth="1060" MinHeight="620"
+        Background="{StaticResource Night}" WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="Auto,*" ColumnDefinitions="330,*,300">
+
+    <Border Grid.ColumnSpan="3" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="14,8">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Text="BadProps" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,24,0" />
+        <TextBox x:Name="NameBox" Grid.Column="1" Width="180" VerticalContentAlignment="Center" PlaceholderText="Name" ToolTip.Tip="Used for the file names" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0">
+          <Button x:Name="UndoButton" Content="Undo" ToolTip.Tip="Ctrl+Z" /><Button x:Name="RedoButton" Content="Redo" ToolTip.Tip="Ctrl+Y" />
+          <TextBlock x:Name="StatusText" Classes="muted" VerticalAlignment="Center" Margin="8,0" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+          <Button x:Name="OpenButton" Content="Open" ToolTip.Tip="A recipe, an export or a set. Ctrl+O" /><Button x:Name="SaveButton" Content="Save recipe" ToolTip.Tip="Ctrl+S" />
+          <Button x:Name="ExportMenu" Classes="primary" Content="Export GLB">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="300" Spacing="4" Margin="4">
+                  <CheckBox x:Name="PartsBox" IsChecked="True" Content="Lids, doors and flames as own nodes" />
+                  <CheckBox x:Name="LevelsBox" IsChecked="True" Content="Two coarser levels of detail" />
+                  <CheckBox x:Name="CollisionBox" IsChecked="True" Content="Collision" />
+                  <CheckBox x:Name="GodotBox" Content="Collision inside the model, for Godot" />
+                  <CheckBox x:Name="SharedBox" Content="Shared texture beside the models" ToolTip.Tip="The same PNG files for every export of the era" />
+                  <Button x:Name="ExportButton" Classes="primary" Content="Export this prop..." HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,8,0,0" />
+                  <Button x:Name="ExportSetButton" Content="Export the set..." HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="5*" MinHeight="120" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="6*" MinHeight="140" /></Grid.RowDefinitions>
+        <ComboBox x:Name="EraList" Margin="12,12,16,4" HorizontalAlignment="Stretch" AutomationProperties.Name="Era" />
+        <ScrollViewer Grid.Row="1"><StackPanel x:Name="TypeList" Margin="10,0,16,6" /></ScrollViewer>
+        <GridSplitter Grid.Row="2" Height="5" ResizeDirection="Rows" Background="{StaticResource Line}" />
+        <StackPanel Grid.Row="3" Margin="12,10,16,0">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Text="Seed" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <NumericUpDown x:Name="SeedBox" Grid.Column="1" Minimum="0" Maximum="2147483647" FormatString="0" ShowButtonSpinner="False" MinWidth="0" VerticalContentAlignment="Center" AutomationProperties.Name="Seed" />
+            <Button x:Name="ShuffleButton" Grid.Column="2" Content="Shuffle" Margin="6,0,0,0" ToolTip.Tip="Another seed, everything else stays. Ctrl+R" />
+            <Button x:Name="SurpriseButton" Grid.Column="3" Content="Surprise me" Margin="6,0,0,0" ToolTip.Tip="Another wealth, wear, size and style. Ctrl+Shift+R" />
+          </Grid>
+        </StackPanel>
+        <ScrollViewer Grid.Row="4"><app:ParameterPanel x:Name="Parameters" Margin="12,0,16,14" /></ScrollViewer>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" Grid.Column="1" ClipToBounds="True">
+      <app:PropViewport x:Name="View" />
+      <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8" Background="#D01B2025" CornerRadius="7" Padding="10,5" IsHitTestVisible="False">
+        <TextBlock x:Name="HelpText" Classes="muted" Text="Drag: turn     Right drag: move     Wheel: nearer     Double-click: whole prop" />
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="1" Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel Margin="14,0,16,14">
+          <TextBlock Classes="group" Text="Show" />
+          <Grid ColumnDefinitions="80,*" RowDefinitions="Auto,Auto" RowSpacing="5">
+            <TextBlock Text="Level" VerticalAlignment="Center" />
+            <ComboBox x:Name="LevelList" Grid.Column="1" SelectedIndex="1" HorizontalAlignment="Stretch" AutomationProperties.Name="Level"><ComboBoxItem Content="By distance, as in a game" /><ComboBoxItem Content="Close" /><ComboBoxItem Content="Middle" /><ComboBoxItem Content="Far" /></ComboBox>
+            <TextBlock Grid.Row="1" Text="Drawing" VerticalAlignment="Center" />
+            <ComboBox x:Name="ModeList" Grid.Row="1" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="Drawing"><ComboBoxItem Content="Textured" /><ComboBoxItem Content="Triangles" /><ComboBoxItem Content="Shape only" /></ComboBox>
+          </Grid>
+          <CheckBox x:Name="DuskBox" Content="Evening" ToolTip.Tip="So that fires and candles show" /><CheckBox x:Name="SolidsBox" Content="Collision" />
+          <StackPanel x:Name="MovingPanel" />
+          <TextBlock Classes="group" Text="This prop" />
+          <Grid x:Name="Facts" ColumnDefinitions="90,*" />
+          <TextBlock x:Name="NotesText" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource Brass}" />
+          <TextBlock x:Name="SetTitle" Classes="group" Text="Set" />
+          <TextBlock x:Name="SetHint" Classes="muted" TextWrapping="Wrap" Text="Props put here are exported together, with one texture and one material." />
+          <StackPanel x:Name="TrayList" Margin="0,4" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button x:Name="AddButton" Content="Add this prop" /><CheckBox x:Name="ShowSetBox" Content="Show the set" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</Window>

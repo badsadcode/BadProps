@@ -1,0 +1,35 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BadProps.App.App" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- Low rows for the sliders. -->
+    <GridLength x:Key="SliderPreContentMargin">2</GridLength>
+    <GridLength x:Key="SliderPostContentMargin">2</GridLength>
+    <x:Double x:Key="SliderHorizontalHeight">24</x:Double>
+    <Color x:Key="SystemAccentColor">#D9A441</Color>
+    <SolidColorBrush x:Key="Night">#14181C</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#1B2025</SolidColorBrush>
+    <SolidColorBrush x:Key="Raised">#262C33</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#303840</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#E6E6E0</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#9AA5AE</SolidColorBrush>
+    <SolidColorBrush x:Key="Brass">#D9A441</SolidColorBrush>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+    <Style Selector="Window"><Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{StaticResource Ink}" /></Style>
+    <Style Selector="TextBlock.group"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,16,0,6" /></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource Muted}" /><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="Button"><Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="10,5" /></Style>
+    <Style Selector="Button.primary"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="Button.primary /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Brass}" /><Setter Property="Foreground" Value="#1D1607" /></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#EBBB60" /></Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Raised}" /><Setter Property="Foreground" Value="{StaticResource Muted}" /></Style>
+    <Style Selector="Button.tile">
+      <Setter Property="Background" Value="{StaticResource Raised}" /><Setter Property="Padding" Value="2" /><Setter Property="Margin" Value="2" />
+      <Setter Property="BorderThickness" Value="2" /><Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Button.tile.chosen"><Setter Property="BorderBrush" Value="{StaticResource Brass}" /></Style>
+    <Style Selector="Button.small"><Setter Property="Padding" Value="6,1" /><Setter Property="Background" Value="Transparent" /></Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,60 @@
+using System.Numerics;
+
+namespace BadProps.Core;
+
+/// <summary>Settings that many types share.</summary>
+public static class Common
+{
+    public static readonly ChoiceSetting Wood = Setting.Choice("wood", "Wood",
+        new("weathered", "Weathered", 0, 0.2f), new("pine", "Pine", 0, 0.45f), new("oak", "Oak", 0.2f, 0.85f), new("walnut", "Walnut", 0.6f), new("ebony", "Ebony", 0.95f));
+    public static readonly ChoiceSetting Cloth = Setting.Choice("cloth", "Cloth",
+        new("undyed", "Undyed", 0, 0.3f), new("moss", "Moss green", 0.1f, 0.6f), new("madder", "Madder red", 0.2f, 0.8f), new("woad", "Woad blue", 0.2f, 0.8f), new("ochre", "Ochre", 0.2f, 0.7f), new("crimson", "Crimson", 0.75f), new("royal", "Royal blue", 0.75f), new("purple", "Purple", 0.95f));
+    public static readonly ChoiceSetting Metal = Setting.Choice("metal", "Metal",
+        new("iron", "Iron", 0, 0.65f), new("brass", "Brass", 0.55f), new("steel", "Steel", 2), new("gold", "Gold", 2));
+}
+
+/// <summary>Materials that suit the recipe.</summary>
+public sealed partial class Maker
+{
+    private static readonly Dictionary<string, Vector3> WoodTints = new()
+    {
+        ["weathered"] = new(0.78f, 0.84f, 0.93f), ["pine"] = new(1, 0.98f, 0.93f), ["oak"] = new(0.80f, 0.74f, 0.68f), ["walnut"] = new(0.60f, 0.49f, 0.44f), ["ebony"] = new(0.36f, 0.32f, 0.33f),
+    };
+    private static readonly Dictionary<string, Vector3> ClothTints = new()
+    {
+        ["undyed"] = new(0.86f, 0.79f, 0.65f), ["moss"] = new(0.44f, 0.51f, 0.30f), ["madder"] = new(0.69f, 0.27f, 0.21f), ["woad"] = new(0.31f, 0.43f, 0.57f), ["ochre"] = new(0.83f, 0.61f, 0.25f),
+        ["crimson"] = new(0.64f, 0.10f, 0.13f), ["royal"] = new(0.17f, 0.25f, 0.58f), ["purple"] = new(0.42f, 0.18f, 0.44f),
+    };
+
+    /// <summary>For beams and legs.</summary>
+    public Finish Wood { get; private set; } = null!;
+    /// <summary>For wide faces that are made of several boards.</summary>
+    public Finish Boards { get; private set; } = null!;
+    public Finish Iron { get; } = new(Bands.Iron, Vector3.One);
+    /// <summary>Iron, or brass where there is money.</summary>
+    public Finish Metal { get; private set; } = null!;
+    /// <summary>In the colour of the recipe.</summary>
+    public Finish Cloth { get; private set; } = null!;
+    public Finish Linen { get; } = new(Bands.Cloth, new(1, 0.96f, 0.87f));
+    public Finish Burlap { get; } = new(Bands.Burlap, Vector3.One);
+    public Finish Clay { get; } = new(Bands.Clay, Vector3.One);
+    public Finish Stone { get; private set; } = null!;
+    public Finish Soot { get; } = new(Bands.Soot, Vector3.One);
+    public Finish Wax { get; } = new(Bands.Wax, Vector3.One);
+    public Finish Rope { get; } = new(Bands.Rope, Vector3.One);
+
+    public static Finish Brass { get; } = new(Bands.Metal, new(0.93f, 0.70f, 0.36f));
+    public static Finish Steel { get; } = new(Bands.Metal, new(0.80f, 0.82f, 0.85f));
+
+    private void ChooseMaterials()
+    {
+        var tint = WoodTints[Has("wood") ? Choice("wood") : Wealth < 0.2f ? "weathered" : Wealth < 0.7f ? "oak" : "walnut"];
+        // Old wood loses its colour before it falls apart.
+        tint = Vector3.Lerp(tint, new Vector3(0.74f, 0.77f, 0.82f) * MathF.Max(tint.X, 0.5f), Wear * 0.35f) * (1 + Random("wood tone").Around(0.06f));
+        Wood = new(Bands.Wood, tint, Bands.EndGrain);
+        Boards = new(Bands.Boards, tint, Bands.EndGrain);
+        Cloth = new(Bands.Cloth, Vector3.Lerp(ClothTints[Has("cloth") ? Choice("cloth") : "undyed"], new(0.70f, 0.66f, 0.58f), Wear * 0.4f));
+        Metal = (Has("metal") ? Choice("metal") : "iron") switch { "brass" => Brass, "steel" => Steel, "gold" => new(Bands.Metal, new(1, 0.78f, 0.28f)), _ => Iron };
+        Stone = new(Bands.Stone, Random("stone").Pick<Vector3>([new(0.94f, 0.91f, 0.86f), new(0.84f, 0.85f, 0.87f), new(0.96f, 0.86f, 0.74f)]));
+    }
+}
