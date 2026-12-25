@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 70 types: 67 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 77 types: 74 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -75,6 +75,12 @@ A smithy from BadVillages with its own pieces, and with all 13 places filled: 16
 ![Stacks of barrels, crates, sacks, wood and timber, jars, grain, fish, lobster pots, hay, loose straw, manger, ladder, well, cart, wheel and hitching rail](docs/images/farm_and_yard.jpg)
 
 `loose_straw` lies flat on the floor of a barn or in front of it, from a few stalks (54 triangles) to a thin patch (405). The stalks are real shapes, because the one material is opaque.
+
+## Worship and graves
+
+![Altar, font, offering table, wayside shrine, stone lantern, gravestone, rune stone and a stone cross](docs/images/worship.jpg)
+
+If no kind is chosen, a grave marker decides by its place: a thin one gets a wooden cross, a thicker one a stone. In a fantasy world the runes glow.
 
 ## Tavern and home
 

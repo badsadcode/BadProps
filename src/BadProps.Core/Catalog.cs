@@ -16,6 +16,7 @@ public static class Catalog
         Smithy.Anvil, Smithy.Bellows, Smithy.Grindstone, Smithy.Workbench, Smithy.ToolRack, Smithy.SmithRack, Smithy.WaterTrough,
         Harbour.RopeCoil, Harbour.FishCrate, Harbour.LobsterPot, Harbour.NetPile, Stacks.FishCrates, Stacks.LobsterPots, Racks.Fish, Racks.Nets, Harbour.Anchor,
         Stacks.Woodpile, Stacks.Timber, Farm.HayPile, Farm.LooseStraw, Farm.Haystack, Farm.Manger, Farm.Ladder, Yard.Well, Yard.Cart, Yard.WagonWheel, Yard.HitchingRail, Racks.Drying, Farm.Beehives, Market.Stall, Market.Awning,
+        Worship.Altar, Worship.Font, Worship.Offerings, Worship.Shrine, Worship.Lantern, Worship.Grave, Worship.RuneStone,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

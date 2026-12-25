@@ -84,6 +84,9 @@ public sealed partial class Maker
         return Random(key).Pick(suitable.Count > 0 ? suitable : [.. options]).Id;
     }
 
+    /// <summary>Nobody chose, so the prop may decide by its size.</summary>
+    public bool IsOpen(string key) => _recipe[key] == ChoiceSetting.Auto;
+
     private bool Has(string key) => _recipe.Definition.Settings.Any(s => s.Key == key);
 
     // ---------------------------------------------------------------- placing

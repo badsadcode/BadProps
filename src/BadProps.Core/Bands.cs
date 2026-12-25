@@ -130,8 +130,8 @@ public static class Bands
 
     private static Texel PaintStone(float u, float v)
     {
-        float big = Noise.Fractal(u * 12, v * 2, 12, 91), grain = Noise.At(u * 260, v * 40, 260, 92), pit = Smooth(0.70f, 0.85f, Noise.At(u * 70, v * 11, 70, 93)), vein = 1 - Smooth(0, 0.035f, MathF.Abs(Noise.Fractal(u * 8, v * 1.4f, 8, 94) - 0.5f));
-        float tone = 0.62f + (big - 0.5f) * 0.55f + grain * 0.09f - pit * 0.17f - vein * 0.07f;
+        float big = Noise.Fractal(u * 12, v * 2, 12, 91), grain = Noise.At(u * 260, v * 40, 260, 92), pit = Smooth(0.72f, 0.92f, Noise.At(u * 150, v * 23, 150, 93)), vein = 1 - Smooth(0, 0.035f, MathF.Abs(Noise.Fractal(u * 8, v * 1.4f, 8, 94) - 0.5f));
+        float tone = 0.64f + (big - 0.5f) * 0.26f + grain * 0.08f - pit * 0.07f - vein * 0.035f;
         return new(Vector3.Lerp(Rgb(0.80f, 0.77f, 0.72f), Rgb(0.90f, 0.86f, 0.77f), big) * tone * 1.25f, big * 3 + grain * 0.4f - pit * 1.1f, 0.88f);
     }
 
