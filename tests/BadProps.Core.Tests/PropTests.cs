@@ -124,7 +124,7 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public void FiresAndCandlesSayWhereTheirLightIs()
     {
-        foreach (string type in (string[])["fireplace", "stove", "low_stove", "furnace", "forge", "fire_pit", "candle", "lantern", "crystal_lamp", "desk_lamp"])
+        foreach (string type in (string[])["fireplace", "stove", "low_stove", "furnace", "forge", "fire_pit", "candle", "lantern", "torch", "crystal_lamp", "desk_lamp"])
         {
             var light = Prop.Generate(PropRecipe.For(type)).Uses.First(u => u.Kind is "fire" or "light");
             Assert.True(light.Range > 0 && light.Color is { X: > 0 }, type);
@@ -147,6 +147,34 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
         // The second hand is further up the same handle.
         Assert.True(Vector3.Dot(Vector3.Normalize(other.At - grip.At), grip.Up.Value) > 0.999f);
         Assert.True(prop.Bounds.Min.Y > -0.005f);
+    }
+
+    /// <summary>A track that ends where the next one begins, whatever the pieces are: at the edge of its place, at the height a cart stands on.</summary>
+    [Theory]
+    [InlineData("mine_rails", 2)]
+    [InlineData("mine_rails_curve", 2)]
+    [InlineData("mine_rails_switch", 3)]
+    [InlineData("mine_rails_end", 1)]
+    public void RailsSayWhereTheNextPieceGoesOn(string type, int ends)
+    {
+        foreach (string side in (string[])["right", "left"])
+        {
+            var recipe = PropRecipe.For(type);
+            if (Catalog.Get(type).Settings.Any(s => s.Key == "side")) recipe = recipe.With("side", side);
+            var prop = Prop.Generate(recipe);
+            var tracks = prop.Uses.Where(u => u.Kind == "track").ToList();
+            Assert.Equal(ends, tracks.Count);
+            foreach (var t in tracks)
+            {
+                Assert.Equal(0.12f, t.At.Y, 3);
+                Vector3 half = recipe.Size / 2, way = t.Facing!.Value;
+                Assert.Equal(MathF.Abs(Vector3.Dot(way, half)), Vector3.Dot(way, t.At), 3);
+                // Two rails arrive there, 0.6 m apart.
+                Vector3 across = new(way.Z, 0, -way.X);
+                foreach (int s in (int[])[-1, 1])
+                    Assert.Contains(prop.Levels[0].Parts[0].Mesh.Vertices, v => Vector3.Distance(v.Position, t.At + across * s * 0.3f) < 0.05f);
+            }
+        }
     }
 
     [Fact]

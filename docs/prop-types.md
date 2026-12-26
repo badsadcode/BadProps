@@ -40,7 +40,7 @@ the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
 
 **Villages:** `alpine`, `cabins`, `english`, `highland`, `japanese`, `medieval`, `mediterranean`, `mudhuts`, `nordic`, `oasis`, `savanna`, `slavic`, `stonehuts`, `vietnamese`, `viking`, `vikingturf`, `wildwest`. These are the styles of BadVillages.
-Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, `table_set` tagged `low` a `low_table`, and `stove` tagged `low` a `low_stove`. The first such tag counts.
+Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, `table_set` tagged `low` a `low_table`, `stove` tagged `low` a `low_stove`, `mine_support` tagged `junction` or `collapsed` a `mine_junction` or `mine_collapse`, and `mine_rails` tagged `curve`, `switch` or `end` a `mine_rails_curve`, `mine_rails_switch` or `mine_rails_end`. The first such tag counts.
 
 A village decides the colour of the wood, the stone and the cloth, not the shape. A wood or cloth that is named in the tags comes first. `medieval` is an era and a village at once.
 
@@ -64,7 +64,7 @@ The root node of a prop has the same `prop` object, so an export can be replaced
 
 | Field | Meaning |
 |---|---|
-| `use` | Where something is done, in the prop's own space: `kind` is `sit`, `sleep`, `open`, `fire`, `light`, `grip` or `support`, with `at` and mostly `facing`. |
+| `use` | Where something is done, in the prop's own space: `kind` is `sit`, `sleep`, `open`, `fire`, `light`, `work`, `track`, `grip` or `support`, with `at` and mostly `facing`. |
 | `up` | In a `use` of kind `grip` or `support`: along the handle, towards the head of the tool. **New here.** See "Tools" below. |
 | `color`, `range` | In a `use` of kind `fire` or `light`: linear RGB and metres for a game's light. A cold hearth has range 0. **New here**; BadVillages does not write them. |
 | `holds` | Flat places where something smaller can stand: `at`, `size` [width, depth] and how much height is `clear`. **New here.** |
@@ -86,6 +86,35 @@ A hand tool can be put in three ways, and its place decides which:
 - **Hanging**, on `wall`.
 
 To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the grip, `up` runs along the handle to the head and `facing` is the working side, such as the edge of an axe. Moved and turned so that `at` is the origin, `up` is +Y and `facing` is +Z, it is held upright. `support` is the place of the second hand, if it takes two.
+
+## Mines
+
+Only mines get timber, natural caves do not. BadProps makes the pieces; where they stand is up to the generator of the mine.
+
+**Supports.** A `mine_support` is exactly as wide and as high as its place, from 1.2 x 1.4 m to 5 x 4.5 m, so give it the width and height of the gallery. Its depth is along the gallery, with the timber in the middle.
+Without planks 0.3 m of depth is enough. Tagged `roof`, `walls` or `lined` it has planks as long as the place is deep, up to 4 m, and the next one can follow without a gap.
+Other tags: `logs` or `hewn`, and `plain`, `braced` or `cracked`. The timber takes about 0.2 m on each side and 0.2 m from above, and the braces a little more in the upper corners.
+Tagged `junction`, it stands where galleries meet: `corner` is open to +Z and +X, `branch` to -X too, `crossing` to all sides.
+
+**Rails.** All of them have a gauge of 0.6 m between the middles of the rails, and their upper side is 0.12 m above the floor if the place is 0.12 m high. The gauge is a setting; keep it the same for all pieces and carts.
+Track ends at the edge of its place with a `use` of kind `track`: `at` is the middle of the track on top of the rails, `facing` points to where the next piece goes on. Two pieces fit if these points meet and look at each other.
+
+| Type | Where the track ends, seen from the middle of its place |
+|---|---|
+| `mine_rails` | In the middle of the front and of the back |
+| `mine_rails_curve` | At the front, 0.5 m from the left side, and on the right side, 0.5 m from the back. Tagged `left` the other way round |
+| `mine_rails_switch` | As the curve, and straight on at the back |
+| `mine_rails_end` | At the front only |
+
+A straight piece is at most 4 m long. Curves turn by a quarter; for other turns lay short straight pieces.
+
+**Carts.** The origin of a `mine_cart` belongs on top of the rails, not on the floor. `wheels_front` and `wheels_back` turn. Tagged `tipped` it lies on the floor and wants a place about 1.7 m wide.
+
+**Shafts.** A `mine_windlass` stands over a hole that the mine has to have; between its beams it is open. For ladders use `ladder`: in a place only 0.1 m deep it is upright. Its largest height is 6 m.
+
+**Ore** is `copper`, `tin`, `iron`, `silver`, `gold`, `coal` or `rock`, in an `ore_heap`, an `ore_crate` (tagged `crate`, `basket` or `tub`) and a `mine_cart`.
+
+Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel` tagged `water`, `bucket`, `wheelbarrow`, `pickaxe`, `shovel`, `sledgehammer`, `chisel`, `rope_coil`, `timber_stack`, and `tool_set` tagged `miner`.
 
 ## Types that exist
 
@@ -151,6 +180,7 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 |---|---|---|---|---|---|---|---|
 | `candle` | `candle_stand`, `candlestick` | medieval | surface, wall, floor | 0.12 x 0.2 x 0.12 | 0.05 x 0.08 x 0.05 | 0.7 x 2 x 0.7 | 560 |
 | `lantern` |  | medieval | surface, ceiling, wall, floor | 0.18 x 0.36 x 0.18 | 0.09 x 0.16 x 0.09 | 0.6 x 2.5 x 0.7 | 300 |
+| `torch` | `torch_holder` | medieval, fantasy | wall, floor | 0.16 x 0.75 x 0.3 | 0.08 x 0.35 x 0.08 | 0.5 x 2.6 x 0.6 | 210 |
 | `crystal_lamp` |  | fantasy | surface, floor | 0.22 x 0.42 x 0.22 | 0.08 x 0.15 x 0.08 | 1.4 x 2.6 x 1.4 | 420 |
 | `desk_lamp` |  | modern | surface | 0.24 x 0.44 x 0.34 | 0.12 x 0.2 x 0.18 | 0.5 x 0.9 x 0.8 | 420 |
 
@@ -253,6 +283,30 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 | `market_stall` | `stall` | medieval | floor | 2.7 x 2.45 x 2 | 1.2 x 1.8 x 0.9 | 5 x 3.2 x 3.2 | 980 |
 | `awning` | `sun_sail` | medieval | floor | 3.1 x 2.35 x 2.5 | 1.4 x 1.6 x 1.2 | 6 x 3.5 x 5 | 330 |
 
+### Mining
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `mine_support` | `timber_set`, `gallery_support` | medieval, fantasy | floor | 2.6 x 2.4 x 0.3 | 1.2 x 1.4 x 0.12 | 5 x 4.5 x 4 | 640 |
+| `mine_junction` |  | medieval, fantasy | floor | 2.8 x 2.4 x 2.8 | 1.4 x 1.4 x 1.4 | 6 x 4.5 x 6 | 860 |
+| `pit_prop` | `mine_post` | medieval, fantasy | floor | 0.6 x 2.4 x 0.3 | 0.25 x 0.8 x 0.15 | 1.4 x 5 x 0.9 | 66 |
+| `mine_collapse` | `cave_in` | medieval, fantasy | floor | 2.6 x 1.7 x 2.2 | 1.2 x 0.7 x 1 | 5 x 4 x 5 | 360 |
+| `mine_rails` | `rails`, `track` | medieval, fantasy | floor | 1 x 0.12 x 2.4 | 0.8 x 0.1 x 0.6 | 1.4 x 0.2 x 4 | 115 |
+| `mine_rails_curve` |  | medieval, fantasy | floor | 2 x 0.12 x 2 | 1.3 x 0.1 x 1.3 | 5 x 0.2 x 5 | 310 |
+| `mine_rails_switch` |  | medieval, fantasy | floor | 2.2 x 0.12 x 2.4 | 1.4 x 0.1 x 1.4 | 5 x 0.2 x 5 | 370 |
+| `mine_rails_end` | `buffer_stop` | medieval, fantasy | floor | 1 x 0.75 x 1.2 | 0.8 x 0.45 x 0.8 | 1.4 x 1.3 x 4 | 150 |
+| `mine_cart` | `minecart`, `ore_cart` | medieval, fantasy | floor | 0.85 x 0.95 x 1.3 | 0.6 x 0.5 x 0.7 | 2.2 x 1.6 x 2.2 | 890 |
+| `mine_windlass` | `windlass`, `hoist` | medieval, fantasy | floor | 2 x 1.45 x 1.4 | 1 x 0.8 x 0.7 | 4 x 2.6 x 3 | 400 |
+| `mine_platform` | `staging`, `scaffold` | medieval, fantasy | floor | 2 x 2.1 x 1.5 | 0.8 x 0.3 x 0.6 | 5 x 5 x 4 | 500 |
+| `railing` | `handrail` | medieval, fantasy | floor | 2 x 1 x 0.12 | 0.5 x 0.5 x 0.06 | 8 x 1.5 x 0.3 | 240 |
+| `mine_pump` | `pump` | medieval, fantasy | floor | 0.6 x 1.75 x 1.9 | 0.35 x 1 x 1 | 1.4 x 3.2 x 3.4 | 280 |
+| `drain_trough` | `launder` | medieval, fantasy | floor | 0.4 x 0.35 x 2.4 | 0.2 x 0.12 x 0.6 | 1 x 2 x 3.6 | 160 |
+| `ore_heap` | `ore_pile` | medieval, fantasy | floor | 1.5 x 0.75 x 1.3 | 0.4 x 0.2 x 0.4 | 5 x 2.5 x 5 | 360 |
+| `ore_crate` | `ore_basket`, `ore_bucket` | medieval, fantasy | floor, surface | 0.62 x 0.42 x 0.46 | 0.25 x 0.18 x 0.22 | 1.4 x 1.1 x 1.2 | 370 |
+| `rubble` | `debris` | medieval, fantasy | floor | 1.8 x 0.45 x 1.5 | 0.4 x 0.12 x 0.4 | 5 x 2.2 x 5 | 395 |
+| `warning_sign` | `sign` | medieval, fantasy | floor, wall | 0.62 x 1.5 x 0.12 | 0.25 x 0.2 x 0.03 | 1.6 x 2.8 x 0.4 | 110 |
+| `miners_rest` | `lunch_corner` | medieval, fantasy | floor | 1.5 x 0.85 x 1.2 | 0.8 x 0.5 x 0.7 | 2.6 x 1.2 x 2 | 400 |
+
 ### Worship
 
 | Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
@@ -267,7 +321,7 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 
 <!-- end of types -->
 
-Of the 81 names BadVillages uses, 69 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
+Of the 81 names BadVillages uses, 70 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rubble`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
 Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
@@ -285,7 +339,6 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | `water_tower` | V | Perhaps a building rather than a prop |
 | `granary` | V | Perhaps a building rather than a prop |
 | `washstand` | V | |
-| `rubble` | V | For ruins |
 | `loom` | V | |
 | `quern` | V | |
 | `rocking_chair` | V | |

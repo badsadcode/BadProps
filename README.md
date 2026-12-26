@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 124 types: 121 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 144 types: 141 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -83,6 +83,13 @@ A smithy from BadVillages with its own pieces, and with all 13 places filled: 16
 ![Stacks of barrels, crates, sacks, wood and timber, jars, grain, fish, lobster pots, hay, loose straw, manger, ladder, well, cart, wheel and hitching rail](docs/images/farm_and_yard.jpg)
 
 `loose_straw` lies flat on the floor of a barn or in front of it, from a few stalks (54 triangles) to a thin patch (405). The stalks are real shapes, because the one material is opaque.
+
+## Mines
+
+![Supports, a lined gallery, a junction, rails, mine carts, windlass, platform, pump, torch, ore, a place to rest and a warning sign](docs/images/mines.jpg)
+
+Supports are exactly as wide and as high as the gallery, bare or with planks on roof and walls, and one of them is cracked. Straight rails, curves, switches and end stops fit together, and the carts fit the rails.
+The wheels of a cart turn, and so do the windlass over the shaft and the lever of the pump. The measurements that a mine has to keep to are in [docs/prop-types.md](docs/prop-types.md#mines).
 
 ## Worship and graves
 

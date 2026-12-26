@@ -12,7 +12,7 @@ BadProps makes the things that stand around in a game: furniture, tools, contain
 ## Eras and categories
 
 - Eras: medieval, fantasy, sci-fi, modern. A type lists the eras it can be made for. An era is an input like the others: `bottle` is glass in the Middle Ages and glows in a fantasy world.
-- Categories: furniture, storage, household, lighting, fire, workshop, harbour, yard. They only sort the lists.
+- Categories: furniture, storage, household, lighting, fire, workshop, tools, harbour, yard, mining, worship. They only sort the lists.
 
 ## How a type is made
 

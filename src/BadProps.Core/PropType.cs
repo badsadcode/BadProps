@@ -10,7 +10,7 @@ public enum Era { Medieval, Fantasy, SciFi, Modern }
 /// </summary>
 public enum Mount { Floor, Surface, Wall, Ceiling }
 
-public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Tools, Harbour, Yard, Worship }
+public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Tools, Harbour, Yard, Mining, Worship }
 
 /// <summary>Something the user can set for one type of prop. The panel in the app and the options of the command line come from these.</summary>
 public abstract record Setting(string Key, string Label, string Help)

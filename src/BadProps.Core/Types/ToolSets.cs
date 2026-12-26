@@ -5,13 +5,14 @@ namespace BadProps.Core.Types;
 /// <summary>Where tools are kept and what they are used on.</summary>
 internal static class ToolSets
 {
-    private static readonly ChoiceSetting Trade = Setting.Choice("trade", "Trade", new("smith", "Smith"), new("carpenter", "Carpenter"), new("mason", "Mason"), new("farmer", "Farmer"));
+    private static readonly ChoiceSetting Trade = Setting.Choice("trade", "Trade", new("smith", "Smith"), new("carpenter", "Carpenter"), new("mason", "Mason"), new("farmer", "Farmer"), new("miner", "Miner", 2));
 
     private static (HandTool Tool, string Kind)[] Of(string trade) => trade switch
     {
         "smith" => [(CraftTools.Tongs, "flat"), (CraftTools.Hammer, "smith"), (CraftTools.Chisel, "cold"), (CraftTools.Chisel, "punch"), (CraftTools.Hammer, "ball"), (CraftTools.File, "rasp"), (CraftTools.Tongs, "round")],
         "carpenter" => [(CraftTools.HandSaw, "panel"), (CraftTools.Hammer, "claw"), (CraftTools.Chisel, "wood"), (CraftTools.File, "flat"), (CraftTools.Hammer, "mallet"), (CraftTools.Hatchet, "broad")],
         "mason" => [(CraftTools.Trowel, "pointed"), (CraftTools.Hammer, "club"), (CraftTools.Chisel, "cold"), (CraftTools.Chisel, "punch"), (CraftTools.Trowel, "square"), (CraftTools.Hammer, "mallet")],
+        "miner" => [(FieldTools.Pickaxe, ""), (FieldTools.Shovel, ""), (CraftTools.Sledgehammer, ""), (CraftTools.Crowbar, ""), (CraftTools.Chisel, "cold"), (CraftTools.Chisel, "punch")],
         _ => [(FieldTools.Sickle, "sickle"), (CraftTools.Trowel, "garden"), (CraftTools.Shears, ""), (FieldTools.Sickle, "billhook"), (CraftTools.Hatchet, "felling")],
     };
 

@@ -52,7 +52,7 @@ internal static class Baskets
     private static string Inside(string wish, int number) => wish == "mixed" ? (number % 3) switch { 0 => "fruit", 1 => "rice", _ => "eggs" } : wish;
 
     /// <summary>One basket of cane, with a thick rim.</summary>
-    private static void Basket(Maker m, Vector3 at, float r, float h, string inside, bool lid, float turn) => m.At(Geo.Place(at, turn), () =>
+    internal static void Basket(Maker m, Vector3 at, float r, float h, string inside, bool lid, float turn) => m.At(Geo.Place(at, turn), () =>
     {
         var cane = new Finish(Bands.Burlap, m.Random("cane").Pick<Vector3>([new(1, 0.86f, 0.60f), new(0.86f, 0.66f, 0.44f), new(0.98f, 0.92f, 0.76f)]));
         // Without an inner side it has to be full to the brim, or one would see through it.
