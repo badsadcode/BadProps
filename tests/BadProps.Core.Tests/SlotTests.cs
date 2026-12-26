@@ -26,6 +26,7 @@ public class SlotTests
 
     [Theory]
     [InlineData("stove")]
+    [InlineData("low_stove")]
     [InlineData("fireplace")]
     [InlineData("forge")]
     public void HeatersEndAtTheChimneyWhateverTheirStyle(string type)
@@ -99,6 +100,7 @@ public class SlotTests
     [InlineData("bed", "cloth,straw,futon,low,japanese", "futon")]
     [InlineData("bed", "wood,straw,low,vietnamese", "low_bed")]
     [InlineData("bed", "wood,cloth,box_bed,tall", "box_bed")]
+    [InlineData("stove", "clay,low,japanese", "low_stove")]
     [InlineData("table_set", "wood,cloth,low", "low_table")]
     [InlineData("table_set", "wood,chairs", "table_set")]
     [InlineData("bed", "wood,cloth", "bed")]

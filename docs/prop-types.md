@@ -40,7 +40,7 @@ the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
 
 **Villages:** `alpine`, `cabins`, `english`, `highland`, `japanese`, `medieval`, `mediterranean`, `mudhuts`, `nordic`, `oasis`, `savanna`, `slavic`, `stonehuts`, `vietnamese`, `viking`, `vikingturf`, `wildwest`. These are the styles of BadVillages.
-Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, and `table_set` tagged `low` a `low_table`. The first such tag counts.
+Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, `table_set` tagged `low` a `low_table`, and `stove` tagged `low` a `low_stove`. The first such tag counts.
 
 A village decides the colour of the wood, the stone and the cloth, not the shape. A wood or cloth that is named in the tags comes first. `medieval` is an era and a village at once.
 
@@ -127,6 +127,7 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 | `crate_stack` |  | medieval | floor | 1.7 x 1.2 x 1.1 | 0.7 x 0.45 x 0.45 | 3.6 x 2.8 x 2.2 | 620 |
 | `sack_stack` |  | medieval | floor | 1.66 x 0.82 x 1.04 | 0.6 x 0.2 x 0.4 | 3.2 x 1.6 x 2 | 760 |
 | `clay_jars` | `jars` | medieval | floor, surface | 1.17 x 0.8 x 0.92 | 0.35 x 0.25 x 0.25 | 2.4 x 1.6 x 2 | 760 |
+| `baskets` | `basket` | medieval | floor, surface | 0.9 x 0.6 x 0.68 | 0.22 x 0.14 x 0.22 | 2 x 1.2 x 1.6 | 1400 |
 | `grain_bin` |  | medieval | floor | 1.4 x 0.88 x 0.8 | 0.5 x 0.4 x 0.35 | 2.8 x 1.5 x 1.6 | 170 |
 | `supply_case` |  | scifi | floor | 1 x 0.5 x 0.55 | 0.35 x 0.2 x 0.25 | 2.4 x 1.4 x 1.4 | 300 |
 
@@ -159,6 +160,7 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 |---|---|---|---|---|---|---|---|
 | `fireplace` | `hearth`, `wall_fireplace` | medieval | floor | 1.8 x 2.4 x 0.95 | 1 x 1.2 x 0.6 | 3.2 x 4.5 x 1.6 | 1150 |
 | `stove` | `oven` | medieval | floor | 1.25 x 2.2 x 1.1 | 0.8 x 1.2 x 0.7 | 2.4 x 4.5 x 2.2 | 1150 |
+| `low_stove` | `kamado` | medieval | floor | 1.4 x 0.95 x 0.8 | 0.55 x 0.5 x 0.5 | 2.6 x 4.5 x 1.6 | 1350 |
 | `furnace` | `smelter`, `bloomery`, `kiln` | medieval | floor | 1.5 x 1.9 x 1.4 | 0.8 x 1 x 0.8 | 3 x 4 x 3 | 1050 |
 | `forge` |  | medieval | floor | 1.3 x 2.8 x 1.05 | 0.9 x 1.8 x 0.7 | 2.4 x 5.5 x 1.8 | 520 |
 | `fire_pit` | `campfire`, `firepit` | medieval | floor | 1.1 x 1.15 x 1.1 | 0.45 x 0.35 x 0.45 | 4.5 x 2.2 x 2 | 620 |
@@ -265,7 +267,7 @@ To put one into a hand, take the `use` of kind `grip`: `at` is the middle of the
 
 <!-- end of types -->
 
-Of the 80 names BadVillages uses, 68 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
+Of the 81 names BadVillages uses, 69 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
 Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
@@ -282,8 +284,8 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | `archery_target` | V | |
 | `water_tower` | V | Perhaps a building rather than a prop |
 | `granary` | V | Perhaps a building rather than a prop |
-| `baskets` | V | |
 | `washstand` | V | |
+| `rubble` | V | For ruins |
 | `loom` | V | |
 | `quern` | V | |
 | `rocking_chair` | V | |

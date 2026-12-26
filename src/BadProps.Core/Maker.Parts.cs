@@ -242,7 +242,7 @@ public sealed partial class Maker
     /// <param name="half">Half the width of the opening.</param>
     /// <param name="rise">How high the opening rises over its feet.</param>
     /// <param name="ring">How far the stones reach outwards.</param>
-    public void Arch(Finish f, float spring, float half, float rise, float ring, float z0, float z1, int stones, float bevel = 0.012f)
+    public void Arch(Finish f, float spring, float half, float rise, float ring, float z0, float z1, int stones, float bevel = 0.012f, float centre = 0)
     {
         if (Level == 2) return;
         float length = MathF.PI * (half + rise + ring) / 2, one = length / stones;
@@ -253,7 +253,7 @@ public sealed partial class Maker
             Block(shade, new(from, 0, z0), new(from + one, ring + proud * 1.5f, z1 + proud), bevel, Edges.Front, Faces.Back | Faces.Left | Faces.Right, 1, p =>
             {
                 float a = MathF.PI * p.X / length;
-                return new(-MathF.Cos(a) * (half + p.Y), spring + MathF.Sin(a) * (rise + p.Y), p.Z);
+                return new(centre - MathF.Cos(a) * (half + p.Y), spring + MathF.Sin(a) * (rise + p.Y), p.Z);
             });
         }
     }

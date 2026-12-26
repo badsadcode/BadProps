@@ -31,7 +31,7 @@ public sealed partial class Maker
 
     private readonly PropRecipe _recipe;
     private readonly ulong _key;
-    private readonly float _diagonal;
+    private float _diagonal;
     private Node _node = new("body", default, null);
     private Matrix4x4 _transform = Matrix4x4.Identity;
     private bool _keepAll;
@@ -103,6 +103,15 @@ public sealed partial class Maker
     }
 
     public void At(float x, float y, float z, Action build) => At(Matrix4x4.CreateTranslation(x, y, z), build);
+
+    /// <summary>What is built inside becomes <paramref name="by"/> times as large, together with its texture. For coarser weaving than the bands have.</summary>
+    public void Enlarged(float by, Action build)
+    {
+        float before = _diagonal;
+        _diagonal /= by;
+        At(Matrix4x4.CreateScale(by), build);
+        _diagonal = before;
+    }
 
     /// <summary>Both on the left, with -1, and on the right, with 1.</summary>
     public static void Sides(Action<int> build) { build(-1); build(1); }

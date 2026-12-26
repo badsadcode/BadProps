@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 122 types: 119 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 124 types: 121 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -102,6 +102,10 @@ The wheel of the spinning wheel turns. Mats can be made in any size up to 4 x 3 
 
 For homes where people live close to the floor, as in Japan and Vietnam: low table with cushions, futon, low bed, folding screen and drawer chest. The drawers slide, and the chest like a staircase can be climbed.
 The box bed is for the north. It stands along the wall and has a door that opens.
+
+![Baskets with fruit, rice and eggs, with lids and on a carrying pole, and low clay stoves](docs/images/baskets_and_clay_stoves.jpg)
+
+The low clay stove has a mouth for the fire under every pot. It gets a flue if its place is high enough or if the building has a chimney. The baskets hold fruit, rice or eggs, or hang from a carrying pole.
 
 ## Market and fishing
 

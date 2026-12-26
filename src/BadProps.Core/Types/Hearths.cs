@@ -346,6 +346,88 @@ internal static class Hearths
         }
     }
 
+    public static readonly PropType LowStove = new("low_stove", "Low clay stove", Category.Fire)
+    {
+        About = "A range of smoothed clay with a mouth for the fire under every pot, for cooking on the floor or on one's knees. It gets a flue if its place is high enough.",
+        Size = new(1.4f, 0.95f, 0.8f), Min = new(0.55f, 0.5f, 0.5f), Max = new(2.6f, 4.5f, 1.6f), Budget = 1350, For = ("stove", "low"), Aliases = ["kamado"],
+        Settings = [Setting.Choice("colour", "Clay", new("earth", "Earth", 0, 0.75f), new("lime", "White lime", 0.35f), new("dark", "Dark and polished", 0.6f)), Burning, Setting.Switch("pots", "Pots on top", true), Common.Wood],
+        Make = m =>
+        {
+            float x = m.W / 2, back = -m.D / 2, front = m.D / 2 - 0.03f;
+            bool flue = m.Chimney is not null || m.H > 1.5f;
+            float high = MathF.Min(0.72f, m.H * (flue ? 0.45f : 0.74f)), slab = 0.055f, sill = high * 0.17f, body = x - 0.025f;
+            var clay = m.Choice("colour") switch { "lime" => new Finish(Bands.Plaster, new(0.98f, 0.96f, 0.91f)), "dark" => new(Bands.Glaze, new(0.27f, 0.25f, 0.24f)), _ => new(Bands.Plaster, new(0.84f, 0.65f, 0.46f)) };
+            int fires = Math.Clamp((int)MathF.Round(m.W / 0.62f), 1, 3), lit = fires == 3 ? 1 : 0;
+            float one = body * 2 / fires, half = MathF.Min(one * 0.30f, 0.19f), spring = sill + (high - slab - sill) * 0.42f, rise = MathF.Min(half, (high - slab - spring) * 0.72f), deep = (front - back) * 0.62f;
+
+            // The flue rises at the back, no wider than it needs to be, and opens to the chimney at the top.
+            var (end, pipe) = Flue(m, 0.34f, MathF.Min(0.30f, m.D * 0.36f));
+            Vector2 shaft = new(MathF.Min(0.40f, pipe.X), MathF.Min(MathF.Min(0.32f, m.D * 0.36f), pipe.Y));
+            Vector3 foot = new(end.X, high - 0.01f, MathF.Max(end.Z - pipe.Y / 2, back) + shaft.Y / 2);
+            if (flue)
+            {
+                float neck = Geo.Lerp(high, end.Y, 0.72f);
+                m.Hood(clay, foot, shaft + new Vector2(0.08f, 0), foot with { Y = high + 0.12f }, shaft, back: true);
+                m.Hood(clay, foot with { Y = high + 0.12f }, shaft, foot with { Y = neck }, shaft, back: true);
+                m.Hood(clay, foot with { Y = neck }, shaft, end with { Y = end.Y - 0.06f }, pipe, back: true);
+                m.Hood(clay, end with { Y = end.Y - 0.06f }, pipe, end, pipe, back: true);
+                FlueTop(m, clay, end, pipe);
+                m.Bump(new(foot.X - shaft.X / 2, high, foot.Z - shaft.Y / 2), new(foot.X + shaft.X / 2, end.Y, foot.Z + shaft.Y / 2));
+            }
+
+            for (int i = 0; i < fires; i++)
+            {
+                float left = -body + one * i, mid = left + one / 2;
+                m.Mouth(clay, Sooty, left, left + one, 0, high - slab, front, half, sill, spring, rise, deep, 6, mid);
+                // The clay around the mouth is thicker.
+                if (m.Level == 2) continue;
+                m.Arch(clay.Shade(0.86f), spring, half - 0.004f, rise - 0.004f, 0.05f, front - 0.02f, front + 0.016f, 6, 0.012f, mid);
+                Maker.Sides(s => m.Block(clay.Shade(0.86f), new(mid + s * (half + 0.021f) - 0.025f, sill, front - 0.02f), new(mid + s * (half + 0.021f) + 0.025f, spring, front + 0.016f), 0.012f, Edges.Front, Faces.Back | Faces.Top, 1));
+            }
+            Maker.Sides(s => m.Face(clay, s > 0 ? [new(body, 0, front), new(body, 0, back), new(body, high - slab, back), new(body, high - slab, front)] : [new(-body, 0, back), new(-body, 0, front), new(-body, high - slab, front), new(-body, high - slab, back)]));
+            m.Face(clay, new(body, 0, back), new(-body, 0, back), new(-body, high - slab, back), new(body, high - slab, back));
+            m.Block(clay.Shade(1.06f), new(-x, high - slab, back), new(x, high, m.D / 2), slab * 0.45f, Edges.Top | Edges.Bottom | Edges.AlongY, Faces.None, 0);
+
+            // Every fire has a pot over it, in front of the flue.
+            float from = flue ? foot.Z + shaft.Y / 2 : back, pz = (from + front) / 2, r = MathF.Min(MathF.Min(one * 0.34f, (front - from) * 0.44f), MathF.Min(0.19f, (m.H - high) / 1.25f));
+            for (int i = 0; i < fires; i++)
+            {
+                float px = -body + one * (i + 0.5f);
+                m.At(px, high - 0.004f, pz, () =>
+                {
+                    m.Lathe(clay.Shade(0.86f), [(r * 1.16f, 0), (r * 1.10f, 0.018f), (r * 0.90f, 0.018f)], 11, crease: 40);
+                    if (!m.On("pots")) { m.Always(() => m.Plate(Sooty, r * 0.92f, 0.014f, 10)); return; }
+                    if (i == lit) RicePot(r); else if (i == 0) Steamer(r); else IronPot(r);
+                });
+            }
+            m.Fire(new(-body + one * (lit + 0.5f), sill, front - 0.20f), half * 1.7f, 0.30f, (spring + rise - sill) * 0.92f, Heat(m), 4.5f, Vector3.UnitZ);
+            m.Bump(new(-x, 0, back), new(x, high, m.D / 2));
+
+            // With a broad collar that keeps it from falling in, and a heavy wooden lid.
+            void RicePot(float r)
+            {
+                m.Lathe(m.Iron, [(r * 0.90f, 0.01f), (r * 1.10f, r * 0.12f), (r * 1.10f, r * 0.17f), (r * 0.86f, r * 0.20f), (r * 0.80f, r * 0.62f), (r * 0.86f, r * 0.68f)], 11, crease: 40);
+                m.Lathe(m.Wood, [(r * 0.90f, r * 0.68f), (r * 0.90f, r * 0.82f), (r * 0.86f, r * 0.85f)], 11, crease: 40, top: true);
+                Maker.Sides(s => m.Block(m.Wood.Shade(0.85f), new(s * r * 0.36f - r * 0.07f, r * 0.84f, -r * 0.62f), new(s * r * 0.36f + r * 0.07f, r * 1.02f, r * 0.62f), 0.004f, Edges.Top, Faces.Bottom, 2));
+            }
+
+            // Baskets of cane one above the other, over boiling water.
+            void Steamer(float r)
+            {
+                var cane = new Finish(Bands.Burlap, new(1, 0.88f, 0.64f));
+                m.Lathe(m.Iron, [(r * 0.88f, 0.01f), (r * 1.02f, r * 0.24f), (r * 0.92f, r * 0.24f)], 11, crease: 40);
+                for (int i = 0; i < 2; i++) m.Lathe(cane.Shade(i == 0 ? 0.86f : 1), [(r * 0.86f, r * (0.24f + 0.34f * i)), (r * 0.86f, r * (0.54f + 0.34f * i)), (r * 0.80f, r * (0.58f + 0.34f * i))], 11, crease: 40);
+                m.Lathe(cane, [(r * 0.89f, r * 0.92f), (r * 0.86f, r * 1.0f), (0, r * 1.13f)], 11, crease: 40);
+            }
+
+            void IronPot(float r)
+            {
+                m.Lathe(m.Iron, [(r * 0.86f, 0.01f), (r * 1.0f, r * 0.30f), (r * 0.88f, r * 0.66f), (r * 0.95f, r * 0.72f)], 11, crease: 50);
+                m.Lathe(m.Iron.Shade(1.15f), [(r * 0.92f, r * 0.72f), (r * 0.5f, r * 0.88f), (r * 0.10f, r * 0.92f), (r * 0.14f, r * 1.04f), (0, r * 1.10f)], 11, crease: 50);
+            }
+        },
+    };
+
     public static readonly PropType Furnace = new("furnace", "Furnace", Category.Fire)
     {
         About = "For melting ore: a shaft with fire in its mouth, iron bands against bursting, and bellows.",
