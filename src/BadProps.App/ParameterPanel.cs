@@ -45,7 +45,7 @@ public sealed class ParameterPanel : StackPanel
         Number("Wealth", "From a hovel to a palace. Decides everything left on auto", 0, 1, 0.01f, r => r.Wealth, (r, v) => r with { Wealth = v });
         Number("Wear", "From new to nearly firewood", 0, 1, 0.01f, r => r.Wear, (r, v) => r with { Wear = v });
         Row("Detail", "Rich models every board and edge, for two to three times the triangles", List(["Lean, for playing", "Rich, for showing"], r => (int)r.Detail, (r, i) => r with { Detail = (Detail)i }));
-        Row("Look", "Rustic has uneven boards, crooked legs, chips and rust, at the same size", List(["Neat", "Rustic"], r => (int)r.Look, (r, i) => r with { Look = (Look)i }));
+        Row("Look", "Rustic has uneven boards, chips and rust; stylized is also bowed, chunky and out of square. All are the same size", List(["Neat", "Rustic", "Stylized"], r => (int)r.Look, (r, i) => r with { Look = (Look)i }));
         if (t.Settings.Length > 0) Title(t.Label);
         foreach (var s in t.Settings)
             switch (s)

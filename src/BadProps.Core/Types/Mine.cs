@@ -45,7 +45,7 @@ internal static class Mine
     public static readonly PropType Support = new("mine_support", "Mine support", Category.Mining)
     {
         About = "Two posts and a cap beam, as wide and as high as the gallery. With planks it lines a stretch of gallery as long as it is deep, and one follows the other without a gap.",
-        Size = new(2.6f, 2.4f, 0.3f), Min = new(1.2f, 1.4f, 0.12f), Max = new(5.0f, 4.5f, 4.0f), Budget = 640, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["timber_set", "gallery_support"],
+        Size = new(2.6f, 2.4f, 0.3f), Min = new(1.2f, 1.4f, 0.12f), Max = new(5.0f, 4.5f, 4.0f), Budget = 640, Joins = true, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["timber_set", "gallery_support"],
         Settings =
         [
             Setting.Choice("style", "Style", new("plain", "Posts and cap"), new("braced", "With braces"), new("cracked", "Cracked", 2)), Timber,
@@ -100,7 +100,7 @@ internal static class Mine
     public static readonly PropType Junction = new("mine_junction", "Mine junction", Category.Mining)
     {
         About = "Posts and beams for the place where galleries meet. A corner is open to the front and to the right, a branch also to the left, a crossing to all sides. Planks close the rest.",
-        Size = new(2.8f, 2.4f, 2.8f), Min = new(1.4f, 1.4f, 1.4f), Max = new(6.0f, 4.5f, 6.0f), Budget = 860, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_support", "junction"),
+        Size = new(2.8f, 2.4f, 2.8f), Min = new(1.4f, 1.4f, 1.4f), Max = new(6.0f, 4.5f, 6.0f), Budget = 860, Joins = true, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_support", "junction"),
         Settings = [Setting.Choice("shape", "Shape", new("crossing", "Crossing"), new("branch", "Branch"), new("corner", "Corner")), Timber, Setting.Switch("roof", "Planked roof", true), Common.Wood],
         Make = m =>
         {
@@ -154,7 +154,7 @@ internal static class Mine
     public static readonly PropType Collapse = new("mine_collapse", "Collapsed support", Category.Mining)
     {
         About = "Broken timbers in a heap of fallen rock. In a place as wide as the gallery it blocks the way.",
-        Size = new(2.6f, 1.7f, 2.2f), Min = new(1.2f, 0.7f, 1.0f), Max = new(5.0f, 4.0f, 5.0f), Budget = 360, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["cave_in"], For = ("mine_support", "collapsed"),
+        Size = new(2.6f, 1.7f, 2.2f), Min = new(1.2f, 0.7f, 1.0f), Max = new(5.0f, 4.0f, 5.0f), Budget = 360, Joins = true, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["cave_in"], For = ("mine_support", "collapsed"),
         Settings = [Timber, Common.Wood],
         Make = m =>
         {

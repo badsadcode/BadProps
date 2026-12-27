@@ -1,6 +1,6 @@
 # Makes the workstations for a game that colours the wood itself (docs/prop-types.md, "Woods" and "Workstations").
-#   powershell -File examples/stations.ps1 [-Look rustic] [-Out folder]
-param([ValidateSet('neat', 'rustic')][string]$Look = 'neat', [string]$Out = (Join-Path $PSScriptRoot "../out/$(if ($Look -eq 'rustic') { 'rustic' } else { 'stations' })"))
+#   powershell -File examples/stations.ps1 [-Look rustic|stylized] [-Out folder]
+param([ValidateSet('neat', 'rustic', 'stylized')][string]$Look = 'neat', [string]$Out = (Join-Path $PSScriptRoot "../out/$(if ($Look -eq 'neat') { 'stations' } else { $Look })"))
 $ErrorActionPreference = 'Stop'
 dotnet build (Join-Path $PSScriptRoot '../src/BadProps.Cli') -c Release -v q --nologo -maxcpucount:4
 if ($LASTEXITCODE) { exit $LASTEXITCODE }

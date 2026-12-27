@@ -24,7 +24,7 @@ public sealed class Atlas
 
     public Atlas(IEnumerable<Band> bands, Look look = Look.Neat)
     {
-        _look = look;
+        _look = PaintedAs(look);
         Bands = [.. bands.Distinct().OrderBy(b => b.Index)];
         int y = 0;
         foreach (var band in Bands) { _top[band.Index] = y; y += band.Rows; }
@@ -33,7 +33,10 @@ public sealed class Atlas
     }
 
     /// <summary>The atlas that all props of an era and look can share, whenever they were exported. Every look has the same band in the same place.</summary>
-    public static Atlas For(Era era, Look look = Look.Neat) => Pages.GetOrAdd((era, look), k => new Atlas(Core.Bands.Page(k.Item1), k.Item2));
+    public static Atlas For(Era era, Look look = Look.Neat) => Pages.GetOrAdd((era, PaintedAs(look)), k => new Atlas(Core.Bands.Page(k.Item1), k.Item2));
+
+    /// <summary>Old things have the same textures, whatever their shape.</summary>
+    public static Look PaintedAs(Look look) => look == Look.Neat ? Look.Neat : Look.Rustic;
 
     public IReadOnlyList<Band> Bands { get; }
     public int Height { get; }

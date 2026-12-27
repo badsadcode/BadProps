@@ -48,11 +48,13 @@ public sealed class Prop
 
         var levels = new List<PropLevel>();
         Maker? first = null;
+        Wonk? wonk = null;
         for (int level = 0; level < LevelCount; level++)
         {
             var maker = new Maker(recipe, size, level);
             Type.Make(maker);
             first ??= maker;
+            if (recipe.Bent) (wonk ??= Wonk.For(recipe, size, maker)).Bend(maker);
             float diagonal = size.Length() * shrink;
             levels.Add(new(Finish(maker, shrink), diagonal * level switch { 0 => 6, 1 => 20, _ => 130 }));
         }

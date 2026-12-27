@@ -18,7 +18,7 @@ public sealed partial class Maker
     internal sealed class Node(string name, Vector3 pivot, Motion? motion)
     {
         public string Name { get; } = name;
-        public Vector3 Pivot { get; } = pivot;
+        public Vector3 Pivot { get; set; } = pivot;
         public Motion? Motion { get; } = motion;
         public List<Vector3> Positions { get; } = [];
         public List<Vector3> Normals { get; } = [];
@@ -70,7 +70,9 @@ public sealed partial class Maker
     public float Wealth => _recipe.Wealth;
     public float Wear => _recipe.Age;
     /// <summary>Uneven and out of true. Shapes see to most of it themselves.</summary>
-    public bool Rustic => _recipe.Look == Look.Rustic;
+    public bool Rustic => _recipe.Look != Look.Neat;
+    /// <summary>Rustic and far from straight. <see cref="Wonk"/> bends the prop as a whole.</summary>
+    public bool Stylized => _recipe.Bent;
     public Chimney? Chimney => _recipe.Chimney;
 
     /// <summary>Random numbers for one purpose, the same at every level of detail.</summary>

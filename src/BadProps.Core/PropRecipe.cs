@@ -25,6 +25,8 @@ public enum Look
     Neat,
     /// <summary>Uneven boards, crooked legs, chipped edges, cracks and rust. It has textures of its own.</summary>
     Rustic,
+    /// <summary>As if drawn by hand: bowed boards, splayed legs, thick soft edges and nothing square. It is as worn as the rustic one and has the same textures.</summary>
+    Stylized,
 }
 
 /// <summary>Everything needed to make one prop again, to the last byte.</summary>
@@ -46,7 +48,9 @@ public sealed record PropRecipe
     public Detail Detail { get; init; }
     public Look Look { get; init; }
     /// <summary>The wear it shows. Nothing rustic is new.</summary>
-    internal float Age => Look == Look.Rustic ? 0.5f + Wear * 0.5f : Wear;
+    internal float Age => Look != Look.Neat ? 0.5f + Wear * 0.5f : Wear;
+    /// <summary>Stylized, and free to be out of shape. What has to fit something else, like rails or a chimney, is only rustic then, and so is what comes out of a factory.</summary>
+    internal bool Bent => Look == Look.Stylized && Era is (Era.Medieval or Era.Fantasy) && !Definition.Joins && Chimney is null;
     public ulong Seed { get; init; } = 1;
     public Chimney? Chimney { get; init; }
     /// <summary>Only what differs from the defaults of the type.</summary>

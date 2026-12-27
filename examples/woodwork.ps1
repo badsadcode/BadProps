@@ -1,6 +1,6 @@
 # Makes everything a sawyer and a joiner need, for a game that colours the wood itself (docs/prop-types.md, "Woods").
-#   powershell -File examples/woodwork.ps1 [-Look rustic] [-Out folder]
-param([ValidateSet('neat', 'rustic')][string]$Look = 'neat', [string]$Out = (Join-Path $PSScriptRoot "../out/$(if ($Look -eq 'rustic') { 'rustic' } else { 'woodwork' })"))
+#   powershell -File examples/woodwork.ps1 [-Look rustic|stylized] [-Out folder]
+param([ValidateSet('neat', 'rustic', 'stylized')][string]$Look = 'neat', [string]$Out = (Join-Path $PSScriptRoot "../out/$(if ($Look -eq 'neat') { 'woodwork' } else { $Look })"))
 $ErrorActionPreference = 'Stop'
 dotnet build (Join-Path $PSScriptRoot '../src/BadProps.Cli') -c Release -v q --nologo -maxcpucount:4
 if ($LASTEXITCODE) { exit $LASTEXITCODE }

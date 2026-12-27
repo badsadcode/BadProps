@@ -52,7 +52,7 @@ public static class Exporter
         var props = set.Named().Select(p => (p.Id, Prop: Prop.Generate(p.Recipe))).ToList();
         var output = new Output(folder);
         var look = props[0].Prop.Recipe.Look;
-        if (props.Any(p => p.Prop.Recipe.Look != look)) throw new ArgumentException("Neat and rustic props are on different textures. Make a set of each.");
+        if (props.Any(p => Atlas.PaintedAs(p.Prop.Recipe.Look) != Atlas.PaintedAs(look))) throw new ArgumentException("Neat and old props are on different textures. Make a set of each.");
         var atlas = new Atlas(props.SelectMany(p => p.Prop.Bands), look);
         string? shared = null;
         if (options.Textures == Textures.Shared)
@@ -96,7 +96,7 @@ public static class Exporter
 
     private static string SaveAtlas(Era era, Look look, Output output)
     {
-        string name = "badprops_" + (look == Look.Rustic ? "rustic_" : "") + (era is Era.Medieval or Era.Fantasy ? "crafted" : "factory");
+        string name = "badprops_" + (look != Look.Neat ? "rustic_" : "") + (era is Era.Medieval or Era.Fantasy ? "crafted" : "factory");
         var atlas = Atlas.For(era, look);
         output.Write(name + "_color.png", atlas.Color.ToPng());
         output.Write(name + "_normal.png", atlas.Normal.ToPng());

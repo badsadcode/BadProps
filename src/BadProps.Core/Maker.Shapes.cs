@@ -5,7 +5,7 @@ namespace BadProps.Core;
 
 /// <summary>Which edges of a block are cut off at an angle.</summary>
 [Flags]
-public enum Edges { None = 0, Top = 1, Bottom = 2, AlongX = 4, AlongY = 8, AlongZ = 16, Front = 32, All = AlongX | AlongY | AlongZ }
+public enum Edges { None = 0, Top = 1, Bottom = 2, AlongX = 4, AlongY = 8, AlongZ = 16, Front = 32, /** <summary>Only the two upper edges along the grain.</summary> */ TopAlong = 64, All = AlongX | AlongY | AlongZ }
 
 /// <summary>Which faces of a block are left out, because nobody can see them.</summary>
 [Flags]
@@ -32,7 +32,7 @@ public sealed partial class Maker
         bevel = shows ? MathF.Min(bevel, room * 0.45f) : 0;
         if (bevel <= 0) edges = Edges.None;
 
-        if (aged) { bevel = MathF.Min(bevel * 1.7f, room * 0.45f); warp = Crooked(min, max, grain, hide, warp); }
+        if (aged) { bevel = MathF.Min(bevel * (Stylized ? 2.4f : 1.7f), room * 0.45f); warp = Crooked(min, max, grain, hide, warp); }
 
         // The two directions across the grain: the wide faces show the band as it is, on the narrow ones it carries on from their edge.
         int wide = (grain + 1) % 3, thin = (grain + 2) % 3;
@@ -47,6 +47,7 @@ public sealed partial class Maker
         {
             if (a == b) return false;
             int along = 3 - a - b;
+            if (along == grain && s.Y > 0 && edges.HasFlag(Edges.TopAlong)) return true;
             if (edges.HasFlag(along switch { 0 => Edges.AlongX, 1 => Edges.AlongY, _ => Edges.AlongZ })) return true;
             if ((a == 1 || b == 1) && edges.HasFlag(s.Y > 0 ? Edges.Top : Edges.Bottom)) return true;
             return (a == 2 || b == 2) && s.Z > 0 && edges.HasFlag(Edges.Front);
@@ -60,6 +61,9 @@ public sealed partial class Maker
             return at;
         }
         Vector3 Warped(Vector3 at) => warp is null ? at : warp(at);
+        // Long pieces are bowed. For that their sides are cut in three, and those of legs and poles in two.
+        int parts = size[wide] < size[thin] * 2.2f ? 2 : 3;
+        var bow = aged && Stylized && Close && size[grain] > _diagonal * 0.3f && size[wide] > _diagonal * 0.028f && size[grain] > size[wide] * 1.6f ? Bowed(min, max, grain, wide, thin, hide) : null;
 
         var normals = new Dictionary<(int, bool), Vector3>();
         foreach (int axis in (int[])[0, 1, 2])
@@ -86,6 +90,7 @@ public sealed partial class Maker
                 for (int i = 0; i < points.Count; i++) normal += Vector3.Cross(points[i] - points[0], points[(i + 1) % points.Count] - points[0]);
                 normals[(axis, plus)] = normal = Normal(normal);
                 if (hide.HasFlag((Faces)(1 << (axis * 2 + (plus ? 0 : 1))))) continue;
+                if (bow is not null && axis != grain) { foreach (var piece in Bent([.. loop.Select((p, i) => (p, points[i], normal))])) Fan(piece, axis, plus, tint); continue; }
                 bool end = axis == grain && f.End is not null;
                 int first = -1, last = -1;
                 for (int i = 0; i < points.Count; i++)
@@ -112,6 +117,14 @@ public sealed partial class Maker
                     // Not where both neighbours are hidden: then the edge is too.
                     if (hide.HasFlag((Faces)(1 << (a * 2 + (sa > 0 ? 0 : 1)))) && hide.HasFlag((Faces)(1 << (b * 2 + (sb > 0 ? 0 : 1))))) continue;
                     Vector3 na = normals[(a, sa > 0)], nb = normals[(b, sb > 0)];
+                    if (bow is not null && along == grain)
+                    {
+                        (Vector3, Vector3, Vector3) P(int face, Vector3 corner, Vector3 n) { var at = On(face, corner); return (at, Warped(at), n); }
+                        List<(Vector3 At, Vector3 Warped, Vector3 Normal)> strip = [P(a, s, na), P(a, t, na), P(b, t, nb), P(b, s, nb)];
+                        if (Vector3.Dot(Vector3.Cross(strip[2].Warped - strip[0].Warped, strip[3].Warped - strip[1].Warped), na + nb) < 0) strip.Reverse();
+                        foreach (var piece in Bent(strip)) Fan(piece, a, sa > 0, worn);
+                        continue;
+                    }
                     int V(int face, bool plus, Vector3 corner, Vector3 n) { var at = On(face, corner); return Vertex(f, Warped(at), n, Uv(face == grain ? wide : face, face == grain || plus, at), worn); }
                     Quad(V(a, sa > 0, s, na), V(a, sa > 0, t, na), V(b, sb > 0, t, nb), V(b, sb > 0, s, nb), na + nb);
                 }
@@ -123,6 +136,45 @@ public sealed partial class Maker
             var ids = new int[3];
             for (int axis = 0; axis < 3; axis++) { var at = On(axis, s); ids[axis] = Vertex(f, Warped(at), normals[(axis, s[axis] > 0)], Uv(axis == grain ? wide : axis, true, at), worn); }
             if (s.X * s.Y * s.Z > 0) Triangle(ids[0], ids[1], ids[2]); else Triangle(ids[0], ids[2], ids[1]);
+        }
+
+        // Cuts a face across the grain. What lies on a cut is pushed aside, which makes the bow.
+        IEnumerable<List<(Vector3 At, Vector3 Warped, Vector3 Normal)>> Bent(List<(Vector3 At, Vector3 Warped, Vector3 Normal)> loop)
+        {
+            for (int part = 0; part < parts; part++)
+            {
+                var piece = loop;
+                if (part > 0) piece = Beyond(piece, part, 1);
+                if (part < parts - 1) piece = Beyond(piece, part + 1, -1);
+                int shown = part;
+                if (piece.Count > 2) yield return [.. piece.Select(p => p with { Warped = p.Warped + Aside(p.At, shown) + Aside(p.At, shown + 1) })];
+            }
+        }
+        Vector3 Aside(Vector3 at, int cut) => cut > 0 && cut < parts && at[grain] == CutAt(cut) ? bow!(at, cut) : default;
+        float CutAt(int cut) => min[grain] + size[grain] * cut / parts;
+        List<(Vector3 At, Vector3 Warped, Vector3 Normal)> Beyond(List<(Vector3 At, Vector3 Warped, Vector3 Normal)> loop, int number, int side)
+        {
+            float cut = CutAt(number);
+            var kept = new List<(Vector3, Vector3, Vector3)>();
+            for (int i = 0; i < loop.Count; i++)
+            {
+                var (p, q) = (loop[i], loop[(i + 1) % loop.Count]);
+                float dp = (p.At[grain] - cut) * side, dq = (q.At[grain] - cut) * side;
+                if (dp >= -1e-6f) kept.Add(p);
+                if (dp > 1e-6f && dq < -1e-6f || dp < -1e-6f && dq > 1e-6f)
+                {
+                    float t = dp / (dp - dq);
+                    var at = Vector3.Lerp(p.At, q.At, t);
+                    at[grain] = cut;
+                    kept.Add((at, Vector3.Lerp(p.Warped, q.Warped, t), Normal(Vector3.Lerp(p.Normal, q.Normal, t))));
+                }
+            }
+            return kept;
+        }
+        void Fan(List<(Vector3 At, Vector3 Warped, Vector3 Normal)> loop, int axis, bool plus, Vector3 color)
+        {
+            var ids = loop.Select(p => Vertex(f, p.Warped, p.Normal, Uv(axis, plus, p.At), color)).ToArray();
+            for (int i = 2; i < ids.Length; i++) Triangle(ids[0], ids[i - 1], ids[i]);
         }
 
         Vector2 EndUv(Vector3 p) => new((p[wide] - min[wide]) / f.End!.Length + shift, Math.Clamp((p[thin] - min[thin]) / f.End.Width, 0, 1));
@@ -143,12 +195,14 @@ public sealed partial class Maker
         if (corners.Where((a, i) => corners.Skip(i + 1).Any(b => Vector3.Distance(a, b) < 1e-3f)).Any()) return warp;
         var middle = corners.Aggregate((a, b) => a + b) / 8;
         var moved = new Vector3[8];
+        // Straps and locks lie on the flat side of a board, so that one stays about where it was.
+        float Most(int axis) => Stylized && size[axis] > MathF.Min(size.X, MathF.Min(size.Y, size.Z)) * 1.5f ? 0.016f : 0.007f;
         for (int i = 0; i < 8; i++)
             for (int axis = 0; axis < 3; axis++)
             {
                 if (hide.HasFlag((Faces)(1 << (axis * 2 + 1 - (i >> axis & 1))))) continue;
                 float far = middle[axis] - corners[i][axis];
-                moved[i][axis] = MathF.Sign(far) * Rng.At(place, 10 + i * 3 + axis) * MathF.Min(0.007f, MathF.Abs(far) * (axis == grain ? 0.024f : 0.18f));
+                moved[i][axis] = MathF.Sign(far) * Rng.At(place, 10 + i * 3 + axis) * MathF.Min(Most(axis), MathF.Abs(far) * (axis == grain ? 0.024f : Stylized ? 0.26f : 0.18f));
             }
         return p =>
         {
@@ -157,6 +211,27 @@ public sealed partial class Maker
             for (int i = 0; i < 8; i++) at += moved[i] * ((i & 1) == 1 ? t.X : 1 - t.X) * ((i & 2) == 2 ? t.Y : 1 - t.Y) * ((i & 4) == 4 ? t.Z : 1 - t.Z);
             return at;
         };
+    }
+
+    /// <summary>How far a long piece of wood is off its straight line where it is cut. A free side comes in by its own measure; a piece that is nothing but long also bends as a whole.</summary>
+    private Func<Vector3, int, Vector3> Bowed(Vector3 min, Vector3 max, int grain, int wide, int thin, Faces hide)
+    {
+        Vector3 size = max - min, place = Vector3.Transform((min + max) / 2, _transform);
+        bool pole = size[wide] < size[thin] * 2.2f && size[grain] > size[wide] * 5;
+        return (p, cut) =>
+        {
+            var off = Vector3.Zero;
+            foreach (int axis in (int[])[wide, thin])
+            {
+                float t = (p[axis] - min[axis]) / size[axis], most = MathF.Min(axis == wide || pole ? 0.02f : 0.006f, size[axis] * (axis == wide ? 0.10f : 0.16f));
+                // Both sides come in, but not at the same place: a board that was split, not sawn.
+                float low = Free(axis, 0) ? Rng.At(place, 40 + axis * 4 + cut) * most : 0, high = Free(axis, 1) ? Rng.At(place, 60 + axis * 4 + cut) * most : 0;
+                off[axis] = low * (1 - t) - high * t;
+                if (pole) off[axis] += (Rng.At(place, 80 + axis) - 0.5f) * MathF.Min(size[axis] * 0.9f, size[grain] * 0.05f);
+            }
+            return off;
+        };
+        bool Free(int axis, int side) => !hide.HasFlag((Faces)(1 << (axis * 2 + 1 - side)));
     }
 
     /// <summary>
@@ -205,6 +280,7 @@ public sealed partial class Maker
     /// <summary>A block from one point to another. <paramref name="width"/> goes sideways to <paramref name="up"/>, <paramref name="thick"/> along it.</summary>
     public void Beam(Finish f, Vector3 from, Vector3 to, Vector3 up, float width, float thick, float bevel = 0, Edges edges = Edges.AlongX, Faces hide = Faces.None, float taper = 1)
     {
+        if (Stylized && Close && f.Band == Bands.Wood && !Fine) { width *= 1.25f; thick *= 1.25f; bevel *= 1.25f; }
         float length = Vector3.Distance(from, to);
         Vector3 x = Normal(to - from), z = Normal(Vector3.Cross(x, up)), y = Vector3.Cross(z, x);
         var place = new Matrix4x4(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, from.X, from.Y, from.Z, 1);
@@ -241,12 +317,19 @@ public sealed partial class Maker
         if (!Visible(MathF.Max(radius * 2, high - low), MathF.Min(radius * 2, high - low))) return;
         int all = sides;
         sides = open is null ? Round(sides, radius) : sides;
+        if (Stylized && !f.Band.Glows && f.Band != Bands.Wood) warp = Uneven(warp, 0.02f, Vector3.Transform(default, _transform) * new Vector3(1, 0, 1));
+        if (Stylized && Close && f.Band == Bands.Wood && radius < _diagonal * 0.05f && high - low > radius * 8)
+        {
+            // Handles and thin posts are branches: thick, and never straight.
+            Vector2 aside = new(Rng.At(Vector3.Transform(new(0, low, 0), _transform), 11) - 0.5f, Rng.At(Vector3.Transform(new(0, low, 0), _transform), 12) - 0.5f);
+            aside *= MathF.Min(radius * 2.6f, (high - low) * 0.05f);
+            var then = warp;
+            warp = p => { float bend = MathF.Sin(MathF.PI * (p.Y - low) / (high - low)); p = new(p.X * 1.18f + aside.X * bend, p.Y, p.Z * 1.18f + aside.Y * bend); return then is null ? p : then(p); };
+        }
         if (Rustic && f.Band == Bands.Wood)
         {
             // Turned by eye: a little less than round, each in its own way.
-            float roll = Rng.At(Vector3.Transform(new(0, low, radius), _transform), 9) * MathF.Tau;
-            var then = warp;
-            warp = p => { float a = MathF.Atan2(p.X, p.Z), less = 0.97f + 0.015f * MathF.Sin(a * 2 + roll) + 0.015f * MathF.Sin(a * 5 + roll * 3); p = new(p.X * less, p.Y, p.Z * less); return then is null ? p : then(p); };
+            warp = Uneven(warp, Stylized ? 0.03f : 0.015f, Vector3.Transform(new(0, low, radius), _transform));
         }
         // From afar it also loses the points that hardly change the outline.
         var line = Simplify([.. profile.Select(p => new Vector3(p, 0))], Level switch { 0 => Rich || open is not null ? 0 : radius * (Small(radius) ? 0.09f : 0.03f), 1 => MathF.Max(_diagonal * 0.006f, radius * 0.06f), _ => MathF.Max(_diagonal * 0.02f, radius * 0.15f) });
@@ -291,6 +374,13 @@ public sealed partial class Maker
         if (top) Disc(f, [.. Enumerable.Range(0, sides).Select(c => points[rows - 1, c])], true);
     }
 
+    /// <summary>A little less than round. What has the same <paramref name="place"/> is uneven in the same way, like a barrel and its hoops.</summary>
+    private static Func<Vector3, Vector3> Uneven(Func<Vector3, Vector3>? then, float by, Vector3 place)
+    {
+        float roll = Rng.At(place, 9) * MathF.Tau;
+        return p => { float a = MathF.Atan2(p.X, p.Z), less = 1 - by * 2 + by * MathF.Sin(a * 2 + roll) + by * MathF.Sin(a * 5 + roll * 3); p = new(p.X * less, p.Y, p.Z * less); return then is null ? p : then(p); };
+    }
+
     public void Lathe(Finish f, (float R, float Y)[] profile, int sides, bool upright = false, float crease = 38, bool facets = false, bool top = false, bool bottom = false, Func<Vector3, Vector3>? warp = null, Func<int, int, bool>? open = null, float turn = 0, bool heap = false)
         => Lathe(f, [.. profile.Select(p => new Vector2(p.R, p.Y))], sides, upright, crease, facets, top, bottom, warp, open, turn, heap);
 
@@ -299,7 +389,8 @@ public sealed partial class Maker
     {
         if (!Visible(radius * 2, radius * 2)) return;
         sides = Round(sides, radius);
-        Disc(f, [.. Enumerable.Range(0, sides).Select(c => { float a = MathF.PI + MathF.Tau * c / sides; return new Vector3(MathF.Sin(a) * radius, y, MathF.Cos(a) * radius); })], true);
+        var place = Stylized ? Uneven(null, 0.02f, Vector3.Transform(default, _transform) * new Vector3(1, 0, 1)) : p => p;
+        Disc(f, [.. Enumerable.Range(0, sides).Select(c => { float a = MathF.PI + MathF.Tau * c / sides; return place(new Vector3(MathF.Sin(a) * radius, y, MathF.Cos(a) * radius)); })], true);
     }
 
     /// <summary>A flat round end, with the cut face of the material if it has one.</summary>

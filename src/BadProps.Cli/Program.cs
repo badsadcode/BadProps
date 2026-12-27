@@ -68,6 +68,7 @@ namespace BadProps.Cli
               --village japanese    the colours of a village; see docs/prop-types.md
               --detail rich         every board and edge, for things seen from very near
               --look rustic         uneven, chipped and rusty; has textures of its own
+              --look stylized       the same textures on bowed, chunky shapes that are out of square
               --tags old,oak        words as in a slot
               --<setting> value     see 'describe', for example --lid domed
 

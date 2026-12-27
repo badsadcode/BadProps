@@ -41,7 +41,7 @@ public sealed partial class Maker
     {
         var random = Random("rough" + min);
         float whole = max[across] - min[across], from = min[across], sum = 0;
-        int pieces = Math.Clamp((int)MathF.Round(whole / 0.20f), 1, 3), thin = 3 - grain - across;
+        int pieces = Math.Clamp((int)MathF.Round(whole / (Stylized ? 0.26f : 0.20f)), 1, Stylized && !edges.HasFlag(Edges.Top) ? 2 : 3), thin = 3 - grain - across;
         if (count == 1 && !edges.HasFlag(Edges.Top)) pieces = 1;
         float[] parts = [.. Enumerable.Range(0, pieces).Select(_ => random.Between(0.7f, 1.3f))];
         for (int i = 0; i < pieces; i++)
@@ -50,14 +50,23 @@ public sealed partial class Maker
             Vector3 a = min, b = max;
             a[across] = from;
             b[across] = from = i == pieces - 1 ? max[across] : min[across] + whole * sum / parts.Sum();
+            if (Stylized)
+            {
+                // Bent boards would leave holes, so they lie a little over each other.
+                float over = MathF.Min(0.014f, whole / pieces * 0.09f);
+                if (i > 0) a[across] -= over;
+                if (i < pieces - 1) b[across] += over;
+                b[thin] -= random.Next() * MathF.Min(0.003f, (max[thin] - min[thin]) * 0.2f);
+            }
             if (edges.HasFlag(Edges.Top))
             {
                 b[thin] -= random.Next() * MathF.Min(0.005f, (max[thin] - min[thin]) * 0.2f);
-                float most = MathF.Min(0.014f, (max[grain] - min[grain]) * 0.015f);
+                float most = MathF.Min(Stylized ? 0.030f : 0.014f, (max[grain] - min[grain]) * (Stylized ? 0.03f : 0.015f));
                 if (!hide.HasFlag((Faces)(2 << (grain * 2)))) a[grain] += random.Next() * most;
                 if (!hide.HasFlag((Faces)(1 << (grain * 2)))) b[grain] -= random.Next() * most;
             }
-            Block(new(Bands.Boards, f.Tint, f.End), a, b, bevel, pieces > 1 && edges != Edges.None ? grain switch { 0 => Edges.AlongX, 1 => Edges.AlongY, _ => Edges.AlongZ } : edges, hide, grain);
+            // On a wall of boards the gaps between them are enough.
+            Block(new(Bands.Boards, f.Tint, f.End), a, b, Stylized && !edges.HasFlag(Edges.Top) ? 0 : bevel, Stylized ? Edges.TopAlong : pieces > 1 && edges != Edges.None ? grain switch { 0 => Edges.AlongX, 1 => Edges.AlongY, _ => Edges.AlongZ } : edges, hide, grain);
         }
     }
 
@@ -75,7 +84,7 @@ public sealed partial class Maker
 
     /// <summary>Where a leg meets the floor. Whoever made the rustic one had a good eye but no plumb line.</summary>
     public Vector3 Stray(Vector3 foot, float height) => !Rustic ? foot
-        : foot - new Vector3(MathF.Sign(foot.X) * Rng.At(Vector3.Transform(foot, _transform), 7), 0, MathF.Sign(foot.Z) * Rng.At(Vector3.Transform(foot, _transform), 8)) * MathF.Min(0.024f, height * 0.045f);
+        : foot - new Vector3(MathF.Sign(foot.X) * Rng.At(Vector3.Transform(foot, _transform), 7), 0, MathF.Sign(foot.Z) * Rng.At(Vector3.Transform(foot, _transform), 8)) * MathF.Min(0.024f, height * 0.045f) * (Stylized ? 1.4f : 1);
 
     /// <summary>A leg from the lathe, with a square block at the top where the rails go in.</summary>
     /// <param name="sides">Six look round enough on a leg.</param>

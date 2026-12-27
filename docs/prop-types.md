@@ -35,7 +35,7 @@ The origin is in the middle of the base for `floor` and `surface`, and at the po
 A wall prop reaches from `-height/2` to `+height/2` and from the wall towards +Z; a ceiling prop hangs down from 0.
 The front is +Z, up is +Y. Nodes have a position and a turn, never a scale.
 
-**Tags that change something:** `poor`, `common`, `rich`, `noble` (wealth); `new`, `old`, `worn`, `ruined` (wear); `rustic` (look); `medieval`, `fantasy`, `scifi`, `modern` (era, if the type has it);
+**Tags that change something:** `poor`, `common`, `rich`, `noble` (wealth); `new`, `old`, `worn`, `ruined` (wear); `rustic`, `stylized` (look); `medieval`, `fantasy`, `scifi`, `modern` (era, if the type has it);
 the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
 
@@ -131,7 +131,15 @@ It can take the place of the neat one: the same recipe gives the same size, orig
 
 With `--shared` it has textures of its own, `badprops_rustic_crafted_*.png` (`badprops_rustic_factory_*.png` for the modern eras). They have the layout of the neat ones, so everything said about bare wood holds, and a game needs one more material for each look. Stone, clay, glass, wax and hay are the same in both.
 Dark wear, like cracks, stains, dents and gaps, is in the colour and shows through any two colours a game paints the wood with. How grey the wood has gone is in the **red** channel of the surface texture, which glTF leaves free: 1 is fresh, 0 is all grey. In the neat textures red is 1 everywhere, so one shader does for both. [godot/raw_wood.gdshader](../godot/raw_wood.gdshader) shows how.
-A set is either neat or rustic, because it has one texture.
+A set is either neat or not, because it has one texture. Rustic and stylized props can be in one set.
+
+## Stylized
+
+`--look stylized` is for games where nothing should look drawn with a ruler: boards are bowed and sag, legs are thick and bent, edges are broad, pots and bottles are not quite round, and the whole prop leans a little. The tag is `stylized`. Another `--seed` bends it in another way.
+It is worn like the rustic one and has the same textures, `badprops_rustic_*.png`, so a game needs one material for both.
+A prop is bent as a whole, so parts that touch go on touching, and it stays inside the box of the neat one. Node names and movements are the same. **Not the same:** pivots and the places in `use` and `holds` move along with the shape, by up to 8 cm on workstations and more on very large props. A game has to read them from the file it loads. A table top is about 3 cm lower in the middle; `holds` has the height there.
+Close by it has up to twice the triangles that a neat one may have; the far levels cost the same.
+These come out rustic but straight, because they have to fit: rails and mine supports, whatever has a chimney given in its place, and the modern and sci-fi eras.
 
 ## Woodwork
 
@@ -143,7 +151,7 @@ A `cupboard` tagged `open` has shelves and no doors.
 
 ## Workstations
 
-`examples/stations.ps1` (with `-Look rustic` for old ones) makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
+`examples/stations.ps1` (with `-Look rustic` or `-Look stylized` for old ones) makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
 What a game may want to hide, swap or colour is a node of its own: `pot`, `contents`, `meat`, `hide`, `cords`, `liquid`, `cloth`, `warp`, `food`, `clay`, `bait`. What moves has `moves` in its extras and is listed under `parts` in the .prop.json: vices, the stone of the quern, the potter's wheel, the plunger, the press, the beam of the scales. The potter's `clay` turns around the same axle as the `wheel`.
 From afar (level 2) everything is one mesh again. A game that needs an empty frame at that distance exports a second one with `--hide empty`; the same goes for `--inside empty`, `--liquid empty`, `--food nothing` and `--clay nothing`.
 

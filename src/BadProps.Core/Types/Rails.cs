@@ -78,7 +78,7 @@ internal static class Rails
     public static readonly PropType Track = new("mine_rails", "Rails", Category.Mining)
     {
         About = "A straight piece of track along its depth. Pieces laid end to end look like one.",
-        Size = new(1.0f, 0.12f, 2.4f), Min = new(0.8f, 0.10f, 0.6f), Max = new(1.4f, 0.2f, 4.0f), Budget = 115, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["rails", "track"], Settings = [Gauge, Iron, Common.Wood],
+        Size = new(1.0f, 0.12f, 2.4f), Min = new(0.8f, 0.10f, 0.6f), Max = new(1.4f, 0.2f, 4.0f), Budget = 115, Joins = true, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["rails", "track"], Settings = [Gauge, Iron, Common.Wood],
         Make = m =>
         {
             float gauge = Fit(m, m.W), z = m.D / 2;
@@ -91,7 +91,7 @@ internal static class Rails
     public static readonly PropType Bend = new("mine_rails_curve", "Rails, curve", Category.Mining)
     {
         About = "A quarter turn from the front to one side.",
-        Size = new(2.0f, 0.12f, 2.0f), Min = new(1.3f, 0.10f, 1.3f), Max = new(5.0f, 0.2f, 5.0f), Budget = 310, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_rails", "curve"),
+        Size = new(2.0f, 0.12f, 2.0f), Min = new(1.3f, 0.10f, 1.3f), Max = new(5.0f, 0.2f, 5.0f), Budget = 310, Joins = true, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_rails", "curve"),
         Settings = [Setting.Choice("side", "Turns to", new("right", "The right"), new("left", "The left", 2)), Gauge, Iron, Common.Wood],
         Make = m =>
         {
@@ -107,7 +107,7 @@ internal static class Rails
     public static readonly PropType Switch = new("mine_rails_switch", "Rails, switch", Category.Mining)
     {
         About = "A track straight on and another that turns off to one side. The tongue moves.",
-        Size = new(2.2f, 0.12f, 2.4f), Min = new(1.4f, 0.10f, 1.4f), Max = new(5.0f, 0.2f, 5.0f), Budget = 370, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_rails", "switch"),
+        Size = new(2.2f, 0.12f, 2.4f), Min = new(1.4f, 0.10f, 1.4f), Max = new(5.0f, 0.2f, 5.0f), Budget = 370, Joins = true, Eras = [Era.Medieval, Era.Fantasy], For = ("mine_rails", "switch"),
         Settings = [Setting.Choice("side", "Turns to", new("right", "The right"), new("left", "The left", 2)), Gauge, Iron, Common.Wood],
         Make = m =>
         {
@@ -132,7 +132,7 @@ internal static class Rails
     public static readonly PropType End = new("mine_rails_end", "Rails, end stop", Category.Mining)
     {
         About = "The track ends at the back, at a beam that stops the carts.",
-        Size = new(1.0f, 0.75f, 1.2f), Min = new(0.8f, 0.45f, 0.8f), Max = new(1.4f, 1.3f, 4.0f), Budget = 150, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["buffer_stop"], For = ("mine_rails", "end"), Settings = [Gauge, Iron, Common.Wood],
+        Size = new(1.0f, 0.75f, 1.2f), Min = new(0.8f, 0.45f, 0.8f), Max = new(1.4f, 1.3f, 4.0f), Budget = 150, Joins = true, Eras = [Era.Medieval, Era.Fantasy], Aliases = ["buffer_stop"], For = ("mine_rails", "end"), Settings = [Gauge, Iron, Common.Wood],
         Make = m =>
         {
             float gauge = Fit(m, m.W), z = m.D / 2, t = 0.13f, at = -z + MathF.Min(0.42f, m.D * 0.4f), y = m.H - 0.10f;

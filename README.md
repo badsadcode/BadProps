@@ -92,6 +92,13 @@ A saw bench, a pit saw, planks and sawdust, and the furniture that can be made f
 `--look rustic` gives every prop a hard life: uneven boards, chipped edges, splits, pegs, a patch, crooked legs and rust. Size, origin and moving parts stay, so it can take the place of the neat one. Nearly all of it is in a second set of textures; a chest has 318 triangles instead of 256, a stool as many as before.
 `examples/woodwork.ps1 -Look rustic` and `examples/stations.ps1 -Look rustic` make 34 of them for a game that colours the wood itself. [How](docs/prop-types.md#rustic).
 
+## Stylized
+
+![Eighteen props with sagging tops, bowed legs and thick soft edges](docs/images/stylized.jpg)
+
+`--look stylized` goes further: nothing is ruler-straight. Tops sag, legs bow, posts lean, edges are thick and round. It has the textures of the rustic look, stays within the size of the neat prop, and costs more triangles from close by: a table has 304 instead of 160.
+`examples/everything.ps1 -Look stylized` exports one of every type. [How](docs/prop-types.md#stylized).
+
 ## Workstations
 
 ![Benches, kitchen table, pot on a tripod, butcher's block, hide frame, vats, loom, quern, smoking rack, tailor's table, lathe, potter's wheel, churn, brewing tub, cheese press, trade counter and scales](docs/images/workstations.jpg)
