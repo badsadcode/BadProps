@@ -135,14 +135,14 @@ internal static class Storage
         Size = new(1.1f, 1.85f, 0.5f), Min = new(0.5f, 0.7f, 0.28f), Max = new(2.2f, 2.5f, 0.8f), Budget = 620, Aliases = ["dresser", "wardrobe"],
         Settings =
         [
-            Setting.Choice("style", "Style", new("dresser", "Open shelves above", 0.1f, 0.8f), new("closed", "Doors all the way", 0.4f), new("plain", "Plain boards", 0, 0.4f)),
+            Setting.Choice("style", "Style", new("dresser", "Open shelves above", 0.1f, 0.8f), new("closed", "Doors all the way", 0.4f), new("plain", "Plain boards", 0, 0.4f), new("open", "Shelves without doors", 2)),
             Setting.Switch("filled", "Crockery", true), Setting.Switch("drawer", "Drawers", true), Open, Common.Wood, Common.Metal,
         ],
         Make = m =>
         {
             string style = m.Choice("style");
             float w = m.W, h = m.H, x = w / 2, d = m.D, z = d / 2 - 0.012f, back = -d / 2, thick = 0.03f, plinth = MathF.Min(0.09f, h * 0.08f);
-            bool dresser = style == "dresser" && h > 1.3f, plain = style == "plain";
+            bool dresser = style == "dresser" && h > 1.3f, plain = style == "plain", open = style == "open";
             float cornice = MathF.Min(0.07f, h * 0.05f), lower = dresser ? MathF.Min(0.9f, h * 0.48f) : h - cornice, body = x - 0.02f;
 
             Carcass(0, lower, z);
@@ -167,7 +167,7 @@ internal static class Storage
             }
             else Crown(lower, z);
             m.Bump(new(-x, 0, back), new(x, dresser ? lower + 0.035f : h, d / 2));
-            m.Use("open", new(0, MathF.Min(lower * 0.62f, 1.1f), z), Vector3.UnitZ);
+            if (!open) m.Use("open", new(0, MathF.Min(lower * 0.62f, 1.1f), z), Vector3.UnitZ);
 
             void Crown(float y, float front)
             {
@@ -181,17 +181,26 @@ internal static class Storage
                     m.Block(m.Boards, new(s * body - (s > 0 ? thick : 0), y0, back), new(s * body + (s > 0 ? 0 : thick), y1, front - 0.02f), 0, Edges.None, Faces.Top | Faces.Bottom | Faces.Front | Faces.Back, 1);
                     m.Block(m.Wood, new(s * (body - 0.03f) - 0.03f, y0, front - 0.03f), new(s * (body - 0.03f) + 0.03f, y1, front), 0.007f, Edges.AlongY, Faces.Top | Faces.Bottom | Faces.Back, 1);
                 });
-                m.Block(m.Wood, new(-body + 0.06f, plinth * 0.35f, front - 0.028f), new(body - 0.06f, plinth, front - 0.004f), 0, Edges.None, Faces.Left | Faces.Right | Faces.Back | Faces.Top, 0);
+                m.Block(m.Wood, new(-body + 0.06f, plinth * 0.35f, front - 0.028f), new(body - 0.06f, plinth, front - 0.004f), 0, Edges.None, Faces.Left | Faces.Right | Faces.Back | (open ? Faces.None : Faces.Top), 0);
                 m.Block(m.Boards, new(-body, y0, back), new(body, y1, back + 0.012f), 0, Edges.None, ~Faces.Back, 1);
                 // Closed doors hide it, open ones show it.
-                var dark = m.Wood.Shade(0.6f);
-                if (m.Level == 0)
+                var dark = m.Wood.Shade(open ? 0.8f : 0.6f);
+                if (m.Level == 0 || open)
                 {
                     m.Face(dark, new(-body + thick, plinth, back + 0.013f), new(body - thick, plinth, back + 0.013f), new(body - thick, y1, back + 0.013f), new(-body + thick, y1, back + 0.013f));
                     m.Face(dark, new(-body + thick, plinth, front - 0.03f), new(body - thick, plinth, front - 0.03f), new(body - thick, plinth, back), new(-body + thick, plinth, back));
                     Maker.Sides(s => m.Face(dark, s < 0 ? [new(-body + thick, plinth, front - 0.02f), new(-body + thick, plinth, back), new(-body + thick, y1, back), new(-body + thick, y1, front - 0.02f)] : [new(body - thick, plinth, back), new(body - thick, plinth, front - 0.02f), new(body - thick, y1, front - 0.02f), new(body - thick, y1, back)]));
                     int inner = Math.Max(1, (int)((y1 - plinth) / 0.45f));
-                    for (int i = 1; i < inner; i++) m.Block(dark, new(-body + thick, Geo.Lerp(plinth, y1, i / (float)inner) - 0.01f, back + 0.013f), new(body - thick, Geo.Lerp(plinth, y1, i / (float)inner) + 0.01f, front - 0.05f), 0, Edges.None, Faces.Left | Faces.Right | Faces.Back, 0);
+                    for (int i = 0; i < inner; i++)
+                    {
+                        float y = Geo.Lerp(plinth, y1, i / (float)inner);
+                        if (i > 0) m.Block(open ? m.Wood : dark, new(-body + thick, y - 0.01f, back + 0.013f), new(body - thick, y + 0.01f, front - 0.05f), 0, Edges.None, Faces.Left | Faces.Right | Faces.Back, 0);
+                        if (!open) continue;
+                        float room = (y1 - plinth) / inner, on = i > 0 ? y + 0.01f : y;
+                        m.Holds(new(0, on, (back + front) / 2), (body - 0.07f) * 2, front - back - 0.07f, room - 0.03f);
+                        if (m.On("filled")) Goods.Dishes(m, "shelf" + i, new(0, on, (back + front) / 2 - 0.02f), (body - 0.12f) * 2, front - back - 0.10f, room - 0.06f);
+                    }
+                    if (open) return;
                 }
                 float drawer = m.On("drawer") && !plain && y1 > 0.6f ? 0.15f : 0, doorTop = y1 - drawer, half = body - 0.06f;
                 if (drawer > 0)

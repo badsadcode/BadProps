@@ -40,7 +40,7 @@ the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
 
 **Villages:** `alpine`, `cabins`, `english`, `highland`, `japanese`, `medieval`, `mediterranean`, `mudhuts`, `nordic`, `oasis`, `savanna`, `slavic`, `stonehuts`, `vietnamese`, `viking`, `vikingturf`, `wildwest`. These are the styles of BadVillages.
-Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, `table_set` tagged `low` a `low_table`, `stove` tagged `low` a `low_stove`, `mine_support` tagged `junction` or `collapsed` a `mine_junction` or `mine_collapse`, and `mine_rails` tagged `curve`, `switch` or `end` a `mine_rails_curve`, `mine_rails_switch` or `mine_rails_end`. The first such tag counts.
+Some tags lead to another type: `bed` tagged `futon`, `low` or `box_bed` becomes a `futon`, `low_bed` or `box_bed`, `tome` tagged `open` an `open_tome`, `table_set` tagged `low` a `low_table`, `stove` tagged `low` a `low_stove`, `mine_support` tagged `junction` or `collapsed` a `mine_junction` or `mine_collapse`, and `mine_rails` tagged `curve`, `switch` or `end` a `mine_rails_curve`, `mine_rails_switch` or `mine_rails_end`. The first such tag counts.
 
 A village decides the colour of the wood, the stone and the cloth, not the shape. A wood or cloth that is named in the tags comes first. `medieval` is an era and a village at once.
 
@@ -116,6 +116,27 @@ A straight piece is at most 4 m long. Curves turn by a quarter; for other turns 
 
 Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel` tagged `water`, `bucket`, `wheelbarrow`, `pickaxe`, `shovel`, `sledgehammer`, `chisel`, `rope_coil`, `timber_stack`, and `tool_set` tagged `miner`.
 
+## Woods
+
+Most wooden things take one of the woods `weathered`, `pine`, `oak`, `walnut` and `ebony`, which are tints on one texture. A tint can only darken, so birch or spruce are not possible that way.
+
+For games with many kinds of wood there is `raw`: no tint, only shade and small differences between boards. The game gives it its colour. In the shared texture (`--shared`) of the medieval and fantasy eras **bare wood is everything with V below 0.25**, and nothing else is there, so iron, cloth and dishes keep their colours. No second model and no second texture is needed.
+[godot/raw_wood.gdshader](../godot/raw_wood.gdshader) does it with two colours for each wood, one for the board and one for the grain. Use `--wear 0` too, because worn wood is greyed.
+
+## Woodwork
+
+A `saw_bench` holds a log along X. In a place 0.84 m high it lies at 0.74 m, and 0.1 m of the stops stands above that. At 1.62 m width the trestles are at x = -0.7 and +0.7. The room between them is open.
+A `whipsaw` hangs upright on a `wall`, wide end up, with its teeth towards -X and its grips along Z.
+A `plank` has exactly the size of its place and twelve triangles; another seed gives another part of the grain.
+`--middle` puts the origin of an export into its middle, for things that a game turns or stacks. It moves the root node, and what `prop` says is still in the space of that node.
+A `cupboard` tagged `open` has shelves and no doors.
+
+## Workstations
+
+`examples/stations.ps1` makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
+What a game may want to hide, swap or colour is a node of its own: `pot`, `contents`, `meat`, `hide`, `cords`, `liquid`, `cloth`, `warp`, `food`, `clay`, `bait`. What moves has `moves` in its extras and is listed under `parts` in the .prop.json: vices, the stone of the quern, the potter's wheel, the plunger, the press, the beam of the scales. The potter's `clay` turns around the same axle as the `wheel`.
+From afar (level 2) everything is one mesh again. A game that needs an empty frame at that distance exports a second one with `--hide empty`; the same goes for `--inside empty`, `--liquid empty`, `--food nothing` and `--clay nothing`.
+
 ## Types that exist
 
 <!-- types: written by 'badprops docs' -->
@@ -166,13 +187,24 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 |---|---|---|---|---|---|---|---|
 | `bucket` | `pail` | medieval | floor, surface | 0.34 x 0.5 x 0.32 | 0.14 x 0.18 x 0.14 | 0.7 x 0.9 x 0.7 | 300 |
 | `tub` | `washtub`, `wash_tub` | medieval | floor | 0.8 x 0.4 x 0.72 | 0.35 x 0.18 x 0.32 | 1.8 x 0.9 x 1.6 | 330 |
-| `bottle` | `bottles`, `potion` | medieval, fantasy | surface, floor | 0.1 x 0.27 x 0.1 | 0.04 x 0.08 x 0.04 | 0.8 x 0.6 x 0.5 | 620 |
+| `bottle` | `bottles` | medieval, fantasy | surface, floor | 0.1 x 0.27 x 0.1 | 0.04 x 0.08 x 0.04 | 0.8 x 0.6 x 0.5 | 620 |
 | `jug` | `pitcher`, `jar`, `amphora` | medieval | surface, floor | 0.2 x 0.26 x 0.17 | 0.07 x 0.08 x 0.07 | 0.8 x 1.1 x 0.8 | 260 |
 | `bowl` | `plate`, `dish` | medieval | surface, floor | 0.2 x 0.075 x 0.2 | 0.06 x 0.02 x 0.06 | 0.7 x 0.4 x 0.7 | 440 |
 | `spinning_wheel` |  | medieval | floor | 0.9 x 0.94 x 0.5 | 0.5 x 0.55 x 0.28 | 1.6 x 1.6 x 0.9 | 760 |
 | `floor_mat` | `rug`, `carpet` | medieval | floor | 1.64 x 0.1 x 0.5 | 0.4 x 0.02 x 0.3 | 4 x 0.3 x 3 | 130 |
 | `book` |  | medieval | surface, floor | 0.21 x 0.05 x 0.15 | 0.08 x 0.015 x 0.06 | 0.8 x 0.2 x 0.6 | 110 |
 | `chart` | `map` | medieval | surface | 0.63 x 0.012 x 0.44 | 0.2 x 0.006 x 0.15 | 1.6 x 0.08 x 1.2 | 90 |
+| `kitchen_table` | `prep_table` | medieval, fantasy | floor | 1.5 x 0.96 x 0.7 | 0.8 x 0.55 x 0.42 | 3 x 1.3 x 1.3 | 440 |
+| `cooking_pot` | `tripod_pot` | medieval, fantasy | floor | 1.1 x 1.4 x 1.1 | 0.5 x 0.6 x 0.5 | 2.2 x 2.4 x 2.2 | 330 |
+| `butcher_block` |  | medieval, fantasy | floor | 1 x 1.62 x 0.7 | 0.6 x 0.9 x 0.42 | 2 x 2.3 x 1.2 | 480 |
+| `quern` | `hand_mill` | medieval, fantasy | floor, surface | 0.62 x 0.44 x 0.62 | 0.28 x 0.2 x 0.28 | 1.3 x 0.9 x 1.3 | 270 |
+| `butter_churn` |  | medieval, fantasy | floor | 0.36 x 1.05 x 0.36 | 0.18 x 0.5 x 0.18 | 0.8 x 1.7 x 0.8 | 215 |
+| `brewing_tub` | `mash_tun` | medieval, fantasy | floor | 1.1 x 1.5 x 1.1 | 0.5 x 0.7 x 0.5 | 2.2 x 2.4 x 2.2 | 380 |
+| `cheese_press` |  | medieval, fantasy | floor | 0.62 x 1.15 x 0.46 | 0.3 x 0.55 x 0.24 | 1.2 x 1.9 x 1 | 340 |
+| `loom` |  | medieval, fantasy | floor | 1.5 x 1.8 x 0.7 | 0.8 x 1 x 0.36 | 2.8 x 2.6 x 1.2 | 280 |
+| `tailor_table` |  | medieval, fantasy | floor | 1.8 x 0.92 x 0.9 | 0.9 x 0.55 x 0.45 | 3.4 x 1.3 x 1.6 | 470 |
+| `trade_counter` | `shop_counter` | medieval, fantasy | floor | 1.7 x 1.32 x 0.65 | 0.9 x 0.8 x 0.4 | 3.4 x 1.9 x 1.2 | 700 |
+| `scales` | `balance` | medieval, fantasy | surface, floor | 0.42 x 0.38 x 0.18 | 0.2 x 0.18 x 0.09 | 1 x 1 x 0.5 | 360 |
 
 ### Lighting
 
@@ -203,10 +235,19 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 | `bellows` |  | medieval | floor | 0.6 x 0.92 x 1.24 | 0.3 x 0.6 x 0.7 | 1.1 x 1.4 x 2.2 | 170 |
 | `grindstone` |  | medieval | floor | 0.9 x 0.9 x 0.56 | 0.45 x 0.5 x 0.3 | 1.6 x 1.6 x 1 | 300 |
 | `workbench` |  | medieval | floor | 1.6 x 0.95 x 0.7 | 0.8 x 0.6 x 0.4 | 3.2 x 1.3 x 1.2 | 250 |
+| `saw_bench` |  | medieval | floor | 1.62 x 0.84 x 1.05 | 0.8 x 0.4 x 0.5 | 4 x 1.3 x 1.8 | 260 |
+| `plank` | `board` | medieval | floor, surface | 2.2 x 0.035 x 0.2 | 0.2 x 0.01 x 0.04 | 6 x 0.12 x 0.6 | 12 |
+| `sawdust` |  | medieval | floor | 1 x 0.2 x 0.8 | 0.4 x 0.08 x 0.3 | 3 x 0.8 x 3 | 150 |
 | `tool_rack` |  | medieval | floor | 1.2 x 1.72 x 0.28 | 0.5 x 1.1 x 0.18 | 2.4 x 2.3 x 0.6 | 330 |
 | `smith_rack` |  | medieval | floor | 1.3 x 1.89 x 0.24 | 0.6 x 1.2 x 0.16 | 2.4 x 2.4 x 0.6 | 570 |
 | `water_trough` | `trough` | medieval | floor | 1.2 x 0.56 x 0.52 | 0.5 x 0.25 x 0.3 | 3 x 1 x 1.2 | 200 |
 | `millworks` |  | medieval | floor | 1.9 x 2.17 x 1.6 | 1.2 x 1.5 x 1.05 | 3 x 3.2 x 2.6 | 1300 |
+| `carpenter_bench` | `joiners_bench` | medieval, fantasy | floor | 1.8 x 0.86 x 0.7 | 1 x 0.55 x 0.42 | 3.2 x 1.2 x 1.2 | 480 |
+| `shaving_horse` |  | medieval, fantasy | floor | 1.55 x 0.9 x 0.46 | 0.9 x 0.55 x 0.28 | 2.4 x 1.4 x 0.9 | 230 |
+| `pole_lathe` |  | medieval, fantasy | floor | 1.6 x 2 x 0.85 | 0.9 x 1.2 x 0.45 | 2.8 x 2.8 x 1.5 | 330 |
+| `hide_frame` | `stretching_frame` | medieval, fantasy | floor | 1.5 x 1.7 x 0.5 | 0.8 x 0.9 x 0.26 | 2.6 x 2.6 x 1 | 230 |
+| `tanning_vat` | `dye_vat` | medieval, fantasy | floor | 1.15 x 1.25 x 1.05 | 0.5 x 0.6 x 0.45 | 2.4 x 2 x 2.4 | 270 |
+| `potters_wheel` |  | medieval, fantasy | floor | 0.95 x 0.98 x 0.85 | 0.5 x 0.55 x 0.45 | 1.8 x 1.5 x 1.6 | 440 |
 
 ### Tools
 
@@ -246,8 +287,10 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 | `tool_barrel` |  | medieval, fantasy | floor | 0.8 x 1.75 x 0.8 | 0.5 x 1 x 0.5 | 1.4 x 2.4 x 1.4 | 720 |
 | `chopping_block` | `stump` | medieval, fantasy, modern | floor | 0.92 x 0.96 x 0.5 | 0.5 x 0.5 x 0.28 | 1.7 x 1.6 x 1 | 230 |
 | `saw_horse` | `sawhorse`, `sawbuck`, `trestle` | medieval, fantasy, modern | floor | 1.1 x 0.74 x 0.62 | 0.5 x 0.4 x 0.32 | 2.2 x 1.2 x 1.1 | 110 |
+| `whipsaw` | `pit_saw` | medieval, fantasy, modern | wall | 0.2 x 1.5 x 0.36 | 0.1 x 0.8 x 0.2 | 0.34 x 2.4 x 0.5 | 230 |
 | `wheelbarrow` | `barrow` | medieval, fantasy | floor | 0.66 x 0.66 x 1.6 | 0.4 x 0.4 x 0.9 | 1.1 x 1.1 x 2.4 | 480 |
 | `watering_can` |  | medieval, fantasy | floor, surface | 0.56 x 0.38 x 0.21 | 0.25 x 0.18 x 0.1 | 1 x 0.7 x 0.42 | 230 |
+| `fishing_rod` | `rod` | medieval, fantasy | floor, wall | 2.1 x 0.05 x 0.12 | 0.06 x 0.025 x 0.025 | 3.57 x 3.57 x 1.071 | 160 |
 
 ### Harbour
 
@@ -262,6 +305,7 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 | `fish_rack` | `stockfish` | medieval | floor | 3.8 x 1.87 x 1.58 | 1.2 x 1 x 0.6 | 6 x 2.6 x 2.4 | 960 |
 | `net_rack` |  | medieval | floor | 4.4 x 1.85 x 0.42 | 1.2 x 0.9 x 0.2 | 8 x 2.6 x 1 | 860 |
 | `anchor` |  | medieval | floor | 1.9 x 0.87 x 0.9 | 0.4 x 0.25 x 0.2 | 4 x 2.2 x 2.4 | 230 |
+| `bait_bucket` |  | medieval, fantasy | floor, surface | 0.24 x 0.3 x 0.23 | 0.12 x 0.14 x 0.12 | 0.6 x 0.7 x 0.6 | 300 |
 
 ### Yard
 
@@ -282,6 +326,18 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 | `beehives` | `beehive`, `skeps` | medieval | floor | 2 x 0.94 x 0.5 | 0.4 x 0.55 x 0.35 | 4 x 1.4 x 0.9 | 660 |
 | `market_stall` | `stall` | medieval | floor | 2.7 x 2.45 x 2 | 1.2 x 1.8 x 0.9 | 5 x 3.2 x 3.2 | 980 |
 | `awning` | `sun_sail` | medieval | floor | 3.1 x 2.35 x 2.5 | 1.4 x 1.6 x 1.2 | 6 x 3.5 x 5 | 330 |
+| `smoking_rack` | `smoker` | medieval, fantasy | floor | 1.4 x 1.9 x 1 | 0.8 x 1.1 x 0.6 | 2.8 x 2.8 x 2 | 680 |
+
+### Camp
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `bedroll` | `sleeping_bag` | fantasy, medieval | floor, surface | 0.75 x 0.16 x 1.9 | 0.3 x 0.08 x 0.1 | 1.6 x 0.6 x 2.4 | 230 |
+| `lean_to` | `shelter`, `lean_shack` | fantasy, medieval | floor | 2.6 x 1.75 x 2.1 | 1.4 x 1 x 1.1 | 5 x 2.8 x 4 | 380 |
+| `tent` |  | fantasy, medieval | floor | 2 x 1.55 x 2.7 | 1.2 x 0.9 x 1.6 | 4 x 2.8 x 5 | 410 |
+| `backpack` | `rucksack`, `pack` | fantasy, medieval | floor, surface | 0.44 x 0.62 x 0.34 | 0.22 x 0.3 x 0.16 | 0.8 x 1.1 x 0.6 | 510 |
+| `waterskin` | `water_skin`, `wineskin`, `canteen` | fantasy, medieval | surface, floor, wall | 0.19 x 0.1 x 0.32 | 0.09 x 0.045 x 0.045 | 0.4 x 0.8 x 0.7 | 170 |
+| `cooking_spit` | `spit` | fantasy, medieval | floor | 1.35 x 0.95 x 0.36 | 0.7 x 0.5 x 0.2 | 3 x 1.6 x 0.8 | 430 |
 
 ### Mining
 
@@ -307,6 +363,22 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 | `warning_sign` | `sign` | medieval, fantasy | floor, wall | 0.62 x 1.5 x 0.12 | 0.25 x 0.2 x 0.03 | 1.6 x 2.8 x 0.4 | 110 |
 | `miners_rest` | `lunch_corner` | medieval, fantasy | floor | 1.5 x 0.85 x 1.2 | 0.8 x 0.5 x 0.7 | 2.6 x 1.2 x 2 | 400 |
 
+### Magic
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `tome` | `spellbook`, `grimoire` | fantasy, medieval | surface, floor | 0.26 x 0.08 x 0.34 | 0.12 x 0.03 x 0.15 | 0.7 x 0.25 x 0.9 | 190 |
+| `open_tome` |  | fantasy, medieval | surface, floor | 0.52 x 0.07 x 0.34 | 0.24 x 0.03 x 0.15 | 1.4 x 0.22 x 0.9 | 150 |
+| `book_pile` | `book_stack` | fantasy, medieval | surface, floor | 0.36 x 0.27 x 0.28 | 0.18 x 0.07 x 0.14 | 0.8 x 0.9 x 0.6 | 330 |
+| `book_row` | `books` | fantasy, medieval | surface, floor | 0.62 x 0.3 x 0.21 | 0.25 x 0.14 x 0.1 | 1.6 x 0.6 x 0.45 | 620 |
+| `lectern` | `book_stand` | fantasy, medieval | floor | 0.6 x 1.25 x 0.5 | 0.35 x 0.7 x 0.3 | 1.1 x 1.8 x 0.9 | 330 |
+| `scroll` |  | fantasy, medieval | surface, floor | 0.32 x 0.05 x 0.22 | 0.12 x 0.02 x 0.02 | 1 x 0.2 x 0.7 | 220 |
+| `potion` | `flask`, `elixir`, `vial` | fantasy, medieval | surface, floor | 0.11 x 0.17 x 0.11 | 0.03 x 0.06 x 0.03 | 0.5 x 0.8 x 0.5 | 170 |
+| `potions` | `elixirs` | fantasy, medieval | surface, floor | 0.46 x 0.19 x 0.22 | 0.2 x 0.09 x 0.1 | 1.4 x 0.5 x 0.6 | 760 |
+| `vial_rack` | `vials`, `test_tubes` | fantasy, medieval | surface, floor | 0.32 x 0.17 x 0.09 | 0.14 x 0.08 x 0.045 | 0.9 x 0.5 x 0.3 | 800 |
+| `cauldron` |  | fantasy, medieval | floor | 0.85 x 0.85 x 0.85 | 0.3 x 0.3 x 0.3 | 2 x 1.8 x 2 | 600 |
+| `mortar` | `pestle` | fantasy, medieval | surface, floor | 0.17 x 0.19 x 0.17 | 0.07 x 0.08 x 0.07 | 0.6 x 0.7 x 0.6 | 205 |
+
 ### Worship
 
 | Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
@@ -321,7 +393,7 @@ Older types that fit too: `lantern` (hanging or on the wall), `candle`, `barrel`
 
 <!-- end of types -->
 
-Of the 81 names BadVillages uses, 70 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `manger`, `market_stall`, `millworks`, `net_pile`, `net_rack`, `offering_table`, `pew`, `rubble`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
+Of the 81 names BadVillages uses, 73 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `loom`, `manger`, `market_stall`, `millworks`, `mortar`, `net_pile`, `net_rack`, `offering_table`, `pew`, `quern`, `rubble`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
 
 Of the 14 names BadShipyard uses, all but `shield` can be filled; its `docs/format.md` says how they are swapped. Its `chest` tagged `seat` is a rower's seat too: it keeps its height, but BadProps does not mark where to sit on it. Its `stove` is a small iron one on the galley, which BadProps does not have: it would put a shrunk kitchen stove there.
 
@@ -333,13 +405,10 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 |---|---|---|
 | `weapon_rack` | V | The rack only. Weapons come from NoorArmory |
 | `shield` | S | Perhaps NoorArmory's |
-| `mortar` | V | |
 | `training_dummy` | V | |
 | `archery_target` | V | |
 | `water_tower` | V | Perhaps a building rather than a prop |
 | `granary` | V | Perhaps a building rather than a prop |
 | `washstand` | V | |
-| `loom` | V | |
-| `quern` | V | |
 | `rocking_chair` | V | |
 | `piano` | V | |

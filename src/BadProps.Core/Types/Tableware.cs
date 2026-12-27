@@ -24,7 +24,7 @@ internal static class Tableware
     {
         About = "One or a small crowd. In a fantasy world they glow.",
         Eras = [Era.Medieval, Era.Fantasy], Mounts = [Mount.Surface, Mount.Floor],
-        Size = new(0.10f, 0.27f, 0.10f), Min = new(0.04f, 0.08f, 0.04f), Max = new(0.8f, 0.6f, 0.5f), Budget = 620, Aliases = ["bottles", "potion"],
+        Size = new(0.10f, 0.27f, 0.10f), Min = new(0.04f, 0.08f, 0.04f), Max = new(0.8f, 0.6f, 0.5f), Budget = 620, Aliases = ["bottles"],
         Settings =
         [
             Setting.Number("count", "How many", 1, 1, 5, 1, "They share the width"), Setting.Choice("shape", "Shape", new("onion", "Onion"), new("long", "Long", 0.3f), new("flask", "Flask", 0.2f), new("square", "Square", 0.4f)),

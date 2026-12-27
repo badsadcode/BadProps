@@ -25,7 +25,7 @@ namespace BadProps.Cli
             {
                 if (!args[i].StartsWith("--")) { words.Add(args[i]); continue; }
                 string key = args[i][2..];
-                if (key is "static" or "godot" or "shared" or "dusk" or "wire") options[key] = "yes";
+                if (key is "static" or "godot" or "shared" or "middle" or "dusk" or "wire") options[key] = "yes";
                 else options[key] = ++i < args.Length ? args[i] : throw new ArgumentException($"--{key} needs a value.");
             }
             switch (args[0])
@@ -74,6 +74,7 @@ namespace BadProps.Cli
               --out folder          where to write; "out" if left out
               --static              one mesh without moving parts
               --shared              textures as PNG files that all props of the era share
+              --middle              the origin in the middle of the prop, not of its base
               --godot               collision inside the model, for Godot
               --levels no  --collision no
 
@@ -125,7 +126,7 @@ namespace BadProps.Cli
 
         private static ExportOptions Files(Dictionary<string, string> options) => new()
         {
-            MovingParts = !Flag(options, "static"), Godot = Flag(options, "godot"), Textures = Flag(options, "shared") ? Textures.Shared : Textures.Inside,
+            MovingParts = !Flag(options, "static"), Godot = Flag(options, "godot"), Middle = Flag(options, "middle"), Textures = Flag(options, "shared") ? Textures.Shared : Textures.Inside,
             Levels = Take(options, "levels") != "no", Collision = Take(options, "collision") != "no",
         };
 

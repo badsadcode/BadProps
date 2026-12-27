@@ -5,7 +5,7 @@ namespace BadProps.Core.Types;
 /// <summary>Things to read.</summary>
 internal static class Desk
 {
-    private static readonly Finish Paper = new(Bands.Plaster, new(0.97f, 0.89f, 0.72f)), Ink = new(Bands.Soot, new(2.2f, 1.7f, 1.4f));
+    internal static readonly Finish Paper = new(Bands.Plaster, new(0.97f, 0.89f, 0.72f)), Ink = new(Bands.Soot, new(2.2f, 1.7f, 1.4f));
     private static readonly Vector3[] Covers = [new(0.80f, 0.42f, 0.32f), new(0.46f, 0.58f, 0.44f), new(0.45f, 0.52f, 0.72f), new(1, 0.92f, 0.80f), new(0.55f, 0.42f, 0.38f)];
 
     public static readonly PropType Book = new("book", "Book", Category.Household)
@@ -31,7 +31,9 @@ internal static class Desk
         },
     };
 
-    private static void Open(Maker m, Finish cover, float x, float z, float h, float board)
+    /// <param name="picture">The side that is left free for a picture: 1 is the right one, 0 none.</param>
+    /// <returns>How high the pages are at an X.</returns>
+    internal static Func<float, float> Open(Maker m, Finish cover, float x, float z, float h, float board, int picture = 0)
     {
         m.Always(() => m.Block(cover, new(-x, 0, -z), new(x, board, z), 0, Edges.None, Faces.Bottom, 0));
         float edge = m.D * 0.035f, more = m.Random("page").Around(0.12f);
@@ -43,7 +45,7 @@ internal static class Desk
             foreach (var (a, b) in ((float, float)[])[(0, peak), (peak, end)])
                 m.Always(() => m.Block(Paper, new(MathF.Min(a, b), board, -z + edge), new(MathF.Max(a, b), h, z - edge), 0, Edges.None, Faces.Bottom | (a == 0 ? Faces.Left | Faces.Right : s > 0 ? Faces.Left : Faces.Right), 0, p => p.Y > board + 1e-5f ? p with { Y = Y(p.X) } : p));
             // Lines of writing.
-            if (!m.Close) return;
+            if (!m.Close || s == picture) return;
             for (int i = 0; i < 7; i++)
             {
                 float pz = Geo.Lerp(-z * 0.68f, z * 0.62f, i / 6f), a = s * (x - edge) * 0.40f, b = s * (x - edge) * (i == 6 ? 0.66f : 0.88f), t = m.D * 0.014f, up = h * 0.012f;
@@ -51,6 +53,7 @@ internal static class Desk
                 m.Face(Ink, new(a, Y(a) + up, pz + t), new(b, Y(b) + up, pz + t), new(b, Y(b) + up, pz - t), new(a, Y(a) + up, pz - t));
             }
         });
+        return Y;
     }
 
     public static readonly PropType Chart = new("chart", "Sea chart", Category.Household)

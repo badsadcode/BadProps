@@ -23,6 +23,8 @@ public sealed record ExportOptions
     /// <summary>Puts the collision into the model, under names that Godot turns into a static body.</summary>
     public bool Godot { get; init; }
     public Textures Textures { get; init; }
+    /// <summary>The origin in the middle of the prop instead of its base, for things that a game turns or stacks. The root node is moved, so what it says about itself still fits.</summary>
+    public bool Middle { get; init; }
 }
 
 /// <summary>Writes GLB files. docs/prop-types.md describes what is in them.</summary>
@@ -114,7 +116,7 @@ public static class Exporter
             {
                 var parts = prop.Levels[level].Parts;
                 if (!options.MovingParts && parts.Count > 1) parts = [Prop.Merge(parts)];
-                int root = glb.Node(NodeName(id), null, extras: new JsonObject { ["prop"] = Slot.Describe(prop) });
+                int root = glb.Node(NodeName(id), null, at: Origin(prop, options), extras: new JsonObject { ["prop"] = Slot.Describe(prop) });
                 foreach (var part in parts)
                 {
                     int mesh = glb.Mesh(props.Count > 1 ? $"{id}_{part.Name}" : part.Name, part.Mesh.On(atlas), part.Mesh.Indices, material);
@@ -127,7 +129,7 @@ public static class Exporter
         }
         if (!options.Collision) return;
         var solids = new Glb();
-        foreach (var (id, prop) in props) Solids(solids, solids.Node(NodeName(id), null), id, prop, "");
+        foreach (var (id, prop) in props) Solids(solids, solids.Node(NodeName(id), null, at: Origin(prop, options)), id, prop, "");
         output.Write(name + "_collision.glb", solids.Build());
     }
 
@@ -135,6 +137,8 @@ public static class Exporter
     internal static string NodeName(string id) => _orders.Contains(id[(id.LastIndexOfAny(['_', '-', '$']) + 1)..].ToLowerInvariant()) && id.IndexOfAny(['_', '-', '$']) >= 0 ? id + "_prop" : id;
 
     private static readonly HashSet<string> _orders = ["wheel", "vehicle", "col", "colonly", "convcol", "convcolonly", "rigid", "navmesh", "occ", "occonly", "noimp", "loop", "cycle"];
+
+    private static Vector3 Origin(Prop prop, ExportOptions options) => options.Middle ? -(prop.Bounds.Min + prop.Bounds.Max) / 2 : default;
 
     private static (Vector3 At, Quaternion Turn) Rest(PropPart part) => part.Motion switch
     {

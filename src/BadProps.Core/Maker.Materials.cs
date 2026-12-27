@@ -6,7 +6,9 @@ namespace BadProps.Core;
 public static class Common
 {
     public static readonly ChoiceSetting Wood = Setting.Choice("wood", "Wood",
-        new("weathered", "Weathered", 0, 0.2f), new("pine", "Pine", 0, 0.45f), new("oak", "Oak", 0.2f, 0.85f), new("walnut", "Walnut", 0.6f), new("ebony", "Ebony", 0.95f));
+        new("weathered", "Weathered", 0, 0.2f), new("pine", "Pine", 0, 0.45f), new("oak", "Oak", 0.2f, 0.85f), new("walnut", "Walnut", 0.6f), new("ebony", "Ebony", 0.95f),
+        // Not tinted at all, for games that colour the wood themselves.
+        new("raw", "Raw", 2));
     public static readonly ChoiceSetting Cloth = Setting.Choice("cloth", "Cloth",
         new("undyed", "Undyed", 0, 0.3f), new("moss", "Moss green", 0.1f, 0.6f), new("madder", "Madder red", 0.2f, 0.8f), new("woad", "Woad blue", 0.2f, 0.8f), new("ochre", "Ochre", 0.2f, 0.7f), new("crimson", "Crimson", 0.75f), new("royal", "Royal blue", 0.75f), new("purple", "Purple", 0.95f));
     public static readonly ChoiceSetting Metal = Setting.Choice("metal", "Metal",
@@ -18,7 +20,7 @@ public sealed partial class Maker
 {
     private static readonly Dictionary<string, Vector3> WoodTints = new()
     {
-        ["weathered"] = new(0.78f, 0.84f, 0.93f), ["pine"] = new(1, 0.98f, 0.93f), ["oak"] = new(0.80f, 0.74f, 0.68f), ["walnut"] = new(0.60f, 0.49f, 0.44f), ["ebony"] = new(0.36f, 0.32f, 0.33f),
+        ["weathered"] = new(0.78f, 0.84f, 0.93f), ["pine"] = new(1, 0.98f, 0.93f), ["oak"] = new(0.80f, 0.74f, 0.68f), ["walnut"] = new(0.60f, 0.49f, 0.44f), ["ebony"] = new(0.36f, 0.32f, 0.33f), ["raw"] = Vector3.One,
     };
     private static readonly Dictionary<string, Vector3> ClothTints = new()
     {

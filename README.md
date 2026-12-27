@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 144 types: 141 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 185 types: 182 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
 
 ## Use it
 
@@ -78,6 +78,19 @@ A smithy from BadVillages with its own pieces, and with all 13 places filled: 16
 29 hand tools, most of them in two to five kinds, with about 250 triangles at most. They lie on the ground or a bench, hang on a wall, or lean against it if their place is taller than wide. Each says where one or two hands hold it.
 `tool_set` lays out what a smith, carpenter, mason or farmer needs.
 
+## Woodwork
+
+![The same furniture in oak, birch and redwood, and planks of ten kinds of wood](docs/images/woods.jpg)
+
+A saw bench, a pit saw, planks and sawdust, and the furniture that can be made from them. All of this is one set of models exported with `--wood raw`; the game gives it the colour of the wood, here with [godot/raw_wood.gdshader](godot/raw_wood.gdshader).
+`examples/woodwork.ps1` makes the whole set. How to tell wood from the rest is in [docs/prop-types.md](docs/prop-types.md#woods).
+
+## Workstations
+
+![Benches, kitchen table, pot on a tripod, butcher's block, hide frame, vats, loom, quern, smoking rack, tailor's table, lathe, potter's wheel, churn, brewing tub, cheese press, trade counter and scales](docs/images/workstations.jpg)
+
+For players who want a trade: joiner, cook, tanner, weaver, miller, potter, brewer, merchant, angler. The tops are mostly free for the work, wheels, stones and presses move, and hides, cloth, food and liquids are nodes of their own.
+
 ## Farm and yard
 
 ![Stacks of barrels, crates, sacks, wood and timber, jars, grain, fish, lobster pots, hay, loose straw, manger, ladder, well, cart, wheel and hitching rail](docs/images/farm_and_yard.jpg)
@@ -90,6 +103,15 @@ A smithy from BadVillages with its own pieces, and with all 13 places filled: 16
 
 Supports are exactly as wide and as high as the gallery, bare or with planks on roof and walls, and one of them is cracked. Straight rails, curves, switches and end stops fit together, and the carts fit the rails.
 The wheels of a cart turn, and so do the windlass over the shaft and the lever of the pump. The measurements that a mine has to keep to are in [docs/prop-types.md](docs/prop-types.md#mines).
+
+## Camp, books and potions
+
+![Lean-to, bedrolls, tent, backpack, waterskins, spit, tomes, open tomes, scroll, books, potions, vials, cauldron, mortar and lectern](docs/images/camp_and_magic.jpg)
+
+For survival and fantasy games. The lean-to has a roof of boughs, straw, cloth or boards. Bedroll and scroll are open or rolled up, and the spit turns.
+A tome is about spells, herbs, death, beasts, travels or lore, and shows it on its cover or on the open page. `tome` tagged `open` is the open one.
+In a fantasy world a book of spells and a witch's brew glow; in the Middle Ages the ink is gold and the brew only green.
+Glass is not see-through: the lower half of a bottle has the colour of the potion.
 
 ## Worship and graves
 

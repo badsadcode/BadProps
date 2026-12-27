@@ -104,6 +104,24 @@ public sealed class FileTests : IDisposable
         Assert.All(Enum.GetValues<Era>(), e => Assert.True(Atlas.For(e).Height <= 2048));
     }
 
+    /// <summary>Games find the wood that they may colour by its place in the texture.</summary>
+    [Fact]
+    public void BareWoodIsTheUpperQuarterOfTheSharedTexture()
+    {
+        var atlas = Atlas.For(Era.Medieval);
+        foreach (var band in atlas.Bands)
+            foreach (float v in (float[])[0, 1])
+                Assert.True(atlas.Map(band.Index, new(0, v)).Y < 0.25f == band.Name is "wood" or "boards" or "end_grain", band.Name);
+    }
+
+    [Fact]
+    public void TheOriginCanBeInTheMiddle()
+    {
+        var glb = Read(Exporter.Save(PropRecipe.For("plank"), _folder, new() { Middle = true })[0]);
+        var root = glb["nodes"]!.AsArray().Single(n => n!["extras"]?["prop"] is not null)!;
+        Assert.Equal([0, -0.0175f, 0], root["translation"]!.AsArray().Select(n => MathF.Round((float)n!, 5)));
+    }
+
     private static JsonObject Read(string path)
     {
         var bytes = File.ReadAllBytes(path);
