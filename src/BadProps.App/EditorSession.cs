@@ -37,7 +37,7 @@ public sealed class EditorSession
     public void Open(PropRecipe recipe) => Edit("", _ => recipe);
 
     /// <summary>Another type, with the wealth and wear that are set now.</summary>
-    public void Choose(PropType type, Era? era) => Edit("", r => PropRecipe.For(type.Id) with { Era = era is { } e && type.Eras.Contains(e) ? e : type.Eras[0], Village = r.Village, Wealth = r.Wealth, Wear = r.Wear, Seed = r.Seed, Detail = r.Detail });
+    public void Choose(PropType type, Era? era) => Edit("", r => PropRecipe.For(type.Id) with { Era = era is { } e && type.Eras.Contains(e) ? e : type.Eras[0], Village = r.Village, Wealth = r.Wealth, Wear = r.Wear, Seed = r.Seed, Detail = r.Detail, Look = r.Look });
 
     public void Shuffle() => Edit("", r => r with { Seed = NewSeed() });
 
@@ -96,7 +96,7 @@ public sealed class EditorSession
             var recipe = Recipe;
             try
             {
-                Prop = await Task.Run(() => { _ = Atlas.For(recipe.Era).Color; return Prop.Generate(recipe); });
+                Prop = await Task.Run(() => { _ = Atlas.For(recipe.Era, recipe.Look).Color; return Prop.Generate(recipe); });
                 PropChanged?.Invoke();
             }
             catch (Exception e) { Failed?.Invoke(e.Message); }

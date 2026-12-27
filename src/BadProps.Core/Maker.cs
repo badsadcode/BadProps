@@ -68,7 +68,9 @@ public sealed partial class Maker
     public Era Era => _recipe.Era;
     public Mount Mount => _recipe.Mount;
     public float Wealth => _recipe.Wealth;
-    public float Wear => _recipe.Wear;
+    public float Wear => _recipe.Age;
+    /// <summary>Uneven and out of true. Shapes see to most of it themselves.</summary>
+    public bool Rustic => _recipe.Look == Look.Rustic;
     public Chimney? Chimney => _recipe.Chimney;
 
     /// <summary>Random numbers for one purpose, the same at every level of detail.</summary>
@@ -188,7 +190,8 @@ public sealed partial class Maker
     {
         _node.Positions.Add(Vector3.Transform(position, _transform));
         _node.Normals.Add(Geo.Normal(Vector3.TransformNormal(normal, _transform)));
-        _node.Uvs.Add(uv);
+        // The old boards in the texture are not all as wide.
+        _node.Uvs.Add(Rustic && (band ?? f.Band) == Core.Bands.Boards ? uv with { Y = Core.Bands.Uneven(uv.Y) } : uv);
         _node.Colors.Add(MeshData.Linear(tint));
         _node.Bands.Add((byte)(band ?? f.Band).Index);
         return _node.Positions.Count - 1;

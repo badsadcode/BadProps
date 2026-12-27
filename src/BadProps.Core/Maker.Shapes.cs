@@ -24,6 +24,7 @@ public sealed partial class Maker
         Vector3 size = max - min, middle = (min + max) / 2;
         float longest = MathF.Max(size.X, MathF.Max(size.Y, size.Z)), least = MathF.Min(size.X, MathF.Min(size.Y, size.Z));
         if (!Visible(longest, size.X + size.Y + size.Z - longest - least)) return;
+        bool aged = Rustic && (f.Band == Bands.Wood || f.Band == Bands.Boards);
         if (grain < 0) grain = size.X >= size.Y && size.X >= size.Z ? 0 : size.Z >= size.Y ? 2 : 1;
         // Edges along one axis only are limited by the other two sizes.
         float room = edges switch { Edges.AlongX => MathF.Min(size.Y, size.Z), Edges.AlongY => MathF.Min(size.X, size.Z), Edges.AlongZ => MathF.Min(size.X, size.Y), _ => least };
@@ -31,9 +32,13 @@ public sealed partial class Maker
         bevel = shows ? MathF.Min(bevel, room * 0.45f) : 0;
         if (bevel <= 0) edges = Edges.None;
 
+        if (aged) { bevel = MathF.Min(bevel * 1.7f, room * 0.45f); warp = Crooked(min, max, grain, hide, warp); }
+
         // The two directions across the grain: the wide faces show the band as it is, on the narrow ones it carries on from their edge.
         int wide = (grain + 1) % 3, thin = (grain + 2) % 3;
         if (size[wide] < size[thin]) (wide, thin) = (thin, wide);
+        // Only the boards of the texture have chipped edges.
+        if (aged && f.Band == Bands.Wood && size[wide] > 0.055f && size[thin] < size[wide] * 0.6f) f = f with { Band = Bands.Boards };
         var (v0, v1) = Strip(f.Band, size[wide], middle);
         float shift = Rng.At(Vector3.Transform(middle, _transform), 1), scale = (v1 - v0) / MathF.Max(size[wide], 1e-6f);
         Vector3 tint = Varied(f, middle), worn = tint * (f.Band.Glows ? 1 : 1.16f + Wear * 0.22f);
@@ -128,6 +133,32 @@ public sealed partial class Maker
         }
     }
 
+    /// <summary>Moves the corners of a block a few millimetres inwards, each as far as it likes. Sides that touch something stay.</summary>
+    /// <param name="warp">What the shape does to its corners. It comes first, because it may look at where exactly they are.</param>
+    private Func<Vector3, Vector3>? Crooked(Vector3 min, Vector3 max, int grain, Faces hide, Func<Vector3, Vector3>? warp)
+    {
+        Vector3 size = max - min, place = Vector3.Transform((min + max) / 2, _transform);
+        Vector3[] corners = [.. Enumerable.Range(0, 8).Select(i => new Vector3((i & 1) == 1 ? max.X : min.X, (i & 2) == 2 ? max.Y : min.Y, (i & 4) == 4 ? max.Z : min.Z)).Select(p => warp is null ? p : warp(p))];
+        // A wedge has corners that meet. They have to go on doing so.
+        if (corners.Where((a, i) => corners.Skip(i + 1).Any(b => Vector3.Distance(a, b) < 1e-3f)).Any()) return warp;
+        var middle = corners.Aggregate((a, b) => a + b) / 8;
+        var moved = new Vector3[8];
+        for (int i = 0; i < 8; i++)
+            for (int axis = 0; axis < 3; axis++)
+            {
+                if (hide.HasFlag((Faces)(1 << (axis * 2 + 1 - (i >> axis & 1))))) continue;
+                float far = middle[axis] - corners[i][axis];
+                moved[i][axis] = MathF.Sign(far) * Rng.At(place, 10 + i * 3 + axis) * MathF.Min(0.007f, MathF.Abs(far) * (axis == grain ? 0.024f : 0.18f));
+            }
+        return p =>
+        {
+            var t = Vector3.Clamp((p - min) / Vector3.Max(size, new(1e-6f)), Vector3.Zero, Vector3.One);
+            var at = warp is null ? p : warp(p);
+            for (int i = 0; i < 8; i++) at += moved[i] * ((i & 1) == 1 ? t.X : 1 - t.X) * ((i & 2) == 2 ? t.Y : 1 - t.Y) * ((i & 4) == 4 ? t.Z : 1 - t.Z);
+            return at;
+        };
+    }
+
     /// <summary>
     /// A board sawn to an outline that is the same on both sides. It stands in the plane of X and Y and is <paramref name="thick"/> along Z; the grain runs up.
     /// </summary>
@@ -210,6 +241,13 @@ public sealed partial class Maker
         if (!Visible(MathF.Max(radius * 2, high - low), MathF.Min(radius * 2, high - low))) return;
         int all = sides;
         sides = open is null ? Round(sides, radius) : sides;
+        if (Rustic && f.Band == Bands.Wood)
+        {
+            // Turned by eye: a little less than round, each in its own way.
+            float roll = Rng.At(Vector3.Transform(new(0, low, radius), _transform), 9) * MathF.Tau;
+            var then = warp;
+            warp = p => { float a = MathF.Atan2(p.X, p.Z), less = 0.97f + 0.015f * MathF.Sin(a * 2 + roll) + 0.015f * MathF.Sin(a * 5 + roll * 3); p = new(p.X * less, p.Y, p.Z * less); return then is null ? p : then(p); };
+        }
         // From afar it also loses the points that hardly change the outline.
         var line = Simplify([.. profile.Select(p => new Vector3(p, 0))], Level switch { 0 => Rich || open is not null ? 0 : radius * (Small(radius) ? 0.09f : 0.03f), 1 => MathF.Max(_diagonal * 0.006f, radius * 0.06f), _ => MathF.Max(_diagonal * 0.02f, radius * 0.15f) });
         int rows = line.Count, columns = sides + 1;

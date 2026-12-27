@@ -88,7 +88,7 @@ public sealed class Prop
                 var color = node.Colors[i];
                 if (!Core.Bands.All[node.Bands[i]].Glows)
                 {
-                    float low = recipe.Mount == Mount.Floor ? 1 - Geo.Smooth(0, 0.3f, at.Y) : 0, dirt = recipe.Wear * (0.10f + 0.55f * low + 0.6f * missing[i]);
+                    float low = recipe.Mount == Mount.Floor ? 1 - Geo.Smooth(0, 0.3f, at.Y) : 0, dirt = recipe.Age * (0.10f + 0.55f * low + 0.6f * missing[i]);
                     color *= MathF.Max(0.12f, MathF.Pow(1 - missing[i], 1.35f)) * Vector3.Lerp(Vector3.One, new(0.50f, 0.42f, 0.33f), MathF.Min(dirt, 0.8f));
                 }
                 vertices[i] = new((at - node.Pivot) * shrink, node.Normals[i], node.Uvs[i], MeshData.Pack(color));

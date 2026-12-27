@@ -85,6 +85,13 @@ A smithy from BadVillages with its own pieces, and with all 13 places filled: 16
 A saw bench, a pit saw, planks and sawdust, and the furniture that can be made from them. All of this is one set of models exported with `--wood raw`; the game gives it the colour of the wood, here with [godot/raw_wood.gdshader](godot/raw_wood.gdshader).
 `examples/woodwork.ps1` makes the whole set. How to tell wood from the rest is in [docs/prop-types.md](docs/prop-types.md#woods).
 
+## Rustic
+
+![The same furniture neat on the left and rustic on the right, in birch and in oak](docs/images/rustic.jpg)
+
+`--look rustic` gives every prop a hard life: uneven boards, chipped edges, splits, pegs, a patch, crooked legs and rust. Size, origin and moving parts stay, so it can take the place of the neat one. Nearly all of it is in a second set of textures; a chest has 318 triangles instead of 256, a stool as many as before.
+`examples/woodwork.ps1 -Look rustic` and `examples/stations.ps1 -Look rustic` make 34 of them for a game that colours the wood itself. [How](docs/prop-types.md#rustic).
+
 ## Workstations
 
 ![Benches, kitchen table, pot on a tripod, butcher's block, hide frame, vats, loom, quern, smoking rack, tailor's table, lathe, potter's wheel, churn, brewing tub, cheese press, trade counter and scales](docs/images/workstations.jpg)

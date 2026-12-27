@@ -69,20 +69,24 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
     [Theory, MemberData(nameof(Types))]
     public void HasSoundGeometry(string type)
     {
-        for (int i = 0; i < 6; i++)
-            foreach (var part in Prop.Generate(Recipes.Any(type, i)).Levels.SelectMany(l => l.Parts))
+        for (int i = 0; i < 6; i++) Sound(Prop.Generate(Recipes.Any(type, i)), $"{type} {i}");
+    }
+
+    internal static void Sound(Prop prop, string name)
+    {
+        foreach (var part in prop.Levels.SelectMany(l => l.Parts))
+        {
+            Assert.All(part.Mesh.Vertices, v => Assert.True(MathF.Abs(v.Normal.Length() - 1) < 0.01f && float.IsFinite(v.Position.X + v.Position.Y + v.Position.Z + v.Uv.X + v.Uv.Y), $"{name} {part.Name}"));
+            Assert.All(part.Mesh.Vertices, v => Assert.InRange(v.Uv.Y, -0.001f, 1.001f));
+            Assert.All(part.Mesh.Indices, k => Assert.InRange(k, 0, part.Mesh.Vertices.Length - 1));
+            for (int k = 0; k < part.Mesh.Indices.Length; k += 3)
             {
-                Assert.All(part.Mesh.Vertices, v => Assert.True(MathF.Abs(v.Normal.Length() - 1) < 0.01f && float.IsFinite(v.Position.X + v.Position.Y + v.Position.Z + v.Uv.X + v.Uv.Y), $"{type} {i} {part.Name}"));
-                Assert.All(part.Mesh.Vertices, v => Assert.InRange(v.Uv.Y, -0.001f, 1.001f));
-                Assert.All(part.Mesh.Indices, k => Assert.InRange(k, 0, part.Mesh.Vertices.Length - 1));
-                for (int k = 0; k < part.Mesh.Indices.Length; k += 3)
-                {
-                    var (a, b, c) = (part.Mesh.Vertices[part.Mesh.Indices[k]], part.Mesh.Vertices[part.Mesh.Indices[k + 1]], part.Mesh.Vertices[part.Mesh.Indices[k + 2]]);
-                    var n = Vector3.Cross(b.Position - a.Position, c.Position - a.Position);
-                    // Light has to come from the side the triangle faces.
-                    if (n.Length() > 1e-6f) Assert.True(Vector3.Dot(Vector3.Normalize(n), Vector3.Normalize(a.Normal + b.Normal + c.Normal)) > -0.1f, $"{type} {i} {part.Name}: a triangle at {a.Position} looks the wrong way");
-                }
+                var (a, b, c) = (part.Mesh.Vertices[part.Mesh.Indices[k]], part.Mesh.Vertices[part.Mesh.Indices[k + 1]], part.Mesh.Vertices[part.Mesh.Indices[k + 2]]);
+                var n = Vector3.Cross(b.Position - a.Position, c.Position - a.Position);
+                // Light has to come from the side the triangle faces.
+                if (n.Length() > 1e-6f) Assert.True(Vector3.Dot(Vector3.Normalize(n), Vector3.Normalize(a.Normal + b.Normal + c.Normal)) > -0.1f, $"{name} {part.Name}: a triangle at {a.Position} looks the wrong way");
             }
+        }
     }
 
     [Theory, MemberData(nameof(Types))]

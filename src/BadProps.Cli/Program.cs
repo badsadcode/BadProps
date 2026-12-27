@@ -58,7 +58,7 @@ namespace BadProps.Cli
             badprops set <file.set.json>                           many props in one model with one material
             badprops picture <type or file> [options]              a PNG of a prop or a set
             badprops sheet [types] [--seeds 4]                     a PNG with many
-            badprops atlas [--era modern]                          the shared textures
+            badprops atlas [--era modern] [--look rustic]          the shared textures
             badprops docs                                          writes docs/prop-types.md
 
             Options for a prop
@@ -67,6 +67,7 @@ namespace BadProps.Cli
               --era fantasy  --wealth 0.8  --wear 0.2  --seed 7  --name my_chest
               --village japanese    the colours of a village; see docs/prop-types.md
               --detail rich         every board and edge, for things seen from very near
+              --look rustic         uneven, chipped and rusty; has textures of its own
               --tags old,oak        words as in a slot
               --<setting> value     see 'describe', for example --lid domed
 
@@ -118,6 +119,7 @@ namespace BadProps.Cli
             if (Take(options, "wealth") is { } wealth) r = r with { Wealth = PropRecipe.Parse(wealth, "--wealth") };
             if (Take(options, "wear") is { } wear) r = r with { Wear = PropRecipe.Parse(wear, "--wear") };
             if (Take(options, "detail") is { } detail) r = r with { Detail = PropRecipe.Parse<Detail>(detail) };
+            if (Take(options, "look") is { } look) r = r with { Look = PropRecipe.Parse<Look>(look) };
             if (Take(options, "seed") is { } seed) r = r with { Seed = ulong.TryParse(seed, out ulong s) ? s : throw new FormatException($"--seed needs a whole number, not '{seed}'.") };
             if (Take(options, "name") is { } name) r = r with { Name = name };
             foreach (var setting in r.Definition.Settings) if (setting.Key != "open" && Take(options, setting.Key) is { } value) r = r.With(setting.Key, value);
@@ -211,6 +213,7 @@ namespace BadProps.Cli
             string path = Take(options, "out") ?? "out/sheet.png";
             bool dusk = Flag(options, "dusk"), wire = Flag(options, "wire");
             var detail = PropRecipe.Parse<Detail>(Take(options, "detail") ?? "lean");
+            var look = PropRecipe.Parse<Look>(Take(options, "look") ?? "neat");
             string village = Take(options, "village") ?? "";
             VillageStyle.Find(village);
             Mount? mount = Take(options, "mount") is { } text ? PropRecipe.Parse<Mount>(text) : null;
@@ -221,7 +224,7 @@ namespace BadProps.Cli
             for (int row = 0; row < types.Count; row++)
                 for (int column = 0; column < seeds; column++)
                 {
-                    var recipe = PropRecipe.For(types[row].Id) with { Seed = (ulong)column + 1, Wealth = seeds == 1 ? 0.5f : 0.08f + 0.86f * column / (seeds - 1), Wear = wear, Detail = detail, Village = village };
+                    var recipe = PropRecipe.For(types[row].Id) with { Seed = (ulong)column + 1, Wealth = seeds == 1 ? 0.5f : 0.08f + 0.86f * column / (seeds - 1), Wear = wear, Detail = detail, Look = look, Village = village };
                     if (mount is { } m && types[row].Mounts.Contains(m)) recipe = recipe.On(m);
                     var prop = Prop.Generate(recipe);
                     sheet.Paste(snapshot.Portrait(prop, width, height, 0.58f, 0.34f, lod, open, wire ? ViewMode.Wireframe : ViewMode.Shaded, dusk), column * width, row * height);
@@ -232,7 +235,7 @@ namespace BadProps.Cli
 
         private static void SaveAtlas(Dictionary<string, string> options)
         {
-            var atlas = Atlas.For(Take(options, "era") is { } era ? PropRecipe.Parse<Era>(era) : Era.Medieval);
+            var atlas = Atlas.For(Take(options, "era") is { } era ? PropRecipe.Parse<Era>(era) : Era.Medieval, PropRecipe.Parse<Look>(Take(options, "look") ?? "neat"));
             string folder = Take(options, "out") ?? "out";
             if (options.Count > 0) return;
             foreach (var (name, image) in new[] { ("color", atlas.Color), ("normal", atlas.Normal), ("surface", atlas.Surface), ("glow", atlas.Glow) }) SavePicture(image, Path.Combine(folder, $"atlas_{name}.png"));

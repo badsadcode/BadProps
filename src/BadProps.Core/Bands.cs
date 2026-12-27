@@ -7,7 +7,8 @@ namespace BadProps.Core;
 /// <param name="Color">sRGB. Bands that get a tint are painted light, because a tint can only darken.</param>
 /// <param name="Height">In millimetres. Only the slope matters.</param>
 /// <param name="Glow">Light of its own.</param>
-public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0.8f, float Metal = 0, Vector3 Glow = default);
+/// <param name="Grey">How much of its colour old wood has lost, from 0 to 1. It is in the colour already; games that colour the wood themselves need the number.</param>
+public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0.8f, float Metal = 0, Vector3 Glow = default, float Grey = 0);
 
 /// <summary>
 /// One strip of the texture: as wide as the whole atlas, so it repeats along U without an end. A new material is a new row in <see cref="Bands"/>.
@@ -21,6 +22,8 @@ public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0
 public sealed record Band(string Name, int Rows, float Length, float Width, Func<float, float, Texel> Paint, int Planks = 0, bool Glows = false, bool Whole = false)
 {
     public int Index { get; internal set; }
+    /// <summary>The same surface after a hard life, for <see cref="Look.Rustic"/>. Nothing if it does not age.</summary>
+    public Func<float, float, Texel>? Old { get; init; }
 
     private readonly Lazy<Vector3> _average = new(() =>
     {
@@ -34,14 +37,14 @@ public sealed record Band(string Name, int Rows, float Length, float Width, Func
 }
 
 /// <summary>Every surface there is.</summary>
-public static class Bands
+public static partial class Bands
 {
     public static readonly Band
-        Wood = new("wood", 128, 1.6f, 0.2f, (u, v) => Timber(u, v, 0.2f, 1)),
-        Boards = new("boards", 320, 1.6f, 0.8f, PaintBoards, 8),
-        EndGrain = new("end_grain", 64, 0.8f, 0.1f, PaintEndGrain),
-        Iron = new("iron", 64, 0.8f, 0.08f, PaintIron),
-        Metal = new("metal", 32, 0.8f, 0.05f, PaintMetal),
+        Wood = new("wood", 128, 1.6f, 0.2f, (u, v) => Timber(u, v, 0.2f, 1)) { Old = PaintOldWood },
+        Boards = new("boards", 320, 1.6f, 0.8f, PaintBoards, 8) { Old = PaintOldBoards },
+        EndGrain = new("end_grain", 64, 0.8f, 0.1f, PaintEndGrain) { Old = PaintOldEndGrain },
+        Iron = new("iron", 64, 0.8f, 0.08f, PaintIron) { Old = PaintOldIron },
+        Metal = new("metal", 32, 0.8f, 0.05f, PaintMetal) { Old = PaintOldMetal },
         Stone = new("stone", 128, 1.6f, 0.24f, PaintStone),
         Rubble = new("rubble", 160, 1.6f, 0.6f, PaintRubble),
         Brick = new("brick", 160, 1.6f, 0.5f, PaintBrick, 7),
@@ -49,9 +52,9 @@ public static class Bands
         Tiles = new("tiles", 64, 1.6f, 0.2f, PaintTiles, 1, false, true),
         Glaze = new("glaze", 64, 0.8f, 0.16f, PaintGlaze),
         Clay = new("clay", 64, 0.8f, 0.16f, PaintClay),
-        Cloth = new("cloth", 96, 0.8f, 0.2f, PaintCloth),
-        Burlap = new("burlap", 64, 0.8f, 0.2f, PaintBurlap),
-        Leather = new("leather", 64, 0.8f, 0.1f, PaintLeather),
+        Cloth = new("cloth", 96, 0.8f, 0.2f, PaintCloth) { Old = Stained(PaintCloth, 295) },
+        Burlap = new("burlap", 64, 0.8f, 0.2f, PaintBurlap) { Old = Stained(PaintBurlap, 296) },
+        Leather = new("leather", 64, 0.8f, 0.1f, PaintLeather) { Old = PaintOldLeather },
         Wax = new("wax", 32, 0.8f, 0.1f, (u, v) => { float n = Noise.Fractal(u * 12, v * 3, 12, 71); return new(new Vector3(0.95f, 0.91f, 0.80f) * (0.92f + n * 0.12f), n * 0.4f, 0.45f); }),
         Rope = new("rope", 32, 0.4f, 0.03f, PaintRope),
         Glass = new("glass", 32, 0.8f, 0.1f, PaintGlass),

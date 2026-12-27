@@ -35,7 +35,7 @@ The origin is in the middle of the base for `floor` and `surface`, and at the po
 A wall prop reaches from `-height/2` to `+height/2` and from the wall towards +Z; a ceiling prop hangs down from 0.
 The front is +Z, up is +Y. Nodes have a position and a turn, never a scale.
 
-**Tags that change something:** `poor`, `common`, `rich`, `noble` (wealth); `new`, `old`, `worn`, `ruined` (wear); `medieval`, `fantasy`, `scifi`, `modern` (era, if the type has it);
+**Tags that change something:** `poor`, `common`, `rich`, `noble` (wealth); `new`, `old`, `worn`, `ruined` (wear); `rustic` (look); `medieval`, `fantasy`, `scifi`, `modern` (era, if the type has it);
 the name of a village (its colours, see below);
 and every option of the type's settings, such as `oak`, `iron`, `arch` or `plaster`. `badprops describe <type>` lists them.
 
@@ -123,6 +123,16 @@ Most wooden things take one of the woods `weathered`, `pine`, `oak`, `walnut` an
 For games with many kinds of wood there is `raw`: no tint, only shade and small differences between boards. The game gives it its colour. In the shared texture (`--shared`) of the medieval and fantasy eras **bare wood is everything with V below 0.25**, and nothing else is there, so iron, cloth and dishes keep their colours. No second model and no second texture is needed.
 [godot/raw_wood.gdshader](../godot/raw_wood.gdshader) does it with two colours for each wood, one for the board and one for the grain. Use `--wear 0` too, because worn wood is greyed.
 
+## Rustic
+
+`--look rustic` makes any prop as if it had seen a hard life: boards of uneven width and length, chipped edges, splits, pegs and nails, a patched board, legs out of true, rust on the iron. `neat` is the usual look. A slot asks for it with the tag `rustic`.
+It can take the place of the neat one: the same recipe gives the same size, origin, node names, pivots, movements and places to use. Corners only move inwards, by a few millimetres, and board ends by up to 14 mm. Close by, tops and lids of several pieces cost some triangles more; the far levels cost the same.
+`--wear` still counts, but starts from the middle: a rustic prop with `--wear 0` is not new.
+
+With `--shared` it has textures of its own, `badprops_rustic_crafted_*.png` (`badprops_rustic_factory_*.png` for the modern eras). They have the layout of the neat ones, so everything said about bare wood holds, and a game needs one more material for each look. Stone, clay, glass, wax and hay are the same in both.
+Dark wear, like cracks, stains, dents and gaps, is in the colour and shows through any two colours a game paints the wood with. How grey the wood has gone is in the **red** channel of the surface texture, which glTF leaves free: 1 is fresh, 0 is all grey. In the neat textures red is 1 everywhere, so one shader does for both. [godot/raw_wood.gdshader](../godot/raw_wood.gdshader) shows how.
+A set is either neat or rustic, because it has one texture.
+
 ## Woodwork
 
 A `saw_bench` holds a log along X. In a place 0.84 m high it lies at 0.74 m, and 0.1 m of the stops stands above that. At 1.62 m width the trestles are at x = -0.7 and +0.7. The room between them is open.
@@ -133,7 +143,7 @@ A `cupboard` tagged `open` has shelves and no doors.
 
 ## Workstations
 
-`examples/stations.ps1` makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
+`examples/stations.ps1` (with `-Look rustic` for old ones) makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
 What a game may want to hide, swap or colour is a node of its own: `pot`, `contents`, `meat`, `hide`, `cords`, `liquid`, `cloth`, `warp`, `food`, `clay`, `bait`. What moves has `moves` in its extras and is listed under `parts` in the .prop.json: vices, the stone of the quern, the potter's wheel, the plunger, the press, the beam of the scales. The potter's `clay` turns around the same axle as the `wheel`.
 From afar (level 2) everything is one mesh again. A game that needs an empty frame at that distance exports a second one with `--hide empty`; the same goes for `--inside empty`, `--liquid empty`, `--food nothing` and `--clay nothing`.
 

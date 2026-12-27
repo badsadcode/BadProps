@@ -37,8 +37,8 @@ public static class Exporter
         var prop = Prop.Generate(recipe);
         string name = recipe.FileName;
         var output = new Output(folder);
-        var atlas = options.Textures == Textures.Shared ? Atlas.For(recipe.Era) : new Atlas(prop.Bands);
-        string? shared = options.Textures == Textures.Shared ? SaveAtlas(recipe.Era, output) : null;
+        var atlas = options.Textures == Textures.Shared ? Atlas.For(recipe.Era, recipe.Look) : new Atlas(prop.Bands, recipe.Look);
+        string? shared = options.Textures == Textures.Shared ? SaveAtlas(recipe.Era, recipe.Look, output) : null;
         Write(output, name, [(name, prop)], atlas, shared, options);
         var json = About(prop, options, name);
         output.Write(name + ".prop.json", Text(json));
@@ -51,14 +51,16 @@ public static class Exporter
         options ??= new();
         var props = set.Named().Select(p => (p.Id, Prop: Prop.Generate(p.Recipe))).ToList();
         var output = new Output(folder);
-        var atlas = new Atlas(props.SelectMany(p => p.Prop.Bands));
+        var look = props[0].Prop.Recipe.Look;
+        if (props.Any(p => p.Prop.Recipe.Look != look)) throw new ArgumentException("Neat and rustic props are on different textures. Make a set of each.");
+        var atlas = new Atlas(props.SelectMany(p => p.Prop.Bands), look);
         string? shared = null;
         if (options.Textures == Textures.Shared)
         {
             var eras = props.Select(p => p.Prop.Recipe.Era).Distinct().ToList();
-            if (eras.Select(Atlas.For).Select(a => a.Bands.Count + ":" + a.Bands[0].Name + a.Bands[^1].Name).Distinct().Count() > 1) throw new ArgumentException("Hand-made and factory-made props are on different shared textures. Export this set with its texture inside.");
-            atlas = Atlas.For(eras[0]);
-            shared = SaveAtlas(eras[0], output);
+            if (eras.Select(e => Atlas.For(e)).Select(a => a.Bands.Count + ":" + a.Bands[0].Name + a.Bands[^1].Name).Distinct().Count() > 1) throw new ArgumentException("Hand-made and factory-made props are on different shared textures. Export this set with its texture inside.");
+            atlas = Atlas.For(eras[0], look);
+            shared = SaveAtlas(eras[0], look, output);
         }
         Write(output, set.FileName, props, atlas, shared, options);
         var list = new JsonObject();
@@ -92,10 +94,10 @@ public static class Exporter
 
     private static byte[] Text(JsonObject json) => Encoding.UTF8.GetBytes(json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
-    private static string SaveAtlas(Era era, Output output)
+    private static string SaveAtlas(Era era, Look look, Output output)
     {
-        string name = "badprops_" + (era is Era.Medieval or Era.Fantasy ? "crafted" : "factory");
-        var atlas = Atlas.For(era);
+        string name = "badprops_" + (look == Look.Rustic ? "rustic_" : "") + (era is Era.Medieval or Era.Fantasy ? "crafted" : "factory");
+        var atlas = Atlas.For(era, look);
         output.Write(name + "_color.png", atlas.Color.ToPng());
         output.Write(name + "_normal.png", atlas.Normal.ToPng());
         output.Write(name + "_surface.png", atlas.Surface.ToPng());

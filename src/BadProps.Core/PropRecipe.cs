@@ -18,6 +18,15 @@ public enum Detail
     Rich,
 }
 
+/// <summary>What kind of hands it has been through. Sizes, parts and options are the same.</summary>
+public enum Look
+{
+    /// <summary>Planed and joined with care.</summary>
+    Neat,
+    /// <summary>Uneven boards, crooked legs, chipped edges, cracks and rust. It has textures of its own.</summary>
+    Rustic,
+}
+
 /// <summary>Everything needed to make one prop again, to the last byte.</summary>
 public sealed record PropRecipe
 {
@@ -35,6 +44,9 @@ public sealed record PropRecipe
     /// <summary>From 0, fresh from the workshop, to 1, nearly firewood.</summary>
     public float Wear { get; init; } = 0.3f;
     public Detail Detail { get; init; }
+    public Look Look { get; init; }
+    /// <summary>The wear it shows. Nothing rustic is new.</summary>
+    internal float Age => Look == Look.Rustic ? 0.5f + Wear * 0.5f : Wear;
     public ulong Seed { get; init; } = 1;
     public Chimney? Chimney { get; init; }
     /// <summary>Only what differs from the defaults of the type.</summary>
@@ -110,6 +122,7 @@ public sealed record PropRecipe
         json["wealth"] = Round(Wealth);
         json["wear"] = Round(Wear);
         if (Detail != Detail.Lean) json["detail"] = Word(Detail);
+        if (Look != Look.Neat) json["look"] = Word(Look);
         json["seed"] = Seed;
         if (Chimney is { } c) json["chimney"] = new JsonObject { ["at"] = Numbers(c.At), ["size"] = new JsonArray(Round(c.Size.X), Round(c.Size.Y)) };
         if (Settings.Count > 0) json["settings"] = new JsonObject(Settings.Select(s => KeyValuePair.Create(s.Key, (JsonNode?)JsonValue.Create(s.Value))));
@@ -135,7 +148,7 @@ public sealed record PropRecipe
             r = r with
             {
                 Name = (string?)o["name"] ?? "", Village = (string?)o["village"] ?? "", Era = o["era"] is { } era ? Parse<Era>((string)era!) : r.Era, Mount = o["mount"] is { } mount ? Parse<Mount>((string)mount!) : r.Mount,
-                Wealth = (float?)o["wealth"] ?? r.Wealth, Wear = (float?)o["wear"] ?? r.Wear, Detail = o["detail"] is { } detail ? Parse<Detail>((string)detail!) : r.Detail, Seed = o["seed"] is { } seed ? Whole(seed) : r.Seed,
+                Wealth = (float?)o["wealth"] ?? r.Wealth, Wear = (float?)o["wear"] ?? r.Wear, Detail = o["detail"] is { } detail ? Parse<Detail>((string)detail!) : r.Detail, Look = o["look"] is { } look ? Parse<Look>((string)look!) : r.Look, Seed = o["seed"] is { } seed ? Whole(seed) : r.Seed,
                 Chimney = o["chimney"] is JsonObject c ? new Chimney(Vector(c["at"], "chimney"), Pair(c["size"])) : null,
             };
             r = r with { Size = o["size"] is { } size ? Vector(size, "size") : r.Definition.UsualSize(r.Mount) };

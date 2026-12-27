@@ -56,7 +56,7 @@ public sealed partial class Maker
         var tint = village is not null && !Chosen("wood") ? Vector3.Lerp(VillageStyle.Tint(village.Boards, Bands.Wood, 0.72f), VillageStyle.Tint(village.Wood, Bands.Wood, 0.72f), 0.15f + Wealth * 0.85f)
             : WoodTints[Has("wood") ? Choice("wood") : Wealth < 0.2f ? "weathered" : Wealth < 0.7f ? "oak" : "walnut"];
         // Old wood loses its colour before it falls apart.
-        tint = Vector3.Lerp(tint, new Vector3(0.74f, 0.77f, 0.82f) * MathF.Max(tint.X, 0.5f), Wear * 0.35f) * (1 + Random("wood tone").Around(0.06f));
+        tint = Vector3.Lerp(tint, new Vector3(0.74f, 0.77f, 0.82f) * MathF.Max(tint.X, 0.5f), (Rustic && !(Has("wood") && Choice("wood") == "raw") ? Wear : _recipe.Wear) * 0.35f) * (1 + Random("wood tone").Around(0.06f));
         Wood = new(Bands.Wood, tint, Bands.EndGrain);
         Boards = new(Bands.Boards, tint, Bands.EndGrain);
         Cloth = new(Bands.Cloth, Vector3.Lerp(village is not null && Has("cloth") && !Chosen("cloth") ? VillageCloth(village) : ClothTints[Has("cloth") ? Choice("cloth") : "undyed"], new(0.70f, 0.66f, 0.58f), Wear * 0.4f));

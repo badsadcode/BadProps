@@ -82,11 +82,11 @@ public sealed unsafe class PropRenderer : IDisposable
             }
             int level = v.Level >= 0 ? v.Level : LevelFor(prop, Vector3.Distance(v.Eye, placed.Place.Translation));
             shown = level;
-            var pictures = Load(Atlas.For(prop.Recipe.Era));
+            var pictures = Load(Atlas.For(prop.Recipe.Era, prop.Recipe.Look));
             var parts = prop.Levels[level].Parts;
             for (int i = 0; i < parts.Count; i++)
             {
-                if (!_meshes.TryGetValue((prop, level, i), out var mesh)) _meshes[(prop, level, i)] = mesh = Create(parts[i].Mesh.On(Atlas.For(prop.Recipe.Era)), parts[i].Mesh.Indices);
+                if (!_meshes.TryGetValue((prop, level, i), out var mesh)) _meshes[(prop, level, i)] = mesh = Create(parts[i].Mesh.On(Atlas.For(prop.Recipe.Era, prop.Recipe.Look)), parts[i].Mesh.Indices);
                 float? open = parts[i].Motion is { } motion && placed.Open is not null && placed.Open.TryGetValue(parts[i].Name, out float o) ? o * motion.Max : null;
                 draws.Add((mesh, parts[i].Place(open) * placed.Place, pictures));
                 triangles += mesh.Count / 3;

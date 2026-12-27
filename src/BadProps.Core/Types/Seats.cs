@@ -38,7 +38,7 @@ internal static class Seats
             string style = m.Choice("style");
             if (style == "board")
             {
-                m.Block(m.Wood, new(-m.W / 2, m.H - 0.035f, -m.D * 0.40f), new(m.W / 2, m.H, m.D * 0.40f), 0.009f, Edges.Top, grain: 0);
+                m.Slab(m.Wood, new(-m.W / 2, m.H - 0.035f, -m.D * 0.40f), new(m.W / 2, m.H, m.D * 0.40f), 0.009f, Faces.None, 0);
                 Maker.Sides(s => m.At(Geo.Place(s * m.W * 0.34f, 0, 0, MathF.PI / 2), () => m.SawnBoard(m.Wood, m.D * 0.72f, 0.72f, 0, m.H - 0.035f, 0.03f)));
                 m.Block(m.Wood, new(-m.W * 0.34f, m.H * 0.62f, -0.014f), new(m.W * 0.34f, m.H * 0.8f, 0.014f), 0.006f, Edges.Bottom, Faces.Left | Faces.Right);
             }
@@ -72,7 +72,7 @@ internal static class Seats
     internal static void PlankBench(Maker m, float w, float h, float d)
     {
         const float thick = 0.045f;
-        m.Block(m.Wood, new(-w / 2, h - thick, -d / 2), new(w / 2, h, d / 2), 0.011f, Edges.Top, Faces.None, 0);
+        m.Slab(m.Wood, new(-w / 2, h - thick, -d / 2), new(w / 2, h, d / 2), 0.011f, Faces.None, 0);
         float x = w / 2 - MathF.Min(0.2f, w * 0.14f);
         Maker.Sides(s => m.At(Geo.Place(s * x, 0, 0, MathF.PI / 2), () => m.SawnBoard(m.Wood, d * 0.88f, 0.66f, 0, h - thick, 0.04f)));
         m.Block(m.Wood, new(-x - 0.05f, h * 0.55f, -0.017f), new(x + 0.05f, h * 0.55f + 0.075f, 0.017f), 0.007f, Edges.Top);
@@ -102,7 +102,7 @@ internal static class Seats
     internal static void RoundStool(Maker m, float w, float h, int legs)
     {
         float r = w / 2, thick = MathF.Min(0.045f, h * 0.12f);
-        var top = new Finish(m.Wood.Band, m.Wood.Tint);
+        var top = new Finish(m.Wood.Band, m.Wood.Tint, m.Rustic ? Bands.Boards : null);
         m.Lathe(top, [(r * 0.90f, h - thick), (r, h - thick * 0.62f), (r, h - thick * 0.22f), (r * 0.94f, h)], 12, crease: 30, top: true);
         for (int i = 0; i < legs; i++)
         {
@@ -111,7 +111,7 @@ internal static class Seats
             {
                 Vector3 foot = new(0, 0, r * 0.90f), head = new(0, h - thick, r * 0.52f);
                 float leg = Math.Clamp(w * 0.11f, 0.022f, 0.045f);
-                m.Beam(m.Wood, head, foot + new Vector3(0, leg * 0.2f, -leg * 0.35f), Vector3.UnitZ, leg, leg, leg * 0.28f, Edges.AlongX, Faces.Left | Faces.Right, 0.8f);
+                m.Beam(m.Wood, head, m.Stray(foot, h) + new Vector3(0, leg * 0.2f, -leg * 0.35f), Vector3.UnitZ, leg, leg, leg * 0.28f, Edges.AlongX, Faces.Left | Faces.Right, 0.8f);
             });
         }
         // Rungs keep the legs apart.

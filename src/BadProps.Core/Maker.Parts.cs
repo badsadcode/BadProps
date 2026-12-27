@@ -15,6 +15,7 @@ public sealed partial class Maker
     public void Planking(Vector3 min, Vector3 max, int grain, int across, int count, float bevel, Edges edges, Faces hide = Faces.None, Finish? finish = null)
     {
         var one = finish ?? Wood;
+        if (Rustic && !Rich && Close && max[across] - min[across] > _diagonal * 0.11f) { RoughPlanking(one, min, max, grain, across, count, bevel, edges, hide); return; }
         if (!Rich || count == 1) { Block(count == 1 ? one : new(Bands.Boards, one.Tint, one.End), min, max, bevel, edges, hide, grain); return; }
         var random = Random("planking" + min);
         float width = (max[across] - min[across]) / count;
@@ -35,8 +36,46 @@ public sealed partial class Maker
         }
     }
 
+    /// <summary>Two or three pieces that show the boards in their texture. They are not as wide as each other, and where it shows not as long or as high either.</summary>
+    private void RoughPlanking(Finish f, Vector3 min, Vector3 max, int grain, int across, int count, float bevel, Edges edges, Faces hide)
+    {
+        var random = Random("rough" + min);
+        float whole = max[across] - min[across], from = min[across], sum = 0;
+        int pieces = Math.Clamp((int)MathF.Round(whole / 0.20f), 1, 3), thin = 3 - grain - across;
+        if (count == 1 && !edges.HasFlag(Edges.Top)) pieces = 1;
+        float[] parts = [.. Enumerable.Range(0, pieces).Select(_ => random.Between(0.7f, 1.3f))];
+        for (int i = 0; i < pieces; i++)
+        {
+            sum += parts[i];
+            Vector3 a = min, b = max;
+            a[across] = from;
+            b[across] = from = i == pieces - 1 ? max[across] : min[across] + whole * sum / parts.Sum();
+            if (edges.HasFlag(Edges.Top))
+            {
+                b[thin] -= random.Next() * MathF.Min(0.005f, (max[thin] - min[thin]) * 0.2f);
+                float most = MathF.Min(0.014f, (max[grain] - min[grain]) * 0.015f);
+                if (!hide.HasFlag((Faces)(2 << (grain * 2)))) a[grain] += random.Next() * most;
+                if (!hide.HasFlag((Faces)(1 << (grain * 2)))) b[grain] -= random.Next() * most;
+            }
+            Block(new(Bands.Boards, f.Tint, f.End), a, b, bevel, pieces > 1 && edges != Edges.None ? grain switch { 0 => Edges.AlongX, 1 => Edges.AlongY, _ => Edges.AlongZ } : edges, hide, grain);
+        }
+    }
+
+    /// <summary>A single thick board to sit or work on. The rustic one is made of what was at hand.</summary>
+    public void Slab(Finish f, Vector3 min, Vector3 max, float bevel, Faces hide, int grain)
+    {
+        if (Rustic) Planking(min, max, grain, 2 - grain, 1, bevel, Edges.Top, hide, f); else Block(f, min, max, bevel, Edges.Top, hide, grain);
+    }
+
     /// <summary>A square leg with its edges planed off.</summary>
-    public void SquareLeg(Vector3 foot, Vector3 top, float thick, float taper = 1) => Beam(Wood, top, foot, Vector3.UnitZ, thick, thick, thick * 0.16f, Edges.AlongX, Faces.Left | Faces.Right, taper);
+    public void SquareLeg(Vector3 foot, Vector3 top, float thick, float taper = 1)
+    {
+        Beam(Wood, top, Stray(foot, top.Y - foot.Y), Vector3.UnitZ, thick, thick, thick * 0.16f, Edges.AlongX, Faces.Left | Faces.Right, taper);
+    }
+
+    /// <summary>Where a leg meets the floor. Whoever made the rustic one had a good eye but no plumb line.</summary>
+    public Vector3 Stray(Vector3 foot, float height) => !Rustic ? foot
+        : foot - new Vector3(MathF.Sign(foot.X) * Rng.At(Vector3.Transform(foot, _transform), 7), 0, MathF.Sign(foot.Z) * Rng.At(Vector3.Transform(foot, _transform), 8)) * MathF.Min(0.024f, height * 0.045f);
 
     /// <summary>A leg from the lathe, with a square block at the top where the rails go in.</summary>
     /// <param name="sides">Six look round enough on a leg.</param>

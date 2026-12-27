@@ -1,5 +1,5 @@
 extends Node3D
-## Shows the pieces in woods/ in every kind of wood, coloured by raw_wood.gdshader, and takes a picture of each kind and one of all planks:
+## Shows the pieces in woods/, or with '-- rustic' those in woods_rustic/, in every kind of wood, coloured by raw_wood.gdshader, and takes a picture of each kind and one of all planks:
 ##   godot --path godot --import   and then   godot --path godot res://woods.tscn
 
 const KINDS := {
@@ -11,6 +11,8 @@ const PLACES := {
 	"cupboard": Vector3(-2.3, 0, -1.0), "shelf": Vector3(-1.1, 0, -1.0), "bed": Vector3(0.5, 0, -0.9), "workbench": Vector3(2.3, 0, -1.0),
 	"table": Vector3(-1.5, 0, 0.7), "bench": Vector3(-1.5, 0, 1.5), "stool": Vector3(-0.2, 0, 1.2), "chest": Vector3(0.9, 0, 1.2), "plank": Vector3(2.4, 0.0175, 0.5),
 }
+
+var _rustic := "rustic" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
 	var world := WorldEnvironment.new()
@@ -52,7 +54,7 @@ func _ready() -> void:
 	get_tree().quit()
 
 func _put(parent: Node, piece: String, kind: String, at: Vector3) -> void:
-	var model: Node3D = load("res://woods/%s.glb" % piece).instantiate()
+	var model: Node3D = load("res://%s/%s.glb" % ["woods_rustic" if _rustic else "woods", piece]).instantiate()
 	parent.add_child(model)
 	model.position = at
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -68,4 +70,4 @@ func _put(parent: Node, piece: String, kind: String, at: Vector3) -> void:
 
 func _shot(file: String) -> void:
 	for i in 4: await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/%s.png" % file)
+	get_viewport().get_texture().get_image().save_png("res://shots/%s%s.png" % ["rustic_" if _rustic else "", file])

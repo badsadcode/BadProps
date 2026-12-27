@@ -1,6 +1,6 @@
 # Makes the workstations for a game that colours the wood itself (docs/prop-types.md, "Woods" and "Workstations").
-#   powershell -File examples/stations.ps1 [-Out folder]
-param([string]$Out = (Join-Path $PSScriptRoot '../out/stations'))
+#   powershell -File examples/stations.ps1 [-Look rustic] [-Out folder]
+param([ValidateSet('neat', 'rustic')][string]$Look = 'neat', [string]$Out = (Join-Path $PSScriptRoot "../out/$(if ($Look -eq 'rustic') { 'rustic' } else { 'stations' })"))
 $ErrorActionPreference = 'Stop'
 dotnet build (Join-Path $PSScriptRoot '../src/BadProps.Cli') -c Release -v q --nologo -maxcpucount:4
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -13,7 +13,7 @@ $pieces = @(
     'shaving_horse', 'pole_lathe', 'potters_wheel --clay pot', 'butter_churn', 'brewing_tub --inside ale', 'cheese_press',
     'trade_counter', 'scales', 'fishing_rod --kind wood', 'bait_bucket --bait worms')
 foreach ($piece in $pieces) {
-    dotnet $tool make @($piece -split ' ') --wood raw --wear 0 --shared --out $Out | Out-Null
+    dotnet $tool make @($piece -split ' ') --wood raw --wear 0 --look $Look --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }
 }
 Remove-Item (Join-Path $Out '*_collision.glb')

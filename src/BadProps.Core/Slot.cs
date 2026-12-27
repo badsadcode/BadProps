@@ -12,7 +12,7 @@ public static class Slot
     private static readonly Dictionary<string, Func<PropRecipe, PropRecipe>> Words = new()
     {
         ["poor"] = r => r with { Wealth = 0.12f }, ["common"] = r => r with { Wealth = 0.45f }, ["rich"] = r => r with { Wealth = 0.88f }, ["noble"] = r => r with { Wealth = 1 },
-        ["new"] = r => r with { Wear = 0.05f }, ["old"] = r => r with { Wear = 0.6f }, ["worn"] = r => r with { Wear = 0.7f }, ["ruined"] = r => r with { Wear = 1 },
+        ["new"] = r => r with { Wear = 0.05f }, ["old"] = r => r with { Wear = 0.6f }, ["worn"] = r => r with { Wear = 0.7f }, ["ruined"] = r => r with { Wear = 1 }, ["rustic"] = r => r with { Look = Look.Rustic },
         ["medieval"] = r => To(r, Era.Medieval), ["fantasy"] = r => To(r, Era.Fantasy), ["scifi"] = r => To(r, Era.SciFi), ["sci_fi"] = r => To(r, Era.SciFi), ["modern"] = r => To(r, Era.Modern),
     };
 
@@ -69,6 +69,7 @@ public static class Slot
         if (r.Era != r.Definition.Eras[0] || r.Era != Era.Medieval) yield return PropRecipe.Word(r.Era);
         if (r.Village != "") yield return r.Village;
         yield return r.Wealth < 0.3f ? "poor" : r.Wealth > 0.7f ? "rich" : "common";
+        if (r.Look == Look.Rustic) yield return "rustic";
     }
 
     /// <summary>What an exported prop says about itself, in the same words.</summary>
