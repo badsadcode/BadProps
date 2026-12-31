@@ -15,8 +15,8 @@ internal static class SciFi
     public static Vector3 V(float x, float y, float z) => new(x, y, z);
     public static readonly Setting Open = Modern.Open, Lit = Modern.Lit, Sign = Setting.Switch("label", "Place for a sign", false);
 
-    public static PropType Type(string id, string label, Category category, Vector3 size, int budget, string about, Setting[] settings, Action<Maker> make, bool breaks = false, bool joins = false, Vector3? min = null, Vector3? max = null, string[]? aliases = null, (string, string)? @for = null)
-        => Modern.Type(id, label, category, size, budget, about, [Color, Accent, .. settings], make, breaks, joins, 0, min, max, aliases: aliases, @for: @for) with { Eras = [Era.SciFi] };
+    public static PropType Type(string id, string label, Category category, Vector3 size, int budget, string about, Setting[] settings, Action<Maker> make, bool breaks = false, bool joins = false, Vector3? min = null, Vector3? max = null, string[]? aliases = null, (string, string)? @for = null, Mount[]? mounts = null)
+        => Modern.Type(id, label, category, size, budget, about, [Color, Accent, .. settings], make, breaks, joins, 0, min, max, mounts: mounts, aliases: aliases, @for: @for) with { Eras = [Era.SciFi] };
 
     public static Finish Hull(Maker m) => m.Painted(Bands.Plate).Shade(m.Random("sun").Between(0.92f, 1.02f));
     public static Finish Frame(Maker m) => m.Painted(Bands.Plate, "graphite").Shade(m.Random("sun").Between(0.94f, 1.04f));
@@ -26,6 +26,8 @@ internal static class SciFi
     public static Finish Deck { get; } = new(Bands.Deck, new(0.62f, 0.64f, 0.66f));
     /// <summary>A second colour next to the frame and the plates.</summary>
     public static Finish Coat(Maker m, string color) => m.Painted(Bands.Plate, color);
+    /// <summary>What people sit and lie on: 'dark' or 'white', or 'accent' for the owner's colour.</summary>
+    public static Finish Padding(Maker m, string color) => color == "dark" ? new(Bands.Cloth, new(0.17f, 0.18f, 0.20f)) : m.Painted(Bands.Cloth, color == "accent" ? m.Choice("accent") : color);
     /// <summary>The lamp that goes with the owner's colour.</summary>
     public static string Light(Maker m) => m.Choice("accent") switch { "orange" or "yellow" => "amber", "turquoise" => "blue", var c => c };
 
@@ -56,6 +58,25 @@ internal static class SciFi
         Part(-half, rise - thick, half, rise, Faces.None);
         float leg = MathF.Max(rise - thick, 0.001f);
         Maker.Sides(s => Part(s * half, 0, s * (half - thick), leg, up ? Faces.Top | Faces.Bottom : Faces.Front | Faces.Back));
+    }
+
+    /// <summary>A lamp that shines downwards. Its light is seen from below and from the long sides.</summary>
+    public static void Downlight(Maker m, string name, Vector3 min, Vector3 max, string color, bool lit, float range)
+    {
+        int i = Array.IndexOf(["red", "green", "blue", "amber", "white"], color);
+        var light = Bands.SignalColor(i);
+        m.Always(() => m.Box(Maker.Pvc(light.X * 0.45f + 0.05f, light.Y * 0.45f + 0.05f, light.Z * 0.45f + 0.05f), min.X, min.Y, min.Z, max.X, max.Y, max.Z, 0, Faces.Top));
+        if (lit) m.Glowing(name, (min + max) / 2, () =>
+        {
+            const float e = 0.003f;
+            Finish f = new(Bands.Signal, Vector3.One);
+            Vector3 wide = new(max.X - min.X, 0, 0), up = new(0, max.Y - min.Y, 0), deep = new(0, 0, max.Z - min.Z);
+            float u0 = (i + 0.2f) / 5, u1 = (i + 0.8f) / 5;
+            m.Picture(f, new(min.X, min.Y - e, min.Z), wide, deep, u0, u1);
+            m.Picture(f, new(min.X, min.Y, max.Z + e), wide, up, u0, u1);
+            m.Picture(f, new(max.X, min.Y, min.Z - e), -wide, up, u0, u1);
+        });
+        m.Shine("light", new((min.X + max.X) / 2, min.Y - 0.02f, (min.Z + max.Z) / 2), lit ? light : default, lit ? range : 0, -Vector3.UnitY);
     }
 
     /// <summary>Two places where the next piece goes on, at the left and right end.</summary>

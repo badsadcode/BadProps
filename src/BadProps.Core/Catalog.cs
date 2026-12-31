@@ -40,6 +40,8 @@ public static class Catalog
         OutpostWalls.Wall, OutpostWalls.Corner, OutpostWalls.Barrier, OutpostWalls.Container, OutpostPosts.Command, OutpostPosts.Ammo, OutpostPosts.Beacon, OutpostPosts.Boundary,
         OutpostGear.Generator, OutpostGear.Floodlight, OutpostGear.TurretBase, OutpostBuildings.Habitat, OutpostBuildings.Watchtower, OutpostGear.PadLight, OutpostGear.Dish, OutpostGear.Sensor, OutpostGear.Cables, OutpostGear.CableCorner, OutpostGear.Pipes, OutpostGear.PipeCorner, OutpostGear.Cells,
         OutpostCrates.Weapons, OutpostCrates.Medical, OutpostCrates.Grenades, OutpostCrates.AmmoBox, OutpostCrates.Pod, OutpostPickups.Core, OutpostPickups.Canister, OutpostPickups.Cell, OutpostPickups.Barrel, OutpostPickups.Charge,
+        ShipQuarters.Bunk, ShipQuarters.Locker, ShipQuarters.Rack, ShipQuarters.Mess, ShipQuarters.Vending, ShipStations.CrashSeat, ShipStations.Briefing, ShipStations.Console, ShipStations.Chair, ShipStations.Clone, ShipStations.MedicalBed,
+        ShipFittings.Net, ShipFittings.Cart, ShipFittings.Extinguisher, ShipFittings.Lamp, ShipFittings.Grate, ShipFittings.Pipes,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

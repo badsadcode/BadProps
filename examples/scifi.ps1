@@ -19,7 +19,11 @@ $pieces = @(
     'landing_pad_light', 'antenna_dish', 'sensor_pole', 'cable_run', 'cable_run_corner', 'pipe_run --valve none', 'pipe_run --name pipe_run_valve --valve wheel', 'pipe_run_corner', 'fuel_cell_rack', 'fuel_cell_rack --name fuel_cell_rack_empty --cells 0',
     # Crates and things to pick up
     'weapon_crate', 'medical_crate', 'grenade_crate', 'grenade_crate --name grenade_crate_empty --grenades 0', 'ammo_box', 'supply_pod', 'supply_pod --name supply_pod_open --open 1',
-    'data_core', 'sample_canister', 'sample_canister --name sample_canister_red --sample red', 'fuel_cell', 'explosive_barrel', 'demolition_charge')
+    'data_core', 'sample_canister', 'sample_canister --name sample_canister_red --sample red', 'fuel_cell', 'explosive_barrel', 'demolition_charge',
+    # Inside ships
+    'bunk', 'trooper_locker', 'trooper_locker --name trooper_locker_double --size 1.12,1.95,0.5', 'scifi_weapon_rack', 'mess_table', 'mess_table --name mess_table_bare --stools no --size 1.8,0.75,0.8', 'vending_machine',
+    'crash_seat', 'briefing_table', 'wall_console', 'chair_swivel', 'clone_tank', 'clone_tank --name clone_tank_empty --clone no', 'medical_bed',
+    'cargo_net', 'tool_cart', 'fire_extinguisher', 'ceiling_light', 'ceiling_light --name ceiling_light_red --light red', 'floor_grate', 'wall_pipes')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

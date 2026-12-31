@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 342 types: 182 for the Middle Ages, 127 for the modern world, 32 for sci-fi, and one for fantasy.
+There are 359 types: 182 for the Middle Ages, 127 for the modern world, 49 for sci-fi, and one for fantasy.
 
 ## Use it
 
@@ -165,7 +165,11 @@ Walls with a gate and a breach, barriers, containers, a command post, an ammunit
 ![Crates and things to pick up between two supply pods, in Godot](docs/images/supplies.jpg)
 
 Crates for weapons, medicine, grenades and ammunition, a pod that is dropped from orbit, and things to carry off, each with an outline of its own.
-`examples/scifi.ps1` makes 53 pieces of it on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
+![A ship's quarters, sick bay and briefing room, in Godot](docs/images/ship.jpg)
+
+And what stands inside ships: bunks, lockers, a briefing table with a glowing map, consoles, crash seats, a clone tank, a medical bed, and what hangs on walls and ceilings.
+
+`examples/scifi.ps1` makes 74 pieces of all this on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
 
 ## The modern world
 

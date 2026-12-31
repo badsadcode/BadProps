@@ -224,7 +224,21 @@ What the section before says about physics, glows, labels, broken pieces and joi
 `demolition_charge`: its `screen` glows when it is armed. It lies flat, and a game turns it by 90° for a wall.
 What fits in a hand (`ammo_box`, `data_core`, `sample_canister`, `fuel_cell`, `demolition_charge`) has a `grip` in `use`.
 
-A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
+**Inside ships.** Sizes are those of the furniture in the ships of BadDerelict, so one can take the place of the other. The `slot_...` nodes there are **not** empty places: each marks a piece that is part of the room's mesh, for example a `bunk` where somebody lies on it. A game that wants these props in such a room has to build it without that piece, or put them where there is still room.
+What stands against a wall has its back at -Z. `fire_extinguisher` and `wall_pipes` hang on a `wall`, `ceiling_light` below a `ceiling`; their origin is where they touch it.
+`bunk`: two uses `sleep`, one `climb`. Its drawers slide, and the lamps are `lamp_low` and `lamp_high`.
+`trooper_locker`: a place about 1.1 or 1.7 m wide gets two or three doors, `door_1` and so on. `holds` has the shelf and the floor of each.
+`scifi_weapon_rack`: empty. `holds` has one entry for each rifle. It is not called `weapon_rack`, because BadVillages means a medieval one by that.
+`mess_table`: a `sit` for every stool. `--stools no` makes a table alone.
+`crash_seat`: the `harness` swings up over the head. `chair_swivel`: everything above the post is the node `seat`.
+`briefing_table`: `map` is the glowing grid. `wall_console`: `screen_1` and so on, one for every 0.75 m.
+`clone_tank`: `liquid` glows, `clone` is the outline of somebody on the front. `--clone no` leaves it out, `--liquid` is its colour.
+`medical_bed`: `backrest` can be raised, by up to 60°.
+`cargo_net`: `net` and `crate_1` to `crate_4`. The net is made of flat belts, not of see-through texture.
+`tool_cart`: `drawer_1` to `drawer_3`, counted from below. `vending_machine`: `light`, `screen` and `flap`; `--label yes` for a name above the window.
+`floor_grate` is 6 cm high. For a level floor, sink it.
+
+A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
 
@@ -259,6 +273,14 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `modern_bench` |  | modern | floor | 1.6 x 0.45 x 0.38 | 0.96 x 0.27 x 0.228 | 3.2 x 0.6 x 0.6 | 130 |
 | `modern_bar_counter` |  | modern | floor | 2.4 x 1.1 x 0.7 | 1.44 x 0.66 x 0.42 | 5 x 1.8 x 2.4 | 330 |
 | `modern_bed` |  | modern | floor | 1 x 0.8 x 2 | 0.7 x 0.5 x 1.4 | 2.2 x 1.2 x 2.4 | 350 |
+| `bunk` |  | scifi | floor | 2.1 x 2 x 0.95 | 1.26 x 1.2 x 0.57 | 3.15 x 3 x 1.425 | 700 |
+| `mess_table` |  | scifi | floor | 1.8 x 0.75 x 1.9 | 0.9 x 0.6 x 0.6 | 3.6 x 0.95 x 2.4 | 640 |
+| `vending_machine` | `vending` | scifi | floor | 0.95 x 2 x 0.75 | 0.57 x 1.2 x 0.45 | 1.425 x 3 x 1.125 | 310 |
+| `crash_seat` |  | scifi | floor | 0.84 x 1.75 x 0.66 | 0.504 x 1.05 x 0.396 | 1.26 x 2.625 x 0.99 | 340 |
+| `briefing_table` | `holo_table` | scifi | floor | 2.2 x 0.95 x 1.3 | 1.32 x 0.57 x 0.78 | 3.3 x 1.425 x 1.95 | 250 |
+| `wall_console` | `console` | scifi | floor | 1.6 x 1.75 x 0.65 | 0.96 x 1.05 x 0.39 | 3.2 x 2.4 x 1 | 250 |
+| `chair_swivel` |  | scifi | floor | 0.62 x 1.1 x 0.62 | 0.372 x 0.66 x 0.372 | 0.93 x 1.65 x 0.93 | 290 |
+| `medical_bed` | `med_bed` | scifi | floor | 0.95 x 1.9 x 2.1 | 0.57 x 1.14 x 1.26 | 1.425 x 2.85 x 3.15 | 560 |
 
 ### Storage
 
@@ -281,6 +303,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `modern_cupboard` |  | modern | floor | 1.1 x 1.9 x 0.55 | 0.66 x 1.14 x 0.33 | 2 x 2.6 x 0.8 | 340 |
 | `modern_drawer_chest` |  | modern | floor | 0.8 x 0.9 x 0.45 | 0.48 x 0.54 x 0.27 | 1.6 x 1.5 x 0.7 | 480 |
 | `modern_shelf` |  | modern | floor | 1 x 1.8 x 0.4 | 0.6 x 1.08 x 0.24 | 2.4 x 2.6 x 0.8 | 210 |
+| `trooper_locker` | `locker` | scifi | floor | 0.56 x 1.95 x 0.5 | 0.4 x 1.2 x 0.35 | 1.7 x 2.4 x 0.8 | 240 |
 | `supply_case` |  | scifi | floor | 1 x 0.5 x 0.55 | 0.35 x 0.2 x 0.25 | 2.4 x 1.4 x 1.4 | 300 |
 
 ### Household
@@ -326,6 +349,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `modern_kitchen_table` |  | modern | floor | 1.2 x 0.9 x 0.6 | 0.72 x 0.54 x 0.36 | 2.6 x 1.1 x 0.9 | 260 |
 | `modern_bucket` |  | modern | floor, surface | 0.32 x 0.4 x 0.32 | 0.192 x 0.24 x 0.192 | 0.48 x 0.6 x 0.48 | 180 |
 | `modern_bottle` |  | modern | surface, floor | 0.08 x 0.28 x 0.08 | 0.05 x 0.14 x 0.05 | 0.16 x 0.5 x 0.16 | 180 |
+| `fire_extinguisher` | `extinguisher` | scifi | wall | 0.3 x 0.72 x 0.22 | 0.18 x 0.432 x 0.132 | 0.45 x 1.08 x 0.33 | 260 |
 
 ### Lighting
 
@@ -335,6 +359,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `lantern` |  | medieval | surface, ceiling, wall, floor | 0.18 x 0.36 x 0.18 | 0.09 x 0.16 x 0.09 | 0.6 x 2.5 x 0.7 | 300 |
 | `torch` | `torch_holder` | medieval, fantasy | wall, floor | 0.16 x 0.75 x 0.3 | 0.08 x 0.35 x 0.08 | 0.5 x 2.6 x 0.6 | 210 |
 | `modern_lantern` |  | modern | surface, floor | 0.18 x 0.34 x 0.18 | 0.108 x 0.204 x 0.108 | 0.27 x 0.51 x 0.27 | 420 |
+| `ceiling_light` |  | scifi | ceiling | 1.2 x 0.12 x 0.32 | 0.72 x 0.072 x 0.192 | 1.8 x 0.18 x 0.48 | 180 |
 | `crystal_lamp` |  | fantasy | surface, floor | 0.22 x 0.42 x 0.22 | 0.08 x 0.15 x 0.08 | 1.4 x 2.6 x 1.4 | 420 |
 | `desk_lamp` |  | modern | surface | 0.24 x 0.44 x 0.34 | 0.12 x 0.2 x 0.18 | 0.5 x 0.9 x 0.8 | 420 |
 
@@ -372,6 +397,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `potters_wheel` |  | medieval, fantasy | floor | 0.95 x 0.98 x 0.85 | 0.5 x 0.55 x 0.45 | 1.8 x 1.5 x 1.6 | 440 |
 | `modern_workbench` |  | modern | floor | 1.6 x 0.95 x 0.7 | 0.96 x 0.57 x 0.42 | 3 x 1.3 x 1.1 | 420 |
 | `modern_tool_rack` |  | modern | wall, floor | 1.2 x 0.9 x 0.12 | 0.6 x 0.45 x 0.07 | 2.6 x 2.2 x 0.6 | 810 |
+| `tool_cart` |  | scifi | floor | 0.95 x 1 x 0.5 | 0.57 x 0.6 x 0.3 | 1.425 x 1.5 x 0.75 | 760 |
 
 ### Tools
 
@@ -561,6 +587,9 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `ibc_tank` |  | modern | floor | 1.2 x 1.16 x 1 | 0.72 x 0.696 x 0.6 | 1.8 x 1.74 x 1.5 | 400 |
 | `tarp_pile` | `covered_pile` | modern | floor | 2 x 1.2 x 1.5 | 1.2 x 0.72 x 0.9 | 3 x 1.8 x 2.25 | 330 |
 | `scifi_container` |  | scifi | floor | 6.1 x 2.6 x 2.45 | 3 x 2.3 x 2 | 12.2 x 3 x 3 | 900 |
+| `cargo_net` |  | scifi | floor | 2 x 1.4 x 0.9 | 1.2 x 0.84 x 0.54 | 3 x 2.1 x 1.35 | 770 |
+| `floor_grate` |  | scifi | floor | 1.2 x 0.06 x 1.2 | 0.72 x 0.036 x 0.72 | 1.8 x 0.09 x 1.8 | 180 |
+| `wall_pipes` |  | scifi | wall | 2 x 0.8 x 0.24 | 1.2 x 0.48 x 0.144 | 5 x 1.4 x 0.5 | 300 |
 
 ### Military
 
@@ -612,6 +641,8 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `fuel_cell` |  | scifi | floor | 0.34 x 0.44 x 0.34 | 0.204 x 0.264 x 0.204 | 0.51 x 0.66 x 0.51 | 230 |
 | `explosive_barrel` |  | scifi | floor | 0.64 x 0.95 x 0.64 | 0.384 x 0.57 x 0.384 | 0.96 x 1.425 x 0.96 | 420 |
 | `demolition_charge` |  | scifi | floor | 0.36 x 0.16 x 0.28 | 0.216 x 0.096 x 0.168 | 0.54 x 0.24 x 0.42 | 330 |
+| `scifi_weapon_rack` |  | scifi | floor | 1.6 x 2 x 0.4 | 0.96 x 1.2 x 0.24 | 2.4 x 3 x 0.6 | 370 |
+| `clone_tank` |  | scifi | floor | 1.2 x 2.4 x 1.2 | 0.72 x 1.44 x 0.72 | 1.8 x 3.6 x 1.8 | 370 |
 
 ### Street
 
@@ -681,4 +712,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates and things to pick up are complete. After them come the inside of ships and what lies around on planets.
+For sci-fi, the outpost, crates, things to pick up and the inside of ships are complete. After them comes what lies around on planets.
