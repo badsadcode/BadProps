@@ -23,7 +23,11 @@ $pieces = @(
     # Inside ships
     'bunk', 'trooper_locker', 'trooper_locker --name trooper_locker_double --size 1.12,1.95,0.5', 'scifi_weapon_rack', 'mess_table', 'mess_table --name mess_table_bare --stools no --size 1.8,0.75,0.8', 'vending_machine',
     'crash_seat', 'briefing_table', 'wall_console', 'chair_swivel', 'clone_tank', 'clone_tank --name clone_tank_empty --clone no', 'medical_bed',
-    'cargo_net', 'tool_cart', 'fire_extinguisher', 'ceiling_light', 'ceiling_light --name ceiling_light_red --light red', 'floor_grate', 'wall_pipes')
+    'cargo_net', 'tool_cart', 'fire_extinguisher', 'ceiling_light', 'ceiling_light --name ceiling_light_red --light red', 'floor_grate', 'wall_pipes',
+    # Out on the planets
+    'crash_debris', 'crash_debris --name crash_debris_strut --kind strut', 'crash_debris --name crash_debris_engine --kind engine', 'dead_trooper_gear', 'supply_parachute', 'supply_parachute --name supply_parachute_open --state open --size 6,7,6',
+    'survey_marker', 'drill_rig', 'weather_station', 'probe', 'field_tent_scifi', 'field_tent_scifi --name field_tent_scifi_open --open 1', 'camp_light', 'camp_light --name camp_light_white --light white',
+    'cargo_sled', 'cargo_sled --name cargo_sled_empty --load no', 'portable_bridge')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

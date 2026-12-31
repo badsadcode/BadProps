@@ -238,6 +238,17 @@ What stands against a wall has its back at -Z. `fire_extinguisher` and `wall_pip
 `tool_cart`: `drawer_1` to `drawer_3`, counted from below. `vending_machine`: `light`, `screen` and `flap`; `--label yes` for a name above the window.
 `floor_grate` is 6 cm high. For a level floor, sink it.
 
+**Out on the planets.** All of these stand on flat ground; sink them a little on a slope.
+`crash_debris`: `--kind` is `plate`, `strut` or `engine`. The plate is high at the back, and there is room below it.
+`dead_trooper_gear`: `helmet` and `pack` are nodes, so either can be taken.
+`supply_parachute`: `--state fallen` is a heap with slack lines. `--state open` hangs from its lowest point and has its anchor there; it goes on top of a `supply_pod`, and wants a size like 6,7,6.
+`drill_rig`: `drive` slides down the mast by a third of the height and takes `drill` with it, which turns. Its point then is in the ground.
+`weather_station`: `cups` and `vane` turn. `probe`: `head` turns, and its `eye` glows.
+`field_tent_scifi`: people can walk in. The `door` swings up and becomes a roof. Collision is walls and a roof, with the doorway free.
+`camp_light`: `--light` gives its colour. It has a `grip`.
+`cargo_sled`: `load` is a node, and the anchor for a rope is at the front, which is +Z.
+`portable_bridge`: one walks along X. The node `half` folds by 180° onto the other half. It is meant for a ditch of up to about 4 m, with a ramp on each side. The collision of a ramp is four low steps.
+
 A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
@@ -360,6 +371,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `torch` | `torch_holder` | medieval, fantasy | wall, floor | 0.16 x 0.75 x 0.3 | 0.08 x 0.35 x 0.08 | 0.5 x 2.6 x 0.6 | 210 |
 | `modern_lantern` |  | modern | surface, floor | 0.18 x 0.34 x 0.18 | 0.108 x 0.204 x 0.108 | 0.27 x 0.51 x 0.27 | 420 |
 | `ceiling_light` |  | scifi | ceiling | 1.2 x 0.12 x 0.32 | 0.72 x 0.072 x 0.192 | 1.8 x 0.18 x 0.48 | 180 |
+| `camp_light` |  | scifi | floor | 0.26 x 0.42 x 0.26 | 0.156 x 0.252 x 0.156 | 0.39 x 0.63 x 0.39 | 240 |
 | `crystal_lamp` |  | fantasy | surface, floor | 0.22 x 0.42 x 0.22 | 0.08 x 0.15 x 0.08 | 1.4 x 2.6 x 1.4 | 420 |
 | `desk_lamp` |  | modern | surface | 0.24 x 0.44 x 0.34 | 0.12 x 0.2 x 0.18 | 0.5 x 0.9 x 0.8 | 420 |
 
@@ -513,6 +525,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `cooking_spit` | `spit` | fantasy, medieval | floor | 1.35 x 0.95 x 0.36 | 0.7 x 0.5 x 0.2 | 3 x 1.6 x 0.8 | 430 |
 | `modern_tent` |  | modern | floor | 2.2 x 1.3 x 2.4 | 1.32 x 0.78 x 1.44 | 4 x 2.2 x 4.5 | 520 |
 | `modern_backpack` |  | modern | floor, surface | 0.36 x 0.55 x 0.28 | 0.216 x 0.33 x 0.168 | 0.54 x 0.825 x 0.42 | 410 |
+| `field_tent_scifi` |  | scifi | floor | 4 x 2.5 x 3.4 | 2.4 x 2.1 x 2 | 8 x 4 x 8 | 630 |
 
 ### Mining
 
@@ -540,6 +553,10 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `modern_mine_support` |  | modern | floor | 2.6 x 2.4 x 0.3 | 1.4 x 1.6 x 0.12 | 5 x 4 x 0.6 | 340 |
 | `modern_mine_cart` |  | modern | floor | 0.85 x 0.95 x 1.4 | 0.51 x 0.57 x 0.84 | 1.6 x 1.5 x 2.4 | 620 |
 | `modern_warning_sign` |  | modern | floor, wall | 0.6 x 1.5 x 0.1 | 0.3 x 0.3 x 0.02 | 1.2 x 2.4 x 0.2 | 80 |
+| `survey_marker` |  | scifi | floor | 0.3 x 1.4 x 0.3 | 0.18 x 0.84 x 0.18 | 0.45 x 2.1 x 0.45 | 160 |
+| `drill_rig` |  | scifi | floor | 2.4 x 4.6 x 2.4 | 1.6 x 3 x 1.6 | 4 x 8 x 4 | 1110 |
+| `weather_station` |  | scifi | floor | 1.3 x 3 x 1.3 | 0.78 x 1.8 x 0.78 | 1.95 x 4.5 x 1.95 | 710 |
+| `probe` |  | scifi | floor | 1.3 x 1.4 x 1.3 | 0.78 x 0.84 x 0.78 | 1.95 x 2.1 x 1.95 | 480 |
 
 ### Magic
 
@@ -590,6 +607,9 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `cargo_net` |  | scifi | floor | 2 x 1.4 x 0.9 | 1.2 x 0.84 x 0.54 | 3 x 2.1 x 1.35 | 770 |
 | `floor_grate` |  | scifi | floor | 1.2 x 0.06 x 1.2 | 0.72 x 0.036 x 0.72 | 1.8 x 0.09 x 1.8 | 180 |
 | `wall_pipes` |  | scifi | wall | 2 x 0.8 x 0.24 | 1.2 x 0.48 x 0.144 | 5 x 1.4 x 0.5 | 300 |
+| `crash_debris` |  | scifi | floor | 2.4 x 1 x 1.8 | 1.44 x 0.6 x 1.08 | 6 x 3 x 5 | 530 |
+| `supply_parachute` |  | scifi | floor | 4.6 x 0.65 x 3.8 | 2 x 0.4 x 2 | 12 x 14 x 12 | 420 |
+| `cargo_sled` |  | scifi | floor | 1.3 x 1 x 2.6 | 0.78 x 0.6 x 1.56 | 2.6 x 2 x 5 | 430 |
 
 ### Military
 
@@ -643,6 +663,8 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `demolition_charge` |  | scifi | floor | 0.36 x 0.16 x 0.28 | 0.216 x 0.096 x 0.168 | 0.54 x 0.24 x 0.42 | 330 |
 | `scifi_weapon_rack` |  | scifi | floor | 1.6 x 2 x 0.4 | 0.96 x 1.2 x 0.24 | 2.4 x 3 x 0.6 | 370 |
 | `clone_tank` |  | scifi | floor | 1.2 x 2.4 x 1.2 | 0.72 x 1.44 x 0.72 | 1.8 x 3.6 x 1.8 | 370 |
+| `dead_trooper_gear` |  | scifi | floor | 1 x 0.5 x 0.62 | 0.6 x 0.3 x 0.372 | 1.5 x 0.75 x 0.93 | 520 |
+| `portable_bridge` |  | scifi | floor | 6 x 0.5 x 1.8 | 3 x 0.35 x 1 | 12 x 0.9 x 3.5 | 300 |
 
 ### Street
 
@@ -712,4 +734,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates, things to pick up and the inside of ships are complete. After them comes what lies around on planets.
+For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete.

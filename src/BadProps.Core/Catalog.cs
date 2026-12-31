@@ -42,6 +42,7 @@ public static class Catalog
         OutpostCrates.Weapons, OutpostCrates.Medical, OutpostCrates.Grenades, OutpostCrates.AmmoBox, OutpostCrates.Pod, OutpostPickups.Core, OutpostPickups.Canister, OutpostPickups.Cell, OutpostPickups.Barrel, OutpostPickups.Charge,
         ShipQuarters.Bunk, ShipQuarters.Locker, ShipQuarters.Rack, ShipQuarters.Mess, ShipQuarters.Vending, ShipStations.CrashSeat, ShipStations.Briefing, ShipStations.Console, ShipStations.Chair, ShipStations.Clone, ShipStations.MedicalBed,
         ShipFittings.Net, ShipFittings.Cart, ShipFittings.Extinguisher, ShipFittings.Lamp, ShipFittings.Grate, ShipFittings.Pipes,
+        PlanetWrecks.Debris, PlanetWrecks.Gear, PlanetWrecks.Parachute, PlanetField.Marker, PlanetField.Drill, PlanetField.Weather, PlanetField.Probe, PlanetCamp.Tent, PlanetCamp.Light, PlanetCamp.Sled, PlanetCamp.Bridge,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

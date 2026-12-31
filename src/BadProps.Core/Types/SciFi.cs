@@ -28,6 +28,8 @@ internal static class SciFi
     public static Finish Coat(Maker m, string color) => m.Painted(Bands.Plate, color);
     /// <summary>What people sit and lie on: 'dark' or 'white', or 'accent' for the owner's colour.</summary>
     public static Finish Padding(Maker m, string color) => color == "dark" ? new(Bands.Cloth, new(0.17f, 0.18f, 0.20f)) : m.Painted(Bands.Cloth, color == "accent" ? m.Choice("accent") : color);
+    /// <summary>A large piece of cloth, for tents and parachutes. The weave and its stains are as much larger as the cloth is.</summary>
+    public static void Canvas(Maker m, Finish f, params Vector3[] corners) => m.Enlarged(5, () => m.Patch(f, [.. corners.Select(p => p / 5)]));
     /// <summary>The lamp that goes with the owner's colour.</summary>
     public static string Light(Maker m) => m.Choice("accent") switch { "orange" or "yellow" => "amber", "turquoise" => "blue", var c => c };
 
