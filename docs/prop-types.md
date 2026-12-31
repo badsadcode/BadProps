@@ -214,6 +214,16 @@ What the section before says about physics, glows, labels, broken pieces and joi
 **`fuel_cell_rack`:** `cell_1` to `cell_6` are nodes, each with its glow below it. `--cells` says how many are left.
 **`cable_run`, `pipe_run`** and their corners join like walls. A pipe corner fits a pipe run of the same height that is 0.7 m deep.
 
+
+**Crates and things to pick up.** Each has an outline of its own, so that nobody has to read a label.
+`weapon_crate`: its `lid` opens. Two entries in `holds` say where rifles lie, along X.
+`medical_crate`: its `door` opens to the side. The cross is green, because a red one on white is protected by law and games have been asked to leave it out.
+`grenade_crate`: `grenade_1` to `grenade_8` are nodes, `--grenades` says how many are left.
+`supply_pod`: `door_front`, `door_right`, `door_back` and `door_left` fall outwards until they touch the ground, and then need twice the room. The anchor for its parachute is on top. From level 2 on it is one closed shape unless it was exported open.
+`data_core`: the light is the node `core`. `sample_canister`: it is `sample`, and `--sample` gives its colour. `fuel_cell`: it is `glow`.
+`demolition_charge`: its `screen` glows when it is armed. It lies flat, and a game turns it by 90° for a wall.
+What fits in a hand (`ammo_box`, `data_core`, `sample_canister`, `fuel_cell`, `demolition_charge`) has a `grip` in `use`.
+
 A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
@@ -592,6 +602,16 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `pipe_run` |  | scifi | floor | 3 x 0.7 x 0.7 | 1.8 x 0.42 x 0.42 | 6 x 1.2 x 1.2 | 340 |
 | `pipe_run_corner` |  | scifi | floor | 1 x 0.7 x 1 | 0.8 x 0.42 x 0.8 | 2 x 1.05 x 2 | 420 |
 | `fuel_cell_rack` |  | scifi | floor | 1.3 x 1.2 x 0.6 | 0.78 x 0.72 x 0.36 | 1.95 x 1.8 x 0.9 | 700 |
+| `weapon_crate` |  | scifi | floor | 1.4 x 0.6 x 0.6 | 0.84 x 0.36 x 0.36 | 2.1 x 0.9 x 0.9 | 500 |
+| `medical_crate` |  | scifi | floor | 0.55 x 0.65 x 0.32 | 0.33 x 0.39 x 0.192 | 0.825 x 0.975 x 0.48 | 360 |
+| `grenade_crate` |  | scifi | floor | 0.72 x 0.34 x 0.46 | 0.432 x 0.204 x 0.276 | 1.08 x 0.51 x 0.69 | 850 |
+| `ammo_box` |  | scifi | floor | 0.32 x 0.26 x 0.16 | 0.192 x 0.156 x 0.096 | 0.48 x 0.39 x 0.24 | 300 |
+| `supply_pod` |  | scifi | floor | 1.6 x 3 x 1.6 | 0.96 x 1.8 x 0.96 | 2.4 x 4.5 x 2.4 | 900 |
+| `data_core` |  | scifi | floor | 0.36 x 0.52 x 0.36 | 0.216 x 0.312 x 0.216 | 0.54 x 0.78 x 0.54 | 260 |
+| `sample_canister` |  | scifi | floor | 0.24 x 0.56 x 0.24 | 0.144 x 0.336 x 0.144 | 0.36 x 0.84 x 0.36 | 280 |
+| `fuel_cell` |  | scifi | floor | 0.34 x 0.44 x 0.34 | 0.204 x 0.264 x 0.204 | 0.51 x 0.66 x 0.51 | 230 |
+| `explosive_barrel` |  | scifi | floor | 0.64 x 0.95 x 0.64 | 0.384 x 0.57 x 0.384 | 0.96 x 1.425 x 0.96 | 420 |
+| `demolition_charge` |  | scifi | floor | 0.36 x 0.16 x 0.28 | 0.216 x 0.096 x 0.168 | 0.54 x 0.24 x 0.42 | 330 |
 
 ### Street
 
@@ -661,4 +681,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost is complete. After it come crates and things to pick up, the inside of ships, and what lies around on planets.
+For sci-fi, the outpost, crates and things to pick up are complete. After them come the inside of ships and what lies around on planets.

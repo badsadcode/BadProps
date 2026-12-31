@@ -35,9 +35,17 @@ func _ready() -> void:
 	for i in 2: _put(["pipe_run", "pipe_run_valve"][i], Vector3(-1.5 + i * 3, 0, -9.4))
 	_put("pipe_run_corner", Vector3(-3.5, 0, -9.4))
 	for i in 8: _put("boundary_light", Vector3(-7 + i * 2, 0, 11))
-	for i in 3: _put("landing_pad_light", Vector3(-5 + i * 5, 0, 13))
+	for i in 3: _put("landing_pad_light", Vector3(-9 + i * 9, 0, 13))
+	# Supplies, along the front wall and around a pod.
+	_put("supply_pod_open", Vector3(-3.6, 0, 12.9))
+	_put("supply_pod", Vector3(4.8, 0, 13.4), 20)
+	var supplies := ["weapon_crate", "medical_crate", "grenade_crate", "ammo_box", "data_core", "sample_canister", "sample_canister_red", "fuel_cell", "explosive_barrel", "demolition_charge"]
+	var along := [-2.6, -1.55, -0.75, -0.1, 0.4, 0.85, 1.2, 1.7, 2.5, 3.2]
+	for i in supplies.size(): _put(supplies[i], Vector3(along[i], 0, 15.5 if i % 2 == 0 else 15.8), 12 - i * 3)
 	_camera.look_at_from_position(Vector3(11, 9, 23), Vector3(0.5, 1.2, 0))
 	await _shot("outpost_day")
+	_camera.look_at_from_position(Vector3(0.8, 2.3, 21.4), Vector3(0.5, 1.05, 14.5))
+	await _shot("outpost_supplies")
 	_camera.look_at_from_position(Vector3(1.6, 1.7, 4.4), Vector3(-1.5, 1.1, -3))
 	await _shot("outpost_inside")
 	_camera.look_at_from_position(Vector3(-5.6, 1.75, -6.8), Vector3(4, 1.3, -6.3))

@@ -16,7 +16,10 @@ $pieces = @(
     # Buildings
     'habitat_module', 'habitat_module --name habitat_module_right --ends right', 'habitat_module --name habitat_module_left --ends left', 'habitat_module --name habitat_module_through --ends through', 'watchtower', 'watchtower --name watchtower_open --roof no --size 3,5.5,3',
     # In between
-    'landing_pad_light', 'antenna_dish', 'sensor_pole', 'cable_run', 'cable_run_corner', 'pipe_run --valve none', 'pipe_run --name pipe_run_valve --valve wheel', 'pipe_run_corner', 'fuel_cell_rack', 'fuel_cell_rack --name fuel_cell_rack_empty --cells 0')
+    'landing_pad_light', 'antenna_dish', 'sensor_pole', 'cable_run', 'cable_run_corner', 'pipe_run --valve none', 'pipe_run --name pipe_run_valve --valve wheel', 'pipe_run_corner', 'fuel_cell_rack', 'fuel_cell_rack --name fuel_cell_rack_empty --cells 0',
+    # Crates and things to pick up
+    'weapon_crate', 'medical_crate', 'grenade_crate', 'grenade_crate --name grenade_crate_empty --grenades 0', 'ammo_box', 'supply_pod', 'supply_pod --name supply_pod_open --open 1',
+    'data_core', 'sample_canister', 'sample_canister --name sample_canister_red --sample red', 'fuel_cell', 'explosive_barrel', 'demolition_charge')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

@@ -190,6 +190,15 @@ public sealed class FactoryTests : IDisposable
             }
     }
 
+    [Theory]
+    [InlineData("grenade_crate", "grenades", "grenade_", 8)]
+    [InlineData("fuel_cell_rack", "cells", "cell_", 6)]
+    public void WhatIsLeftInARackIsANodeEach(string type, string key, string name, int most)
+    {
+        foreach (int left in (int[])[0, 3, most])
+            Assert.Equal(left, Prop.Generate(PropRecipe.For(type).With(key, left.ToString())).Levels[0].Parts.Count(p => p.Name.StartsWith(name)));
+    }
+
     [Fact]
     public void APlaceForAStackOfChairsGetsAStack()
     {

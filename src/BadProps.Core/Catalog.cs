@@ -39,6 +39,7 @@ public static class Catalog
         ModernWork.Workbench, ModernWork.ToolRack, ModernWork.Ladder, ModernWork.Wheelbarrow, ModernWork.RopeCoil, ModernWork.NetPile, ModernWork.LobsterPot, ModernWork.Anchor, ModernWork.FishingRod, ModernWork.Stall, ModernWork.Awning, ModernWork.Tent, ModernWork.Backpack, ModernWork.Railing, ModernWork.Support, ModernWork.MineCart, ModernWork.WarningSign, ModernWork.Rubble,
         OutpostWalls.Wall, OutpostWalls.Corner, OutpostWalls.Barrier, OutpostWalls.Container, OutpostPosts.Command, OutpostPosts.Ammo, OutpostPosts.Beacon, OutpostPosts.Boundary,
         OutpostGear.Generator, OutpostGear.Floodlight, OutpostGear.TurretBase, OutpostBuildings.Habitat, OutpostBuildings.Watchtower, OutpostGear.PadLight, OutpostGear.Dish, OutpostGear.Sensor, OutpostGear.Cables, OutpostGear.CableCorner, OutpostGear.Pipes, OutpostGear.PipeCorner, OutpostGear.Cells,
+        OutpostCrates.Weapons, OutpostCrates.Medical, OutpostCrates.Grenades, OutpostCrates.AmmoBox, OutpostCrates.Pod, OutpostPickups.Core, OutpostPickups.Canister, OutpostPickups.Cell, OutpostPickups.Barrel, OutpostPickups.Charge,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

@@ -35,16 +35,27 @@ internal static class SciFi
     /// <summary>Which of the coloured lamps on the texture that is.</summary>
     public static int LightIndex(Maker m) => Array.IndexOf(["red", "green", "blue", "amber", "white"], Light(m));
 
-    /// <summary>A round lamp in the owner's colour, upright like a lathe. It goes into <see cref="Maker.Glowing"/>.</summary>
-    public static void GlowingDrum(Maker m, float radius, float low, float high, int sides)
+    /// <summary>A round lamp in the owner's colour or another one, upright like a lathe. It goes into <see cref="Maker.Glowing"/>.</summary>
+    public static void GlowingDrum(Maker m, float radius, float low, float high, int sides, int? light = null)
     {
-        float u = LightIndex(m) / 5f;
+        float u = (light ?? LightIndex(m)) / 5f;
         for (int i = 0; i < sides; i++)
         {
             float a = MathF.Tau * i / sides, b = MathF.Tau * (i + 1) / sides;
             Vector3 from = new(MathF.Sin(a) * radius, low, MathF.Cos(a) * radius), to = new(MathF.Sin(b) * radius, low, MathF.Cos(b) * radius);
             m.Picture(new(Bands.Signal, Vector3.One), from, to - from, new(0, high - low, 0), u + 0.04f, u + 0.16f);
         }
+    }
+
+    /// <summary>A square bar on two short legs, along X. It rises from the origin to <paramref name="rise"/> along Y, or along Z on a side.</summary>
+    public static void Handle(Maker m, Finish f, float half, float rise, float thick, Vector3 way)
+    {
+        bool up = way.Y > 0;
+        Vector3 At(float x, float off, float across) => up ? new(x, off, across) : new(x, across, off);
+        void Part(float x0, float off0, float x1, float off1, Faces hide) { var (a, b) = (At(x0, off0, -thick / 2), At(x1, off1, thick / 2)); m.Always(() => m.Box(f, a.X, a.Y, a.Z, b.X, b.Y, b.Z, 0, hide)); }
+        Part(-half, rise - thick, half, rise, Faces.None);
+        float leg = MathF.Max(rise - thick, 0.001f);
+        Maker.Sides(s => Part(s * half, 0, s * (half - thick), leg, up ? Faces.Top | Faces.Bottom : Faces.Front | Faces.Back));
     }
 
     /// <summary>Two places where the next piece goes on, at the left and right end.</summary>
