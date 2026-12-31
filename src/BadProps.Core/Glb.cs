@@ -21,7 +21,8 @@ internal sealed class Glb
         return _textures.Count - 1;
     }
 
-    public int Material(string name, int color, int normal, int surface, int? glow)
+    /// <param name="holes">Cuts away what is not solid in the colour texture.</param>
+    public int Material(string name, int color, int normal, int surface, int? glow, bool holes = false)
     {
         JsonObject Texture(int i) => new() { ["index"] = i };
         var material = new JsonObject
@@ -31,28 +32,37 @@ internal sealed class Glb
             ["normalTexture"] = Texture(normal),
         };
         if (glow is { } g) { material["emissiveTexture"] = Texture(g); material["emissiveFactor"] = new JsonArray(1, 1, 1); }
+        if (holes) material["alphaMode"] = "BLEND";
         _materials.Add(material);
         return _materials.Count - 1;
     }
 
-    public int Mesh(string name, Vertex[] vertices, int[] indices, int? material)
+    public int Mesh(string name, Vertex[] vertices, int[] indices, int? material) => Mesh(name, vertices, [(indices, material)]);
+
+    /// <summary>One mesh with a surface for each material.</summary>
+    public int Mesh(string name, Vertex[] vertices, IReadOnlyList<(int[] Indices, int? Material)> surfaces)
     {
         int n = vertices.Length;
         int position = Accessor<Vector3>([.. vertices.Select(v => v.Position)], Float, n, "VEC3", VertexData);
         _accessors[position]!["min"] = Numbers(vertices.Select(v => v.Position).Aggregate(Vector3.Min));
         _accessors[position]!["max"] = Numbers(vertices.Select(v => v.Position).Aggregate(Vector3.Max));
         var attributes = new JsonObject { ["POSITION"] = position };
-        if (material is not null)
+        if (surfaces[0].Material is not null)
         {
             attributes["NORMAL"] = Accessor<Vector3>([.. vertices.Select(v => v.Normal)], Float, n, "VEC3", VertexData);
             attributes["TEXCOORD_0"] = Accessor<Vector2>([.. vertices.Select(v => v.Uv)], Float, n, "VEC2", VertexData);
             attributes["COLOR_0"] = Accessor<uint>([.. vertices.Select(v => v.Color)], Byte, n, "VEC4", VertexData);
             _accessors[^1]!["normalized"] = true;
         }
-        int index = n <= ushort.MaxValue ? Accessor<ushort>([.. indices.Select(i => (ushort)i)], Short, indices.Length, "SCALAR", IndexData) : Accessor<int>(indices, Int, indices.Length, "SCALAR", IndexData);
-        var primitive = new JsonObject { ["attributes"] = attributes, ["indices"] = index };
-        if (material is { } m) primitive["material"] = m;
-        _meshes.Add(new JsonObject { ["name"] = name, ["primitives"] = new JsonArray(primitive) });
+        var primitives = new JsonArray();
+        foreach (var (indices, material) in surfaces)
+        {
+            int index = n <= ushort.MaxValue ? Accessor<ushort>([.. indices.Select(i => (ushort)i)], Short, indices.Length, "SCALAR", IndexData) : Accessor<int>(indices, Int, indices.Length, "SCALAR", IndexData);
+            var primitive = new JsonObject { ["attributes"] = attributes.DeepClone(), ["indices"] = index };
+            if (material is { } m) primitive["material"] = m;
+            primitives.Add(primitive);
+        }
+        _meshes.Add(new JsonObject { ["name"] = name, ["primitives"] = primitives });
         return _meshes.Count - 1;
     }
 

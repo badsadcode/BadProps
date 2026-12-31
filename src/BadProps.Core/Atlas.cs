@@ -10,8 +10,6 @@ namespace BadProps.Core;
 public sealed class Atlas
 {
     public const int Width = 1024;
-    /// <summary>Rows at both edges of a band that nothing points at, so that neighbours do not bleed in.</summary>
-    private const int Guard = 3;
     private const float NormalStrength = 0.75f;
 
     private sealed record Painted(Image Color, Image Normal, Image Surface, Image Glow);
@@ -52,8 +50,8 @@ public sealed class Atlas
     /// <summary>From a place on a band to a place on the atlas.</summary>
     public Vector2 Map(int band, Vector2 uv)
     {
-        int rows = Core.Bands.All[band].Rows;
-        return new(uv.X, (_top[band] + Guard + Math.Clamp(uv.Y, 0, 1) * (rows - 2 * Guard)) / Height);
+        var b = Core.Bands.All[band];
+        return new(uv.X, (_top[band] + b.Guard + Math.Clamp(uv.Y, 0, 1) * (b.Rows - 2 * b.Guard)) / Height);
     }
 
     private Painted Compose()
@@ -80,17 +78,18 @@ public sealed class Atlas
         var heights = new float[Width * rows];
         Parallel.For(0, rows, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y =>
         {
-            float v = Math.Clamp((y + 0.5f - Guard) / (rows - 2 * Guard), 0, 0.9999f);
+            float v = (y + 0.5f - band.Guard) / (rows - 2 * band.Guard);
+            v = band.Holes ? v - MathF.Floor(v) : Math.Clamp(v, 0, 0.9999f);
             for (int x = 0; x < Width; x++)
             {
                 var t = paint((x + 0.5f) / Width, v);
                 heights[y * Width + x] = t.Height;
-                picture.Color.Set(x, y, t.Color);
+                picture.Color.Set(x, y, t.Color, t.Solid);
                 picture.Surface.Set(x, y, new Vector3(1 - t.Grey, t.Rough, t.Metal));
                 picture.Glow.Set(x, y, t.Glow);
             }
         });
-        float perColumn = band.Length * 1000 / Width * 2, perRow = band.Width * 1000 / (rows - 2 * Guard) * 2;
+        float perColumn = band.Length * 1000 / Width * 2, perRow = band.Width * 1000 / (rows - 2 * band.Guard) * 2;
         for (int y = 0; y < rows; y++)
             for (int x = 0; x < Width; x++)
             {

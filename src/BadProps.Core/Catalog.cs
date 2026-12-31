@@ -26,6 +26,17 @@ public static class Catalog
         Mine.Support, Mine.Junction, Mine.PitProp, Mine.Collapse, Rails.Track, Rails.Bend, Rails.Switch, Rails.End, Rails.Cart, Pits.Windlass, Pits.Platform, Pits.Railing, Pits.Pump, Pits.Trough, Rocks.OreHeap, Rocks.OreCrate, Rocks.Rubble, Pits.Sign, Pits.Rest,
         Books.Tome, Books.OpenTome, Books.Pile, Books.Row, Books.Lectern, Books.Scroll, Alchemy.Potion, Alchemy.Potions, Alchemy.Vials, Alchemy.Cauldron, Alchemy.Mortar,
         Worship.Altar, Worship.Font, Worship.Offerings, Worship.Shrine, Worship.Lantern, Worship.Grave, Worship.RuneStone,
+        PlasticFurniture.Chair, PlasticFurniture.Table, Cargo.OilDrum, Cargo.Container, Sandbags.Wall, Sandbags.Corner, Street.Lamp, Fences.Panel, Fences.Corner,
+        Freight.PlasticDrum, Freight.DrumPallet, Freight.PalletType, Freight.CargoPallet, Freight.ShippingCrate, Freight.CardboardBoxes, Freight.PlasticCrate, Freight.JerryCan, Freight.GasBottle, Freight.IbcTank, Freight.TarpPile,
+        Quay.Bollard, Quay.Cleat, Quay.Fender, Quay.LifeRing, Quay.Buoy, Quay.FuelPump, Quay.Crane, Quay.Cradle, Quay.Outboard, Quay.IceBox, Quay.Marker,
+        Airfield.Windsock, Airfield.RunwayLight, Airfield.Chocks, Airfield.Stairs, Airfield.PowerUnit, Airfield.BaggageCart, Airfield.FuelTank, Airfield.Radar, Airfield.Trolley, Airfield.EngineStand,
+        Checkpoint.Gabion, Checkpoint.ConcreteBarrier, Checkpoint.BarrierGate, Checkpoint.Booth, Checkpoint.RazorWire, Checkpoint.TankTrap, Checkpoint.AmmoCrate, Checkpoint.Locker, Checkpoint.Tent, Checkpoint.CamoNet, Checkpoint.FieldRadio, Checkpoint.Searchlight, Checkpoint.Siren, Checkpoint.RadioMast, Checkpoint.Dish,
+        PowerGrid.Pole, PowerGrid.Transformer, PowerGrid.Cabinet, PowerGrid.Generator, PowerGrid.Solar,
+        Roadside.Sign, Roadside.Cone, Roadside.Barricade, Roadside.Bin, Roadside.Dumpster, Roadside.Heap, Roadside.BusStop, Roadside.ParkBench, Roadside.Billboard, Roadside.Phone, Roadside.Mailbox, Roadside.Hydrant, Roadside.Shrine,
+        Appliances.Fridge, Appliances.Cooker, Appliances.Sink, Appliances.Washer, Appliances.Television, Appliances.Radio, Appliances.Fan, Appliances.AirConditioner, Appliances.Toilet, Appliances.DrinksCooler, Appliances.Register,
+        Backyard.Hammock, Backyard.ClothesLine, Backyard.WaterTank, Backyard.Antenna, Backyard.Sofa, Backyard.Barbecue, Backyard.Bicycle, Backyard.TyreStack, Backyard.FoodCart, Backyard.ShopShelf,
+        ModernHome.Table, ModernHome.Chair, ModernHome.Stool, ModernHome.Bench, ModernHome.Bar, ModernHome.Bed, ModernHome.Cupboard, ModernHome.Drawers, ModernHome.Shelf, ModernHome.Kitchen, ModernHome.Bucket, ModernHome.Bottle, ModernHome.Lantern,
+        ModernWork.Workbench, ModernWork.ToolRack, ModernWork.Ladder, ModernWork.Wheelbarrow, ModernWork.RopeCoil, ModernWork.NetPile, ModernWork.LobsterPot, ModernWork.Anchor, ModernWork.FishingRod, ModernWork.Stall, ModernWork.Awning, ModernWork.Tent, ModernWork.Backpack, ModernWork.Railing, ModernWork.Support, ModernWork.MineCart, ModernWork.WarningSign, ModernWork.Rubble,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

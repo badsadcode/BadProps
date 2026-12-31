@@ -478,6 +478,35 @@ public sealed partial class Maker
         }
     }
 
+    /// <summary>A flat bar bent along a path, closed at both ends: the legs and arms of a plastic chair, a frame, a bracket.</summary>
+    /// <param name="side">Across the bar. It is <c>Width</c> wide in this direction at every point, and <paramref name="thick"/> the other way.</param>
+    public void Bar(Finish f, IReadOnlyList<(Vector3 At, float Width)> path, Vector3 side, float thick)
+    {
+        Vector3[] all = [.. path.Select(p => p.At)];
+        float length = all.Zip(all.Skip(1), Vector3.Distance).Sum();
+        if (!Visible(length, path.Max(p => p.Width))) return;
+        var line = Simplify(all, Level switch { 0 => 0, 1 => _diagonal * 0.02f, _ => _diagonal * 0.05f });
+        var points = new Vector3[line.Count, 5];
+        var along = new float[line.Count];
+        for (int r = 0; r < line.Count; r++)
+        {
+            if (r > 0) along[r] = along[r - 1] + Vector3.Distance(line[r], line[r - 1]);
+            var way = Normal((r == 0 ? default : Normal(line[r] - line[r - 1])) + (r == line.Count - 1 ? default : Normal(line[r + 1] - line[r])));
+            Vector3 x = side * path[Array.IndexOf(all, line[r])].Width / 2, z = Normal(Vector3.Cross(way, side)) * thick / 2;
+            Vector3[] ring = [-x - z, x - z, x + z, -x + z];
+            for (int c = 0; c < 5; c++) points[r, c] = line[r] + ring[c % 4];
+        }
+        var tint = Varied(f, line[0]);
+        float shift = Rng.At(line[0], 1);
+        Grid(f, points, (r, c, _) => new(along[r] / f.Band.Length + shift, PingPong(c * 0.5f)), tint, null, true, true);
+        foreach (int r in (int[])[0, line.Count - 1])
+        {
+            var n = Normal(r == 0 ? line[0] - line[1] : line[^1] - line[^2]);
+            var ids = Enumerable.Range(0, 4).Select(c => Vertex(f, points[r, c], n, new(shift + c * 0.02f, 0.5f), tint)).ToArray();
+            Quad(ids[0], ids[1], ids[2], ids[3], n);
+        }
+    }
+
     /// <summary>A flat band of metal or leather that lies on a surface and bends with it. Its underside is left out.</summary>
     /// <param name="out">Away from the surface, for every point of the path.</param>
     public void Strap(Finish f, IReadOnlyList<Vector3> path, IReadOnlyList<Vector3> @out, float width, float thick)
@@ -536,7 +565,11 @@ public sealed partial class Maker
     /// <summary>
     /// A flat face with corners against the clock. Masonry carries on over all faces of a prop, and where a face is higher than the band, the band repeats.
     /// </summary>
-    public void Face(Finish f, params Vector3[] corners)
+    public void Face(Finish f, params Vector3[] corners) => Face(f, corners, false);
+    /// <summary>The same for small faces: always in one piece, so that its edges meet those of its neighbours.</summary>
+    public void Patch(Finish f, params Vector3[] corners) => Face(f, corners, true);
+
+    private void Face(Finish f, Vector3[] corners, bool whole)
     {
         var n = Vector3.Zero;
         for (int i = 1; i < corners.Length - 1; i++) n += Vector3.Cross(corners[i] - corners[0], corners[i + 1] - corners[0]);
@@ -546,14 +579,16 @@ public sealed partial class Maker
         float low = corners.Min(p => Vector3.Dot(p, up)), high = corners.Max(p => Vector3.Dot(p, up)), width = f.Band.Width;
         var tint = f.Tint;
         // From afar one stretched band is enough.
-        if (Level == 2 || high - low < width * 0.02f) { Piece([.. corners], low, MathF.Max(high - low, width)); return; }
+        if (whole || Level == 2 || high - low < width * 0.02f) { Piece([.. corners], low, MathF.Max(high - low, width)); return; }
         for (float from = MathF.Floor(low / width + 0.02f) * width; from < high - width * 0.02f; from += width)
             Piece(Cut(Cut([.. corners], from <= low ? float.MinValue : from, 1), from + width * 1.02f >= high ? float.MaxValue : from + width, -1), from, width);
 
         void Piece(List<Vector3> loop, float from, float over)
         {
             if (loop.Count < 3) return;
-            var ids = loop.Select(p => Vertex(f, p, n, new(Vector3.Dot(p, right) / f.Band.Length, 1 - Math.Clamp((Vector3.Dot(p, up) - from) / over, 0, 1)), tint)).ToArray();
+            // Every row of folded steel is moved by whole folds, or the same rust would be above itself.
+            float slip = f.Band == Bands.Corrugated ? MathF.Round(from / over * 2.4f) / 6 : 0;
+            var ids = loop.Select(p => Vertex(f, p, n, new(Vector3.Dot(p, right) / f.Band.Length + slip, 1 - Math.Clamp((Vector3.Dot(p, up) - from) / over, 0, 1)), tint)).ToArray();
             for (int i = 2; i < ids.Length; i++) Triangle(ids[0], ids[i - 1], ids[i]);
         }
         List<Vector3> Cut(List<Vector3> loop, float at, int side) // keeps what is above, or below, a height
@@ -570,6 +605,9 @@ public sealed partial class Maker
             return kept;
         }
     }
+
+    /// <summary>A flat face that is seen from both sides, like wire mesh.</summary>
+    public void BothFaces(Finish f, params Vector3[] corners) { Face(f, corners); Face(f, [.. corners.Reverse()]); }
 
     /// <summary>A flat piece of wood that faces +Z more or less, with its grain along X (0) or Y (1).</summary>
     private void Flat(Finish f, int grain, params Vector3[] corners)
@@ -588,7 +626,8 @@ public sealed partial class Maker
     /// <summary>A flat face that shows a whole band from its lower to its upper edge, and U from <paramref name="u0"/> to <paramref name="u1"/>. For windows and screens.</summary>
     public void Picture(Finish f, Vector3 lowerLeft, Vector3 right, Vector3 up, float u0 = 0, float u1 = 0.25f)
     {
-        if (!Visible(MathF.Max(right.Length(), up.Length()), MathF.Min(right.Length(), up.Length()))) return;
+        // Broken pieces are closed, and a picture is not.
+        if (Broken || !Visible(MathF.Max(right.Length(), up.Length()), MathF.Min(right.Length(), up.Length()))) return;
         var n = Vector3.Cross(right, up);
         int a = Vertex(f, lowerLeft, n, new(u0, 1), f.Tint), b = Vertex(f, lowerLeft + right, n, new(u1, 1), f.Tint), c = Vertex(f, lowerLeft + right + up, n, new(u1, 0), f.Tint), d = Vertex(f, lowerLeft + up, n, new(u0, 0), f.Tint);
         Triangle(a, b, c);

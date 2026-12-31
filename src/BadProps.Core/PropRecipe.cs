@@ -49,8 +49,10 @@ public sealed record PropRecipe
     public Look Look { get; init; }
     /// <summary>The wear it shows. Nothing rustic is new.</summary>
     internal float Age => Look != Look.Neat ? 0.5f + Wear * 0.5f : Wear;
-    /// <summary>Stylized, and free to be out of shape. What has to fit something else, like rails or a chimney, is only rustic then, and so is what comes out of a factory.</summary>
-    internal bool Bent => Look == Look.Stylized && Era is (Era.Medieval or Era.Fantasy) && !Definition.Joins && Chimney is null;
+    /// <summary>Stylized, and free to be out of shape. What has to fit something else, like rails or a chimney, is only rustic then, and so are most things that come out of a factory.</summary>
+    internal bool Bent => Look == Look.Stylized && Bending > 0 && !Definition.Joins && Chimney is null;
+    /// <summary>How far <see cref="Wonk"/> may go.</summary>
+    internal float Bending => Era is Era.Medieval or Era.Fantasy ? 1 : Definition.FactoryBend;
     public ulong Seed { get; init; } = 1;
     public Chimney? Chimney { get; init; }
     /// <summary>Only what differs from the defaults of the type.</summary>

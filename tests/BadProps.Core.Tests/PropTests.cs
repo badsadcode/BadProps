@@ -61,7 +61,7 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
             var levels = Prop.Generate(Recipes.Any(type, i)).Levels;
             Assert.True(levels[1].Triangles <= levels[0].Triangles && levels[2].Triangles <= levels[1].Triangles, $"{type} {i}: {string.Join(" / ", levels.Select(l => l.Triangles))}");
             Assert.True(levels[2].Triangles <= 200, $"{type} {i} still has {levels[2].Triangles} triangles from afar");
-            Assert.Single(levels[2].Parts);
+            Assert.Single(levels[2].Parts, p => !p.Glows);
             Assert.True(levels[0].Until < levels[1].Until && levels[1].Until < levels[2].Until);
         }
     }

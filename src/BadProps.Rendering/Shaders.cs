@@ -50,7 +50,7 @@ internal static class Shaders
             vec3 n = normalize(vNormal), flatN = n, base = vColor, view = normalize(uEye - vWorld), glow = vec3(0.0);
             float rough = 0.8, metal = 0.0;
             if (uMode == 0) {
-                base *= texture(uColor, vUv).rgb; glow = texture(uGlow, vUv).rgb;
+                vec4 c = texture(uColor, vUv); if (c.a < 0.5) discard; base *= c.rgb; glow = texture(uGlow, vUv).rgb;
                 vec3 s = texture(uSurface, vUv).rgb; rough = s.g; metal = s.b;
                 vec3 dx = dFdx(vWorld), dy = dFdy(vWorld); vec2 tx = dFdx(vUv), ty = dFdy(vUv);
                 // V runs down the picture, green points up it.
@@ -74,7 +74,7 @@ internal static class Shaders
         }
         """;
 
-    public const string DepthFragment = "void main() {}";
+    public const string DepthFragment = "in vec2 vUv; uniform sampler2D uColor; void main() { if (texture(uColor, vUv).a < 0.5) discard; }";
 
     /// <summary>Ground or wall: a soft grey that only shows shadows and light.</summary>
     public const string PlaneFragment = "in vec3 vWorld; in vec3 vNormal; in vec2 vUv; in vec3 vColor;\n" + Common + """

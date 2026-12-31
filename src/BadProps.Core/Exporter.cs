@@ -23,6 +23,8 @@ public sealed record ExportOptions
     /// <summary>Puts the collision into the model, under names that Godot turns into a static body.</summary>
     public bool Godot { get; init; }
     public Textures Textures { get; init; }
+    /// <summary>A model with the pieces of what can break.</summary>
+    public bool Broken { get; init; } = true;
     /// <summary>The origin in the middle of the prop instead of its base, for things that a game turns or stacks. The root node is moved, so what it says about itself still fits.</summary>
     public bool Middle { get; init; }
 }
@@ -40,7 +42,7 @@ public static class Exporter
         var atlas = options.Textures == Textures.Shared ? Atlas.For(recipe.Era, recipe.Look) : new Atlas(prop.Bands, recipe.Look);
         string? shared = options.Textures == Textures.Shared ? SaveAtlas(recipe.Era, recipe.Look, output) : null;
         Write(output, name, [(name, prop)], atlas, shared, options);
-        var json = About(prop, options, name);
+        var json = About(prop, options, name, atlas);
         output.Write(name + ".prop.json", Text(json));
         return output.Files;
     }
@@ -64,7 +66,7 @@ public static class Exporter
         }
         Write(output, set.FileName, props, atlas, shared, options);
         var list = new JsonObject();
-        foreach (var (id, prop) in props) list[id] = About(prop, options, null);
+        foreach (var (id, prop) in props) list[id] = About(prop, options, null, atlas);
         output.Write(set.FileName + ".set.json", Text(new JsonObject { ["set"] = JsonNode.Parse(set.ToJson()), ["props"] = list }));
         return output.Files;
     }
@@ -112,27 +114,79 @@ public static class Exporter
         for (int level = 0; level < (options.Levels ? Prop.LevelCount : 1); level++)
         {
             var glb = new Glb();
-            int? Picture(string kind, byte[]? png) => png is null && shared is null ? null : glb.Texture(kind, png, shared is null ? null : $"{shared}_{kind}.png");
-            int material = glb.Material(shared ?? "props", Picture("color", color)!.Value, Picture("normal", normal)!.Value, Picture("surface", surface)!.Value, Picture("glow", glow));
+            var paint = Paint(glb);
             foreach (var (id, prop) in props)
             {
                 var parts = prop.Levels[level].Parts;
                 if (!options.MovingParts && parts.Count > 1) parts = [Prop.Merge(parts)];
-                int root = glb.Node(NodeName(id), null, at: Origin(prop, options), extras: new JsonObject { ["prop"] = Slot.Describe(prop) });
+                int root = glb.Node(NodeName(id), null, at: Origin(prop, options), extras: Extras(prop));
+                var nodes = new Dictionary<string, int>();
                 foreach (var part in parts)
                 {
-                    int mesh = glb.Mesh(props.Count > 1 ? $"{id}_{part.Name}" : part.Name, part.Mesh.On(atlas), part.Mesh.Indices, material);
-                    var (at, turn) = Rest(part);
-                    glb.Node(part.Name, root, mesh, at, turn, part.Motion is { } motion ? new JsonObject { ["moves"] = Moves(motion) } : null);
+                    int mesh = glb.Mesh(props.Count > 1 ? $"{id}_{part.Name}" : part.Name, part.Mesh.On(atlas), paint(part.Mesh));
+                    var (parent, at, turn) = Rest(part, root, nodes);
+                    nodes[part.Name] = glb.Node(part.Name, parent, mesh, at, turn, part.Motion is { } motion ? new JsonObject { ["moves"] = Moves(motion) } : part.Glows ? new JsonObject { ["glows"] = true } : part.Label is { } label ? new JsonObject { ["label"] = Sign(label, atlas) } : null);
                 }
-                if (options is { Godot: true, Collision: true } && level == 0) Solids(glb, root, id, prop, "-convcolonly");
+                if (options is { Godot: true, Collision: true } && level == 0) Solids(glb, root, id, prop, "-convcolonly", nodes);
             }
             output.Write(level == 0 ? name + ".glb" : $"{name}_lod{level}.glb", glb.Build());
         }
+        if (options.Broken && props.Any(p => p.Prop.Broken.Count > 0))
+        {
+            var glb = new Glb();
+            var paint = Paint(glb);
+            foreach (var (id, prop) in props.Where(p => p.Prop.Broken.Count > 0))
+            {
+                int root = glb.Node(NodeName(id), null, at: Origin(prop, options));
+                foreach (var shard in prop.Broken) glb.Node(shard.Part.Name, root, glb.Mesh(props.Count > 1 ? $"{id}_{shard.Part.Name}" : shard.Part.Name, shard.Part.Mesh.On(atlas), paint(shard.Part.Mesh)), shard.Part.Pivot, extras: new JsonObject { ["mass"] = Kilos(shard.Mass), ["size"] = PropRecipe.Numbers(shard.Size) });
+            }
+            output.Write(name + "_broken.glb", glb.Build());
+        }
         if (!options.Collision) return;
         var solids = new Glb();
-        foreach (var (id, prop) in props) Solids(solids, solids.Node(NodeName(id), null, at: Origin(prop, options)), id, prop, "");
+        foreach (var (id, prop) in props) Solids(solids, solids.Node(NodeName(id), null, at: Origin(prop, options)), id, prop, "", []);
         output.Write(name + "_collision.glb", solids.Build());
+
+        // Adds the textures and says which triangles get which material. Only what has holes needs a second one.
+        Func<MeshData, IReadOnlyList<(int[], int?)>> Paint(Glb glb)
+        {
+            int? Picture(string kind, byte[]? png) => png is null && shared is null ? null : glb.Texture(kind, png, shared is null ? null : $"{shared}_{kind}.png");
+            int one = Picture("color", color)!.Value, two = Picture("normal", normal)!.Value, three = Picture("surface", surface)!.Value;
+            int? four = Picture("glow", glow), holes = null;
+            int material = glb.Material(shared ?? "props", one, two, three, four);
+            return mesh =>
+            {
+                bool Cut(int i) => Bands.All[mesh.Bands[mesh.Indices[i - i % 3]]].Holes;
+                int[] cut = [.. mesh.Indices.Where((_, i) => Cut(i))];
+                if (cut.Length == 0) return [(mesh.Indices, material)];
+                holes ??= glb.Material((shared ?? "props") + "_holes", one, two, three, four, true);
+                int[] rest = [.. mesh.Indices.Where((_, i) => !Cut(i))];
+                return rest.Length == 0 ? [(cut, holes)] : [(rest, material), (cut, holes)];
+            };
+        }
+    }
+
+    private static JsonObject Extras(Prop prop)
+    {
+        var extras = new JsonObject { ["prop"] = Slot.Describe(prop) };
+        if (prop.Physics is { } physics) extras["physics"] = Describe(physics);
+        return extras;
+    }
+
+    private static float Kilos(float mass) => MathF.Round(mass, mass < 10 ? 2 : 1);
+
+    private static JsonObject Describe(Physics p)
+    {
+        var json = new JsonObject { ["mass"] = Kilos(p.Mass), ["material"] = PropRecipe.Word(p.Material), ["fixed"] = p.Fixed, ["floats"] = p.Floats, ["hazard"] = PropRecipe.Word(p.Hazard) };
+        if (p.Anchors.Count > 0) json["anchors"] = new JsonArray([.. p.Anchors.Select(a => (JsonNode)new JsonObject { ["at"] = PropRecipe.Numbers(a.At), ["way"] = PropRecipe.Numbers(a.Way) })]);
+        return json;
+    }
+
+    /// <summary>Where a sign goes on the texture: left, top, right and bottom, from 0 to 1.</summary>
+    private static JsonObject Sign(Label label, Atlas atlas)
+    {
+        Vector2 a = atlas.Map(Bands.Blank.Index, default), b = atlas.Map(Bands.Blank.Index, new(label.Across, 1));
+        return new() { ["size"] = new JsonArray(PropRecipe.Round(label.Size.X), PropRecipe.Round(label.Size.Y)), ["uv"] = new JsonArray(MathF.Round(a.X, 6), MathF.Round(a.Y, 6), MathF.Round(b.X, 6), MathF.Round(b.Y, 6)) };
     }
 
     /// <summary>Godot takes the end of some names as an order: a wagon_wheel would become the wheel of a vehicle and lose what it says about itself.</summary>
@@ -142,20 +196,35 @@ public static class Exporter
 
     private static Vector3 Origin(Prop prop, ExportOptions options) => options.Middle ? -(prop.Bounds.Min + prop.Bounds.Max) / 2 : default;
 
-    private static (Vector3 At, Quaternion Turn) Rest(PropPart part) => part.Motion switch
+    /// <summary>The node a part hangs below, and where it is there.</summary>
+    private static (int Parent, Vector3 At, Quaternion Turn) Rest(PropPart part, int root, Dictionary<string, int> nodes)
     {
-        null => (part.Pivot, Quaternion.Identity),
-        { Slides: true } m => (part.Pivot + m.Axis * m.Rest, Quaternion.Identity),
-        { } m => (part.Pivot, Quaternion.CreateFromAxisAngle(m.Axis, Geo.Radians(m.Rest))),
-    };
+        int parent = root;
+        var at = part.Pivot;
+        if (part.On is { } on && nodes.TryGetValue(on.Name, out parent)) at -= on.Pivot;
+        else if (part.On is not null) { Matrix4x4.Decompose(part.Place(), out _, out var whole, out at); return (root, at, whole); }
+        return part.Motion switch
+        {
+            null => (parent, at, Quaternion.Identity),
+            { Slides: true } m => (parent, at + m.Axis * m.Rest, Quaternion.Identity),
+            { } m => (parent, at, Quaternion.CreateFromAxisAngle(m.Axis, Geo.Radians(m.Rest))),
+        };
+    }
 
     private static JsonObject Moves(Motion m) => new() { ["kind"] = m.Slides ? "slide" : "turn", ["axis"] = PropRecipe.Numbers(m.Axis), ["max"] = PropRecipe.Round(m.Max), ["rest"] = PropRecipe.Round(m.Rest) };
 
-    private static void Solids(Glb glb, int root, string id, Prop prop, string suffix)
+    /// <param name="nodes">The nodes of the moving parts, if the model has them. Their solids hang below them and are around the hinge.</param>
+    private static void Solids(Glb glb, int root, string id, Prop prop, string suffix, Dictionary<string, int> nodes)
     {
         for (int i = 0; i < prop.Solids.Count; i++)
         {
             var s = prop.Solids[i];
+            int parent = root;
+            if (prop.Levels[0].Parts.FirstOrDefault(p => s.Part != "" && p.Name == s.Part) is { } part)
+            {
+                if (!nodes.TryGetValue(part.Name, out parent)) { var (on, at, turn) = Rest(part, root, nodes); parent = nodes[part.Name] = glb.Node(part.Name, on, null, at, turn); }
+                s = s with { Min = s.Min - part.Pivot, Max = s.Max - part.Pivot };
+            }
             Vector3 middle = (s.Min + s.Max) / 2, half = (s.Max - s.Min) / 2;
             int sides = s.Round ? 8 : 4;
             var ring = Enumerable.Range(0, sides).Select(k => s.Round ? new Vector2(MathF.Sin(MathF.Tau * k / 8), MathF.Cos(MathF.Tau * k / 8)) : new Vector2(k is 0 or 1 ? 1 : -1, k is 0 or 3 ? 1 : -1)).ToArray();
@@ -163,13 +232,13 @@ public static class Exporter
             var indices = new List<int>();
             for (int k = 0; k < sides; k++) { int n = (k + 1) % sides; int[] quad = s.Round ? [k, n, n + sides, k, n + sides, k + sides] : [k, k + sides, n + sides, k, n + sides, n]; indices.AddRange(quad); }
             for (int k = 2; k < sides; k++) { int[] caps = s.Round ? [0, k, k - 1, sides, sides + k - 1, sides + k] : [0, k - 1, k, sides, sides + k, sides + k - 1]; indices.AddRange(caps); }
-            glb.Node($"block_{i + 1}{suffix}", root, glb.Mesh($"{id}_block_{i + 1}", points, [.. indices], null));
+            glb.Node($"block_{i + 1}{suffix}", parent, glb.Mesh($"{id}_block_{i + 1}", points, [.. indices], null));
 
             Vertex Point(Vector2 p, int up) => new(middle + new Vector3(p.X * half.X, up * half.Y, p.Y * half.Z), Vector3.UnitY, default, 0);
         }
     }
 
-    private static JsonObject About(Prop prop, ExportOptions options, string? file)
+    private static JsonObject About(Prop prop, ExportOptions options, string? file, Atlas atlas)
     {
         var levels = new JsonArray();
         for (int i = 0; i < (options.Levels ? Prop.LevelCount : 1); i++)
@@ -181,6 +250,16 @@ public static class Exporter
         var json = new JsonObject { ["format"] = PropRecipe.Format, ["prop"] = Slot.Describe(prop), ["bounds"] = new JsonObject { ["min"] = PropRecipe.Numbers(prop.Bounds.Min), ["max"] = PropRecipe.Numbers(prop.Bounds.Max) }, ["levels"] = levels };
         var moving = prop.Levels[0].Parts.Where(p => p.Motion is not null).ToList();
         if (options.MovingParts && moving.Count > 0) { var parts = new JsonObject(); foreach (var p in moving) parts[p.Name] = Moves(p.Motion!); json["parts"] = parts; }
+        if (prop.Physics is { } physics) json["physics"] = Describe(physics);
+        if (options.MovingParts && prop.Levels[0].Parts.Where(p => p.Glows).Select(p => (JsonNode)p.Name).ToArray() is { Length: > 0 } glows) json["glows"] = new JsonArray(glows);
+        if (options.MovingParts && prop.Levels[0].Parts.Where(p => p.Label is not null).ToList() is { Count: > 0 } signs) { var labels = new JsonObject(); foreach (var p in signs) labels[p.Name] = Sign(p.Label!, atlas); json["labels"] = labels; }
+        if (options.Broken && prop.Broken.Count > 0)
+        {
+            var pieces = new JsonObject();
+            foreach (var s in prop.Broken) pieces[s.Part.Name] = new JsonObject { ["at"] = PropRecipe.Numbers(s.Part.Pivot), ["size"] = PropRecipe.Numbers(s.Size), ["mass"] = Kilos(s.Mass) };
+            json["broken"] = new JsonObject { ["pieces"] = pieces };
+            if (file is not null) ((JsonObject)json["broken"]!).Insert(0, "model", file + "_broken.glb");
+        }
         json["recipe"] = prop.Recipe.ToNode();
         return json;
     }

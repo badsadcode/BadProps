@@ -48,7 +48,7 @@ internal sealed unsafe class Snapshot : IDisposable
         var (min, max) = prop.Bounds;
         if (open > 0)
             foreach (var part in prop.Levels[level].Parts.Where(p => p.Motion is not null))
-                foreach (var v in part.Mesh.Vertices) { var p = Vector3.Transform(v.Position, part.Place(open * part.Motion!.Max)); (min, max) = (Vector3.Min(min, p), Vector3.Max(max, p)); }
+                foreach (var v in part.Mesh.Vertices) { var p = Vector3.Transform(v.Position, part.Place(p => open * p.Motion?.Max)); (min, max) = (Vector3.Min(min, p), Vector3.Max(max, p)); }
         var parts = open > 0 ? prop.Levels[level].Parts.Where(p => p.Motion is not null).ToDictionary(p => p.Name, _ => open) : null;
         return Take([new(prop, Matrix4x4.Identity, parts)], View.Of(min, max, width, height, yaw, pitch) with { Level = level, Mode = mode, Wall = prop.Recipe.Mount == Mount.Wall, Dusk = dusk }).Picture;
     }

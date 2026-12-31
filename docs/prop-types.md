@@ -139,7 +139,7 @@ A set is either neat or not, because it has one texture. Rustic and stylized pro
 It is worn like the rustic one and has the same textures, `badprops_rustic_*.png`, so a game needs one material for both.
 A prop is bent as a whole, so parts that touch go on touching, and it stays inside the box of the neat one. Node names and movements are the same. **Not the same:** pivots and the places in `use` and `holds` move along with the shape, by up to 8 cm on workstations and more on very large props. A game has to read them from the file it loads. A table top is about 3 cm lower in the middle; `holds` has the height there.
 Close by it has up to twice the triangles that a neat one may have; the far levels cost the same.
-These come out rustic but straight, because they have to fit: rails and mine supports, whatever has a chimney given in its place, and the modern and sci-fi eras.
+These come out rustic but straight, because they have to fit: rails and mine supports, whatever has a chimney given in its place, and types from the modern and sci-fi eras that say nothing else.
 
 ## Woodwork
 
@@ -154,6 +154,48 @@ A `cupboard` tagged `open` has shelves and no doors.
 `examples/stations.ps1` (with `-Look rustic` or `-Look stylized` for old ones) makes twenty of them, in raw wood and with the shared texture. Those where somebody works have a use `work` that says where a person stands and which way they look. Flat free places for the thing being worked on are in `holds`.
 What a game may want to hide, swap or colour is a node of its own: `pot`, `contents`, `meat`, `hide`, `cords`, `liquid`, `cloth`, `warp`, `food`, `clay`, `bait`. What moves has `moves` in its extras and is listed under `parts` in the .prop.json: vices, the stone of the quern, the potter's wheel, the plunger, the press, the beam of the scales. The potter's `clay` turns around the same axle as the `wheel`.
 From afar (level 2) everything is one mesh again. A game that needs an empty frame at that distance exports a second one with `--hide empty`; the same goes for `--inside empty`, `--liquid empty`, `--food nothing` and `--clay nothing`.
+
+## The modern world
+
+These have more in their `.prop.json` than older types. The root node of the model has `physics` in its extras too, beside `prop`.
+
+```json
+"physics": { "mass": 183.4, "material": "metal", "fixed": false, "floats": true, "hazard": "explosive",
+  "anchors": [{ "at": [0.3, 0.88, 0], "way": [0.37, 0.93, 0] }] },
+"glows": ["glow"],
+"labels": { "label": { "size": [0.31, 0.19], "uv": [0, 0.6, 0.1, 0.63] } },
+"broken": { "model": "x_broken.glb", "pieces": { "seat": { "at": [0, 0.4, 0], "size": [0.4, 0.1, 0.4], "mass": 0.7 } } }
+```
+
+| Field | Meaning |
+|---|---|
+| `mass` | Kilograms, for the size and contents it has. An estimate, good enough for a winch |
+| `material` | `metal`, `wood`, `plastic`, `glass`, `concrete` or `cloth`: what it is mostly made of |
+| `fixed` | It stands in the ground, or is too heavy to push, until something hits it hard |
+| `floats` | It stays on top of the water. A closed container does so for a while |
+| `hazard` | `none`, `explosive`, `flammable`, `electric` or `gas` |
+| `anchors` | Where a cable can be hooked, and the way it may pull there. Left out if there are none |
+| `glows` | Nodes that are lamps or screens that are on. **Hide them and the light is out**: what a dead lamp looks like is behind them. They have `glows` in their extras and stay nodes of their own at every level, unless the export is `--static` |
+| `labels` | Flat blank nodes for a sign, label or poster, asked for with `--label yes`. `size` is in metres and `uv` the rectangle on the texture: left, top, right, bottom. Give the node a material of its own whose texture is scaled and moved by it. They are gone from level 2 |
+| `broken` | The pieces of the broken version, where they are while it is whole. Each node has its origin in its middle, so a box of `size` around it is its collision. Their masses add up to that of the prop. `--broken no` leaves the file out |
+
+**Moving doors** take their collision along: with `--godot` it hangs below the door's node.
+
+**Wire mesh** is the only thing with holes. It has a second material with the same textures, `alphaMode` `BLEND`, and the holes are in the alpha of the colour texture. Turn on mipmaps for the shared texture (the Godot editor does it by itself, an import without a window does not): from afar the mesh then becomes a thin veil. Do not cut it out at a fixed alpha, or it vanishes there. Godot draws the shadow of such a mesh almost solid; if that is too dark, switch off the shadows of the fence.
+
+**Joining.** `sandbag_wall`, `sandbag_corner`, `chain_link_fence`, `chain_link_corner`, `gabion_barrier`, `concrete_barrier`, `razor_wire`, `modern_railing` and `radio_mast` (upwards) have a `use` of kind `join` wherever the next piece goes on: `at` is on the ground at the edge of the place, `facing` points outwards. Two pieces fit if these points meet and look at each other. A corner has its middle where the two walls would cross, comes from +X and turns to +Z.
+At each end of a fence stands half a post, and two halves make a whole one. A `sandbag_wall` tagged `end` steps down towards +X. Keep the height, thickness and top the same in one line.
+
+**Oil drums** are `closed`, `dented` or `open` and hold `fuel` (explodes), `oil` (burns) or nothing (`empty`).
+**Containers** 12.19 m deep are the 40 foot ones. The walls are thin and hollow, and both doors turn almost all the way round.
+**Plastic chairs** in a place higher than 0.92 m become a stack, one more for every 7.5 cm.
+**Street lamps** stand with their mast at the origin and reach out to +X. An old one with a single light carries it on top.
+
+**Older types in a modern version.** A place for a `table` that is tagged `modern` gets a `modern_table`, and the same goes for 30 more: `chair`, `stool`, `bench`, `bar_counter`, `bed`, `cupboard`, `drawer_chest`, `shelf`, `kitchen_table`, `bucket`, `bottle`, `lantern`, `workbench`, `tool_rack`, `ladder`, `wheelbarrow`, `rope_coil`, `net_pile`, `lobster_pot`, `anchor`, `fishing_rod`, `market_stall`, `awning`, `tent`, `backpack`, `railing`, `mine_support`, `mine_cart`, `warning_sign` and `rubble`. They can also be asked for by their own names. A table or chair tagged `plastic` is the one from the garden.
+
+**What turns, opens and lights up** is a node of its own, also when it is shut: doors, drawers, lids, the blades of a fan, the dish of the radar, wheels, the arm of the gate. What sits on a moving part hangs below its node: the glow in the lamp of a `searchlight`, and that lamp in the fork that turns. `badprops describe <type>` lists the settings of one type.
+
+In the stylized look they are bent less than hand-made things, and what joins stays straight. Paint is tinted, so its rust gets darker on dark paint and redder on red paint. `badprops_factory_*.png` is their texture, `badprops_rustic_factory_*.png` in the two old looks.
 
 ## Types that exist
 
@@ -179,6 +221,15 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `low_table` |  | medieval | floor | 1.6 x 0.55 x 1.6 | 0.9 x 0.3 x 0.9 | 3.2 x 0.9 x 2.6 | 1110 |
 | `cushion` |  | medieval | floor, surface | 0.52 x 0.13 x 0.52 | 0.25 x 0.05 x 0.25 | 1 x 0.6 x 1 | 225 |
 | `folding_screen` |  | medieval | floor | 1.6 x 1.6 x 0.34 | 0.7 x 0.7 x 0.14 | 3.6 x 2.3 x 0.9 | 680 |
+| `plastic_chair` | `garden_chair` | modern | floor | 0.55 x 0.85 x 0.55 | 0.35 x 0.5 x 0.35 | 0.75 x 1.2 x 0.75 | 640 |
+| `plastic_table` | `garden_table` | modern | floor | 0.9 x 0.72 x 0.9 | 0.54 x 0.432 x 0.54 | 1.35 x 1.08 x 1.35 | 260 |
+| `sofa` |  | modern | floor | 1.9 x 0.85 x 0.9 | 0.8 x 0.6 x 0.7 | 2.85 x 1.275 x 1.35 | 440 |
+| `modern_table` |  | modern | floor | 1.4 x 0.75 x 0.8 | 0.84 x 0.45 x 0.48 | 3 x 1.1 x 1.4 | 130 |
+| `modern_chair` |  | modern | floor | 0.45 x 0.85 x 0.5 | 0.27 x 0.51 x 0.3 | 0.7 x 1.2 x 0.75 | 190 |
+| `modern_stool` |  | modern | floor | 0.36 x 0.45 x 0.36 | 0.216 x 0.27 x 0.216 | 0.6 x 0.9 x 0.6 | 220 |
+| `modern_bench` |  | modern | floor | 1.6 x 0.45 x 0.38 | 0.96 x 0.27 x 0.228 | 3.2 x 0.6 x 0.6 | 130 |
+| `modern_bar_counter` |  | modern | floor | 2.4 x 1.1 x 0.7 | 1.44 x 0.66 x 0.42 | 5 x 1.8 x 2.4 | 330 |
+| `modern_bed` |  | modern | floor | 1 x 0.8 x 2 | 0.7 x 0.5 x 1.4 | 2.2 x 1.2 x 2.4 | 350 |
 
 ### Storage
 
@@ -197,6 +248,10 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `clay_jars` | `jars` | medieval | floor, surface | 1.17 x 0.8 x 0.92 | 0.35 x 0.25 x 0.25 | 2.4 x 1.6 x 2 | 760 |
 | `baskets` | `basket` | medieval | floor, surface | 0.9 x 0.6 x 0.68 | 0.22 x 0.14 x 0.22 | 2 x 1.2 x 1.6 | 1400 |
 | `grain_bin` |  | medieval | floor | 1.4 x 0.88 x 0.8 | 0.5 x 0.4 x 0.35 | 2.8 x 1.5 x 1.6 | 170 |
+| `shop_shelf` |  | modern | floor | 1 x 1.8 x 0.45 | 0.6 x 1.08 x 0.27 | 1.6 x 2.4 x 0.7 | 230 |
+| `modern_cupboard` |  | modern | floor | 1.1 x 1.9 x 0.55 | 0.66 x 1.14 x 0.33 | 2 x 2.6 x 0.8 | 340 |
+| `modern_drawer_chest` |  | modern | floor | 0.8 x 0.9 x 0.45 | 0.48 x 0.54 x 0.27 | 1.6 x 1.5 x 0.7 | 480 |
+| `modern_shelf` |  | modern | floor | 1 x 1.8 x 0.4 | 0.6 x 1.08 x 0.24 | 2.4 x 2.6 x 0.8 | 210 |
 | `supply_case` |  | scifi | floor | 1 x 0.5 x 0.55 | 0.35 x 0.2 x 0.25 | 2.4 x 1.4 x 1.4 | 300 |
 
 ### Household
@@ -223,6 +278,25 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `tailor_table` |  | medieval, fantasy | floor | 1.8 x 0.92 x 0.9 | 0.9 x 0.55 x 0.45 | 3.4 x 1.3 x 1.6 | 470 |
 | `trade_counter` | `shop_counter` | medieval, fantasy | floor | 1.7 x 1.32 x 0.65 | 0.9 x 0.8 x 0.4 | 3.4 x 1.9 x 1.2 | 700 |
 | `scales` | `balance` | medieval, fantasy | surface, floor | 0.42 x 0.38 x 0.18 | 0.2 x 0.18 x 0.09 | 1 x 1 x 0.5 | 360 |
+| `fridge` |  | modern | floor | 0.65 x 1.7 x 0.65 | 0.45 x 0.45 x 0.45 | 1 x 2.2 x 2 | 410 |
+| `gas_cooker` |  | modern | floor | 0.6 x 0.9 x 0.6 | 0.36 x 0.54 x 0.36 | 0.9 x 1.35 x 0.9 | 630 |
+| `sink_unit` |  | modern | floor | 1.4 x 0.9 x 0.6 | 1 x 0.7 x 0.45 | 2.1 x 1.35 x 0.9 | 420 |
+| `washing_machine` |  | modern | floor | 0.6 x 0.85 x 0.6 | 0.36 x 0.51 x 0.36 | 0.9 x 1.275 x 0.9 | 330 |
+| `television` |  | modern | floor | 0.7 x 0.55 x 0.45 | 0.42 x 0.33 x 0.27 | 1.5 x 0.95 x 0.6 | 190 |
+| `radio` |  | modern | floor | 0.35 x 0.2 x 0.12 | 0.21 x 0.12 x 0.072 | 0.525 x 0.3 x 0.18 | 260 |
+| `fan` |  | modern | floor | 0.45 x 1.2 x 0.45 | 0.25 x 0.3 x 0.25 | 1.4 x 1.6 x 1.4 | 660 |
+| `air_conditioner` |  | modern | wall | 0.8 x 0.6 x 0.3 | 0.48 x 0.36 x 0.18 | 1.2 x 0.9 x 0.45 | 330 |
+| `toilet` |  | modern | floor | 0.4 x 0.8 x 0.65 | 0.24 x 0.48 x 0.39 | 1 x 2.3 x 1 | 420 |
+| `drinks_cooler` |  | modern | floor | 0.6 x 1.9 x 0.6 | 0.36 x 1.14 x 0.36 | 0.9 x 2.85 x 0.9 | 330 |
+| `cash_register` |  | modern | floor | 0.4 x 0.35 x 0.45 | 0.24 x 0.21 x 0.27 | 0.6 x 0.525 x 0.675 | 420 |
+| `hammock` |  | modern | floor | 3 x 1.2 x 1 | 1.8 x 0.72 x 0.6 | 4.5 x 1.6 x 1.4 | 270 |
+| `clothes_line` |  | modern | floor | 4 x 2 x 0.8 | 2.4 x 1.2 x 0.48 | 6 x 3 x 1.2 | 460 |
+| `water_tank` |  | modern | floor | 1.1 x 1.3 x 1.1 | 0.66 x 0.78 x 0.66 | 2 x 2.4 x 2 | 430 |
+| `tv_antenna` |  | modern | floor | 1.2 x 1.8 x 0.8 | 0.72 x 1.08 x 0.48 | 1.8 x 2.7 x 1.2 | 210 |
+| `barbecue` |  | modern | floor | 1 x 1 x 0.6 | 0.6 x 0.6 x 0.36 | 1.5 x 1.5 x 0.9 | 420 |
+| `modern_kitchen_table` |  | modern | floor | 1.2 x 0.9 x 0.6 | 0.72 x 0.54 x 0.36 | 2.6 x 1.1 x 0.9 | 260 |
+| `modern_bucket` |  | modern | floor, surface | 0.32 x 0.4 x 0.32 | 0.192 x 0.24 x 0.192 | 0.48 x 0.6 x 0.48 | 180 |
+| `modern_bottle` |  | modern | surface, floor | 0.08 x 0.28 x 0.08 | 0.05 x 0.14 x 0.05 | 0.16 x 0.5 x 0.16 | 180 |
 
 ### Lighting
 
@@ -231,6 +305,7 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `candle` | `candle_stand`, `candlestick` | medieval | surface, wall, floor | 0.12 x 0.2 x 0.12 | 0.05 x 0.08 x 0.05 | 0.7 x 2 x 0.7 | 560 |
 | `lantern` |  | medieval | surface, ceiling, wall, floor | 0.18 x 0.36 x 0.18 | 0.09 x 0.16 x 0.09 | 0.6 x 2.5 x 0.7 | 300 |
 | `torch` | `torch_holder` | medieval, fantasy | wall, floor | 0.16 x 0.75 x 0.3 | 0.08 x 0.35 x 0.08 | 0.5 x 2.6 x 0.6 | 210 |
+| `modern_lantern` |  | modern | surface, floor | 0.18 x 0.34 x 0.18 | 0.108 x 0.204 x 0.108 | 0.27 x 0.51 x 0.27 | 420 |
 | `crystal_lamp` |  | fantasy | surface, floor | 0.22 x 0.42 x 0.22 | 0.08 x 0.15 x 0.08 | 1.4 x 2.6 x 1.4 | 420 |
 | `desk_lamp` |  | modern | surface | 0.24 x 0.44 x 0.34 | 0.12 x 0.2 x 0.18 | 0.5 x 0.9 x 0.8 | 420 |
 
@@ -266,6 +341,8 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `hide_frame` | `stretching_frame` | medieval, fantasy | floor | 1.5 x 1.7 x 0.5 | 0.8 x 0.9 x 0.26 | 2.6 x 2.6 x 1 | 230 |
 | `tanning_vat` | `dye_vat` | medieval, fantasy | floor | 1.15 x 1.25 x 1.05 | 0.5 x 0.6 x 0.45 | 2.4 x 2 x 2.4 | 270 |
 | `potters_wheel` |  | medieval, fantasy | floor | 0.95 x 0.98 x 0.85 | 0.5 x 0.55 x 0.45 | 1.8 x 1.5 x 1.6 | 440 |
+| `modern_workbench` |  | modern | floor | 1.6 x 0.95 x 0.7 | 0.96 x 0.57 x 0.42 | 3 x 1.3 x 1.1 | 420 |
+| `modern_tool_rack` |  | modern | wall, floor | 1.2 x 0.9 x 0.12 | 0.6 x 0.45 x 0.07 | 2.6 x 2.2 x 0.6 | 810 |
 
 ### Tools
 
@@ -309,6 +386,8 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `wheelbarrow` | `barrow` | medieval, fantasy | floor | 0.66 x 0.66 x 1.6 | 0.4 x 0.4 x 0.9 | 1.1 x 1.1 x 2.4 | 480 |
 | `watering_can` |  | medieval, fantasy | floor, surface | 0.56 x 0.38 x 0.21 | 0.25 x 0.18 x 0.1 | 1 x 0.7 x 0.42 | 230 |
 | `fishing_rod` | `rod` | medieval, fantasy | floor, wall | 2.1 x 0.05 x 0.12 | 0.06 x 0.025 x 0.025 | 3.57 x 3.57 x 1.071 | 160 |
+| `modern_ladder` |  | modern | floor | 0.45 x 2.6 x 0.9 | 0.3 x 1.2 x 0.3 | 0.7 x 5.5 x 1.8 | 260 |
+| `modern_fishing_rod` |  | modern | floor, wall | 2.1 x 0.05 x 0.12 | 0.06 x 0.025 x 0.025 | 3.57 x 3.57 x 1.071 | 260 |
 
 ### Harbour
 
@@ -324,6 +403,21 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `net_rack` |  | medieval | floor | 4.4 x 1.85 x 0.42 | 1.2 x 0.9 x 0.2 | 8 x 2.6 x 1 | 860 |
 | `anchor` |  | medieval | floor | 1.9 x 0.87 x 0.9 | 0.4 x 0.25 x 0.2 | 4 x 2.2 x 2.4 | 230 |
 | `bait_bucket` |  | medieval, fantasy | floor, surface | 0.24 x 0.3 x 0.23 | 0.12 x 0.14 x 0.12 | 0.6 x 0.7 x 0.6 | 300 |
+| `bollard` |  | modern | floor | 0.4 x 0.5 x 0.4 | 0.24 x 0.3 x 0.24 | 0.6 x 0.75 x 0.6 | 380 |
+| `dock_cleat` |  | modern | floor | 0.4 x 0.15 x 0.12 | 0.24 x 0.09 x 0.072 | 0.6 x 0.225 x 0.18 | 130 |
+| `tyre_fender` |  | modern | wall | 0.9 x 0.9 x 0.3 | 0.54 x 0.54 x 0.18 | 1.35 x 1.35 x 0.45 | 340 |
+| `life_ring_post` |  | modern | floor | 0.8 x 1.6 x 0.3 | 0.48 x 0.96 x 0.18 | 1.2 x 2.4 x 0.45 | 290 |
+| `buoy` | `net_buoy` | modern | floor | 1.8 x 3.5 x 1.8 | 0.2 x 0.3 x 0.2 | 2.7 x 5.25 x 2.7 | 320 |
+| `fuel_pump_marine` |  | modern | floor | 0.8 x 1.6 x 0.5 | 0.48 x 0.96 x 0.3 | 1.2 x 2.4 x 0.75 | 280 |
+| `quay_crane` |  | modern | floor | 1.2 x 4 x 3.5 | 0.72 x 2.4 x 2.1 | 1.8 x 6 x 5.25 | 410 |
+| `boat_cradle` |  | modern | floor | 2.2 x 1.4 x 3 | 1.32 x 0.84 x 1.8 | 3.3 x 2.1 x 4.5 | 280 |
+| `outboard_motor` |  | modern | floor | 0.5 x 1.3 x 0.7 | 0.3 x 0.78 x 0.42 | 0.75 x 1.95 x 1.05 | 320 |
+| `ice_box` |  | modern | floor | 1.2 x 0.8 x 0.7 | 0.72 x 0.48 x 0.42 | 1.8 x 1.2 x 1.05 | 320 |
+| `channel_marker` |  | modern | floor | 0.8 x 4 x 0.8 | 0.48 x 2.4 x 0.48 | 1.2 x 6 x 1.2 | 170 |
+| `modern_rope_coil` |  | modern | floor, surface | 0.44 x 0.16 x 0.44 | 0.264 x 0.096 x 0.264 | 0.66 x 0.24 x 0.66 | 660 |
+| `modern_net_pile` |  | modern | floor | 1.1 x 0.42 x 0.9 | 0.66 x 0.252 x 0.54 | 1.65 x 0.63 x 1.35 | 530 |
+| `modern_lobster_pot` |  | modern | floor, surface | 0.75 x 0.35 x 0.5 | 0.45 x 0.21 x 0.3 | 1.125 x 0.525 x 0.75 | 770 |
+| `modern_anchor` |  | modern | floor, surface | 0.75 x 0.28 x 1.2 | 0.45 x 0.168 x 0.72 | 2.4 x 1 x 2.4 | 230 |
 
 ### Yard
 
@@ -345,6 +439,12 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `market_stall` | `stall` | medieval | floor | 2.7 x 2.45 x 2 | 1.2 x 1.8 x 0.9 | 5 x 3.2 x 3.2 | 980 |
 | `awning` | `sun_sail` | medieval | floor | 3.1 x 2.35 x 2.5 | 1.4 x 1.6 x 1.2 | 6 x 3.5 x 5 | 330 |
 | `smoking_rack` | `smoker` | medieval, fantasy | floor | 1.4 x 1.9 x 1 | 0.8 x 1.1 x 0.6 | 2.8 x 2.8 x 2 | 680 |
+| `bicycle` |  | modern | floor | 0.6 x 1.05 x 1.75 | 0.45 x 0.45 x 1.1 | 1.2 x 1.2 x 2 | 900 |
+| `tyre_stack` |  | modern | floor | 0.65 x 0.9 x 0.65 | 0.45 x 0.16 x 0.45 | 1.3 x 1.8 x 1.3 | 880 |
+| `modern_wheelbarrow` |  | modern | floor | 0.66 x 0.62 x 1.45 | 0.396 x 0.372 x 0.87 | 0.95 x 0.9 x 2 | 310 |
+| `modern_market_stall` |  | modern | floor | 2.6 x 2.4 x 2 | 1.4 x 1.9 x 1.2 | 5 x 3.2 x 3.2 | 1100 |
+| `modern_awning` |  | modern | floor | 3 x 2.6 x 3 | 1.5 x 1.9 x 1.5 | 6 x 3.6 x 6 | 230 |
+| `modern_rubble` |  | modern | floor | 1.8 x 0.6 x 1.5 | 1.08 x 0.36 x 0.9 | 2.7 x 0.9 x 2.25 | 420 |
 
 ### Camp
 
@@ -356,6 +456,8 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `backpack` | `rucksack`, `pack` | fantasy, medieval | floor, surface | 0.44 x 0.62 x 0.34 | 0.22 x 0.3 x 0.16 | 0.8 x 1.1 x 0.6 | 510 |
 | `waterskin` | `water_skin`, `wineskin`, `canteen` | fantasy, medieval | surface, floor, wall | 0.19 x 0.1 x 0.32 | 0.09 x 0.045 x 0.045 | 0.4 x 0.8 x 0.7 | 170 |
 | `cooking_spit` | `spit` | fantasy, medieval | floor | 1.35 x 0.95 x 0.36 | 0.7 x 0.5 x 0.2 | 3 x 1.6 x 0.8 | 430 |
+| `modern_tent` |  | modern | floor | 2.2 x 1.3 x 2.4 | 1.32 x 0.78 x 1.44 | 4 x 2.2 x 4.5 | 520 |
+| `modern_backpack` |  | modern | floor, surface | 0.36 x 0.55 x 0.28 | 0.216 x 0.33 x 0.168 | 0.54 x 0.825 x 0.42 | 410 |
 
 ### Mining
 
@@ -380,6 +482,9 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `rubble` | `debris` | medieval, fantasy | floor | 1.8 x 0.45 x 1.5 | 0.4 x 0.12 x 0.4 | 5 x 2.2 x 5 | 395 |
 | `warning_sign` | `sign` | medieval, fantasy | floor, wall | 0.62 x 1.5 x 0.12 | 0.25 x 0.2 x 0.03 | 1.6 x 2.8 x 0.4 | 110 |
 | `miners_rest` | `lunch_corner` | medieval, fantasy | floor | 1.5 x 0.85 x 1.2 | 0.8 x 0.5 x 0.7 | 2.6 x 1.2 x 2 | 400 |
+| `modern_mine_support` |  | modern | floor | 2.6 x 2.4 x 0.3 | 1.4 x 1.6 x 0.12 | 5 x 4 x 0.6 | 340 |
+| `modern_mine_cart` |  | modern | floor | 0.85 x 0.95 x 1.4 | 0.51 x 0.57 x 0.84 | 1.6 x 1.5 x 2.4 | 620 |
+| `modern_warning_sign` |  | modern | floor, wall | 0.6 x 1.5 x 0.1 | 0.3 x 0.3 x 0.02 | 1.2 x 2.4 x 0.2 | 80 |
 
 ### Magic
 
@@ -409,6 +514,89 @@ From afar (level 2) everything is one mesh again. A game that needs an empty fra
 | `grave_marker` | `gravestone`, `headstone` | medieval | floor | 0.56 x 0.9 x 0.16 | 0.25 x 0.4 x 0.05 | 1.2 x 2.2 x 0.6 | 200 |
 | `rune_stone` | `runestone`, `menhir` | medieval, fantasy | floor | 1.16 x 2.1 x 0.43 | 0.4 x 0.7 x 0.14 | 2.4 x 4.5 x 1.2 | 470 |
 
+### Cargo
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `oil_drum` | `steel_drum` | modern | floor | 0.6 x 0.9 x 0.6 | 0.25 x 0.35 x 0.25 | 0.9 x 1.4 x 0.9 | 330 |
+| `shipping_container` |  | modern | floor | 2.44 x 2.59 x 6.06 | 1.8 x 1.9 x 2 | 3 x 3.2 x 12.2 | 620 |
+| `plastic_drum` |  | modern | floor | 0.6 x 0.95 x 0.6 | 0.36 x 0.57 x 0.36 | 0.9 x 1.425 x 0.9 | 300 |
+| `drum_pallet` |  | modern | floor | 1.2 x 1.1 x 1.2 | 0.72 x 0.66 x 0.72 | 1.8 x 1.65 x 1.8 | 400 |
+| `pallet` |  | modern | floor | 1.2 x 0.15 x 0.8 | 0.72 x 0.09 x 0.48 | 1.6 x 0.9 x 1.4 | 110 |
+| `cargo_pallet` |  | modern | floor | 1.2 x 1.5 x 1 | 0.72 x 0.9 x 0.6 | 1.8 x 2.25 x 1.5 | 890 |
+| `shipping_crate` |  | modern | floor | 1.5 x 1.5 x 1.5 | 0.9 x 0.9 x 0.9 | 2.25 x 2.25 x 2.25 | 290 |
+| `cardboard_boxes` | `cardboard_box` | modern | floor | 0.5 x 0.4 x 0.4 | 0.3 x 0.24 x 0.24 | 2 x 1.6 x 1.6 | 80 |
+| `plastic_crate` |  | modern | floor | 0.6 x 0.3 x 0.4 | 0.36 x 0.18 x 0.24 | 0.9 x 0.45 x 0.6 | 700 |
+| `jerry_can` |  | modern | floor | 0.35 x 0.47 x 0.17 | 0.21 x 0.282 x 0.102 | 0.525 x 0.705 x 0.255 | 200 |
+| `gas_bottle` |  | modern | floor | 0.3 x 0.6 x 0.3 | 0.18 x 0.36 x 0.18 | 0.5 x 1.8 x 0.5 | 250 |
+| `ibc_tank` |  | modern | floor | 1.2 x 1.16 x 1 | 0.72 x 0.696 x 0.6 | 1.8 x 1.74 x 1.5 | 400 |
+| `tarp_pile` | `covered_pile` | modern | floor | 2 x 1.2 x 1.5 | 1.2 x 0.72 x 0.9 | 3 x 1.8 x 2.25 | 330 |
+
+### Military
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `sandbag_wall` |  | modern | floor | 2 x 1.1 x 0.5 | 0.5 x 0.3 x 0.3 | 4 x 2.2 x 1 | 1150 |
+| `sandbag_corner` |  | modern | floor | 2 x 1.1 x 2 | 1 x 0.3 x 1 | 4 x 2.2 x 4 | 1450 |
+| `gabion_barrier` |  | modern | floor | 1.1 x 1.4 x 1.1 | 0.66 x 0.84 x 0.66 | 4.4 x 2.2 x 1.6 | 180 |
+| `concrete_barrier` | `concrete_wall` | modern | floor | 2 x 0.85 x 0.6 | 1.2 x 0.51 x 0.36 | 3 x 4 x 1.4 | 90 |
+| `barrier_gate` |  | modern | floor | 5 x 1.2 x 0.5 | 3 x 0.8 x 0.3 | 7.5 x 1.8 x 0.75 | 160 |
+| `guard_booth` |  | modern | floor | 1.4 x 2.5 x 1.4 | 1.2 x 2.2 x 1.2 | 2.4 x 3 x 2.4 | 310 |
+| `razor_wire` |  | modern | floor | 2 x 0.9 x 0.9 | 1.2 x 0.54 x 0.54 | 3 x 1.35 x 1.35 | 810 |
+| `tank_trap` |  | modern | floor | 1.4 x 1.2 x 1.4 | 0.84 x 0.72 x 0.84 | 2.1 x 1.8 x 2.1 | 120 |
+| `ammo_crate` |  | modern | floor | 0.9 x 0.4 x 0.4 | 0.3 x 0.18 x 0.16 | 1.35 x 0.6 x 0.6 | 200 |
+| `weapon_locker` |  | modern | floor | 1 x 1.9 x 0.5 | 0.6 x 1.14 x 0.3 | 1.5 x 2.85 x 0.75 | 170 |
+| `military_tent` |  | modern | floor | 5 x 2.8 x 6 | 3 x 2 x 3 | 7 x 3.6 x 10 | 790 |
+| `camo_net` |  | modern | floor | 6 x 2.8 x 6 | 3 x 2 x 3 | 10 x 4 x 10 | 510 |
+| `field_radio` |  | modern | floor | 0.4 x 0.35 x 0.3 | 0.24 x 0.21 x 0.18 | 0.6 x 0.525 x 0.45 | 330 |
+| `searchlight` |  | modern | floor | 0.8 x 1.5 x 0.8 | 0.48 x 0.9 x 0.48 | 1.2 x 2.25 x 1.2 | 330 |
+| `siren` |  | modern | floor | 0.8 x 5 x 0.8 | 0.48 x 3 x 0.48 | 1.2 x 7.5 x 1.2 | 400 |
+| `radio_mast` |  | modern | floor | 1 x 6 x 1 | 0.6 x 3.6 x 0.6 | 1.5 x 9 x 1.5 | 640 |
+| `satellite_dish` |  | modern | floor | 2.4 x 2.8 x 2 | 0.5 x 0.6 x 0.5 | 3.6 x 4.2 x 3 | 270 |
+
+### Street
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `street_lamp` | `lamp_post` | modern | floor | 2.4 x 7 x 0.3 | 0.5 x 2.4 x 0.2 | 6 x 12 x 0.8 | 292 |
+| `chain_link_fence` |  | modern | floor | 3 x 2.4 x 0.1 | 1 x 1 x 0.06 | 4 x 4 x 0.4 | 240 |
+| `chain_link_corner` |  | modern | floor | 2 x 2.4 x 2 | 1 x 1 x 1 | 4 x 4 x 4 | 170 |
+| `utility_pole` |  | modern | floor | 2 x 9 x 0.3 | 1 x 4 x 0.2 | 3 x 13 x 0.6 | 410 |
+| `transformer` |  | modern | floor | 1.6 x 1.6 x 1.2 | 0.96 x 0.96 x 0.72 | 2.4 x 2.4 x 1.8 | 560 |
+| `electrical_cabinet` |  | modern | floor | 0.9 x 1.3 x 0.4 | 0.54 x 0.78 x 0.24 | 1.35 x 1.95 x 0.6 | 430 |
+| `generator` |  | modern | floor | 2.2 x 1.4 x 1 | 0.5 x 0.4 x 0.4 | 4 x 2.2 x 1.6 | 460 |
+| `solar_panel` |  | modern | floor | 1.7 x 1 x 1 | 0.8 x 0.18 x 0.6 | 3.4 x 2 x 2 | 140 |
+| `road_sign` |  | modern | floor | 0.7 x 2.4 x 0.1 | 0.42 x 1.44 x 0.06 | 1.8 x 3.6 x 0.2 | 230 |
+| `traffic_cone` |  | modern | floor | 0.35 x 0.7 x 0.35 | 0.21 x 0.42 x 0.21 | 4.5 x 1 x 0.8 | 160 |
+| `road_barricade` |  | modern | floor | 1.5 x 1.1 x 0.6 | 0.9 x 0.66 x 0.36 | 2.25 x 1.65 x 0.9 | 140 |
+| `rubbish_bin` |  | modern | floor | 0.6 x 1.1 x 0.7 | 0.36 x 0.66 x 0.42 | 0.9 x 1.65 x 1.05 | 420 |
+| `dumpster` |  | modern | floor | 2 x 1.4 x 1.2 | 1.2 x 0.84 x 0.72 | 3 x 2.1 x 1.8 | 680 |
+| `rubbish_heap` |  | modern | floor | 1.5 x 0.7 x 1.2 | 0.9 x 0.42 x 0.72 | 2.25 x 1.05 x 1.8 | 800 |
+| `bus_stop` |  | modern | floor | 3 x 2.4 x 1.4 | 0.3 x 2 x 0.3 | 5 x 3 x 2 | 180 |
+| `park_bench` |  | modern | floor | 1.7 x 0.85 x 0.65 | 1.02 x 0.51 x 0.39 | 2.55 x 1.275 x 0.975 | 210 |
+| `billboard` |  | modern | floor | 6 x 6 x 1 | 3.6 x 3.6 x 0.6 | 9 x 9 x 1.8 | 310 |
+| `phone_booth` |  | modern | floor | 0.9 x 2.3 x 0.9 | 0.8 x 2.1 x 0.8 | 1.35 x 3.45 x 1.35 | 290 |
+| `mailbox` |  | modern | floor | 0.5 x 1.3 x 0.4 | 0.3 x 0.78 x 0.24 | 0.75 x 1.95 x 0.6 | 160 |
+| `fire_hydrant` |  | modern | floor | 0.35 x 0.75 x 0.35 | 0.21 x 0.45 x 0.21 | 0.525 x 1.125 x 0.525 | 330 |
+| `roadside_shrine` |  | modern | floor | 0.6 x 1.5 x 0.5 | 0.36 x 0.9 x 0.3 | 0.9 x 2.25 x 0.75 | 560 |
+| `food_cart` |  | modern | floor | 1.8 x 2.2 x 0.9 | 1.08 x 1.32 x 0.54 | 2.7 x 3.3 x 1.35 | 720 |
+| `modern_railing` |  | modern | floor | 2 x 1.1 x 0.12 | 1.2 x 0.66 x 0.072 | 4 x 1.4 x 0.3 | 170 |
+
+### Airfield
+
+| Type | Also | Eras | Mounts | Usual size | Smallest | Largest | Triangles up to |
+|---|---|---|---|---|---|---|---|
+| `windsock` |  | modern | floor | 3 x 6 x 3 | 1.8 x 3.6 x 1.8 | 4.5 x 9 x 4.5 | 190 |
+| `runway_light` |  | modern | floor | 0.25 x 0.35 x 0.25 | 0.15 x 0.21 x 0.15 | 0.375 x 0.525 x 0.375 | 180 |
+| `wheel_chocks` |  | modern | floor | 0.5 x 0.2 x 0.3 | 0.3 x 0.12 x 0.18 | 0.75 x 0.3 x 0.45 | 60 |
+| `boarding_stairs` |  | modern | floor | 1.6 x 3 x 4 | 0.96 x 1.8 x 2.4 | 2.4 x 4.5 x 6 | 880 |
+| `ground_power_unit` |  | modern | floor | 1.8 x 1.4 x 3 | 1.08 x 0.84 x 1.8 | 2.7 x 2.1 x 4.5 | 810 |
+| `baggage_cart` |  | modern | floor | 1.6 x 1.8 x 3 | 0.96 x 1.08 x 1.8 | 2.4 x 2.7 x 4.5 | 990 |
+| `fuel_tank` |  | modern | floor | 2.5 x 2.8 x 6 | 1.5 x 1.68 x 3.6 | 3.5 x 5 x 8 | 420 |
+| `radar_dish` |  | modern | floor | 4 x 5 x 2 | 2.4 x 3 x 1.2 | 6 x 7.5 x 3 | 700 |
+| `tool_trolley` |  | modern | floor | 0.8 x 1 x 0.5 | 0.48 x 0.6 x 0.3 | 1.2 x 1.5 x 0.75 | 980 |
+| `engine_stand` |  | modern | floor | 1 x 1.3 x 1.2 | 0.6 x 0.78 x 0.72 | 1.5 x 1.95 x 1.8 | 900 |
+
 <!-- end of types -->
 
 Of the 81 names BadVillages uses, 73 can be filled: `altar`, `anchor`, `anvil`, `awning`, `bar_counter`, `barrel`, `barrel_stack`, `baskets`, `bed`, `beehives`, `bellows`, `bench`, `bucket`, `candle_stand`, `cart`, `chest`, `clay_jars`, `cradle`, `crate`, `crate_stack`, `cupboard`, `cushion`, `drawer_chest`, `drying_rack`, `fire_pit`, `fireplace`, `fish_crates`, `fish_rack`, `floor_mat`, `folding_screen`, `font`, `forge`, `grain_bin`, `grave_marker`, `grindstone`, `hay_pile`, `haystack`, `hitching_rail`, `ladder`, `lobster_pots`, `long_table_set`, `loom`, `manger`, `market_stall`, `millworks`, `mortar`, `net_pile`, `net_rack`, `offering_table`, `pew`, `quern`, `rubble`, `rune_stone`, `sack_stack`, `sacks`, `shelf`, `shrine`, `smith_rack`, `spinning_wheel`, `stone_lantern`, `stool`, `stove`, `table`, `table_set`, `throne`, `timber_stack`, `tool_rack`, `wagon_wheel`, `wall_fireplace`, `water_trough`, `well`, `woodpile`, `workbench`. The others are under Planned.
@@ -430,3 +618,5 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | `washstand` | V | |
 | `rocking_chair` | V | |
 | `piano` | V | |
+
+For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.

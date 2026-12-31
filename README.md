@@ -1,10 +1,10 @@
 # BadProps
 
-Makes game-ready props: furniture, containers, lamps, fires, and what stands in smithies and on quays. For any era, although nearly everything so far is medieval. One recipe and one seed always give the same files, byte for byte.
+Makes game-ready props: furniture, containers, lamps, fires, and what stands in smithies and on quays. For any era: so far mostly the Middle Ages and today. One recipe and one seed always give the same files, byte for byte.
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 185 types: 182 for the Middle Ages, and one or two small ones from each other era, to show that the core does not mind.
+There are 311 types: 182 for the Middle Ages, 127 for the modern world, and one from each other era.
 
 ## Use it
 
@@ -39,9 +39,10 @@ badprops set examples/cottage.set.json --out props
 |---|---|
 | `chest.glb`, `chest_lod1.glb`, `chest_lod2.glb` | Three levels of detail. Lids, doors and drawers are nodes with their origin on the hinge; the last level is one mesh. |
 | `chest_collision.glb` | A box or two. With `--godot` it is inside the model and Godot makes a static body of it. |
+| `plastic_chair_broken.glb` | For what can break: three to eight closed pieces, each a node with its origin in its middle. |
 | `chest.prop.json` | Size, triangles, distances for the levels, how parts move, and the recipe that makes it again. |
 
-One opaque material per file with colour, normal, roughness and glow. The model's root has the name of the prop, with `_prop` added to a name such as `wagon_wheel`, whose end Godot would take for an order to make a vehicle's wheel. `--shared` writes one texture page beside the models that all props of the era use. Fires and candles say where their light is, seats where one sits.
+One opaque material per file with colour, normal, roughness and glow. Only wire mesh needs a second one, which cuts out its holes. The model's root has the name of the prop, with `_prop` added to a name such as `wagon_wheel`, whose end Godot would take for an order to make a vehicle's wheel. `--shared` writes one texture page beside the models that all props of the era use. Fires and candles say where their light is, seats where one sits.
 
 ## Fires
 
@@ -155,6 +156,18 @@ The low clay stove has a mouth for the fire under every pot. It gets a flue if i
 ![Market stall, awning, fish rack, net on a rack, drying rack, beehives, anchor, and the stall from the seller's side](docs/images/market_and_fishing.jpg)
 
 A stall sells fruit, bread, fish, pots or nothing.
+
+## The modern world
+
+![A village, a harbour, and an airfield with a checkpoint, and the village again at night, in Godot](docs/images/island.jpg)
+
+What an island of today needs: cargo, a harbour, an airfield, a small military post, streets with power lines, and village homes. Most have the look `stylized` in mind, with sun-bleached paint and salt rust, and one texture is enough for all of them.
+Their files also say what physics needs: weight, material, hazard, whether they float or stand fixed, and where a winch can hook on. 47 types come with a broken version. Lights are nodes that a game hides in a power cut, and there are blank places for signs. No brands and no logos.
+
+![A yard with containers, drums, sandbags, chairs, lamps and a chain-link fence, in Godot](docs/images/modern.jpg)
+
+For 31 older types there is a modern version: a place for a `table` tagged `modern` gets a `modern_table`.
+`examples/modern.ps1` makes 182 pieces of all of it, and [docs/prop-types.md](docs/prop-types.md#the-modern-world) describes the fields.
 
 ## Other eras
 

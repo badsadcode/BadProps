@@ -7,8 +7,9 @@ namespace BadProps.Core;
 /// <param name="Color">sRGB. Bands that get a tint are painted light, because a tint can only darken.</param>
 /// <param name="Height">In millimetres. Only the slope matters.</param>
 /// <param name="Glow">Light of its own.</param>
+/// <param name="Solid">Below 0.5 there is a hole, in bands that have holes.</param>
 /// <param name="Grey">How much of its colour old wood has lost, from 0 to 1. It is in the colour already; games that colour the wood themselves need the number.</param>
-public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0.8f, float Metal = 0, Vector3 Glow = default, float Grey = 0);
+public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0.8f, float Metal = 0, Vector3 Glow = default, float Grey = 0, float Solid = 1);
 
 /// <summary>
 /// One strip of the texture: as wide as the whole atlas, so it repeats along U without an end. A new material is a new row in <see cref="Bands"/>.
@@ -22,6 +23,12 @@ public readonly record struct Texel(Vector3 Color, float Height, float Rough = 0
 public sealed record Band(string Name, int Rows, float Length, float Width, Func<float, float, Texel> Paint, int Planks = 0, bool Glows = false, bool Whole = false)
 {
     public int Index { get; internal set; }
+    /// <summary>One can see through it in places. Faces with it get a second material, which cuts them out.</summary>
+    public bool Holes { get; init; }
+    /// <summary>Rows at both edges that nothing points at, so that neighbours do not bleed in. One with holes needs more, as a neighbour would show there, and its pattern carries on in them.</summary>
+    public int Guard { get; init; } = 3;
+    /// <summary>How much of the shade in corners it takes. Less for bands on wide walls, which only have vertices in their corners: the shade there would lie on the whole wall.</summary>
+    public float Shade { get; init; } = 1;
     /// <summary>The same surface after a hard life, for <see cref="Look.Rustic"/>. Nothing if it does not age.</summary>
     public Func<float, float, Texel>? Old { get; init; }
 
@@ -66,16 +73,27 @@ public static partial class Bands
         Net = new("net", 32, 0.8f, 0.06f, PaintNet),
         Hay = new("hay", 64, 0.8f, 0.16f, PaintHay),
         Panel = new("panel", 128, 1.6f, 0.4f, PaintPanel),
-        Plastic = new("plastic", 32, 0.8f, 0.1f, (u, v) => { float n = Noise.At(u * 256, v * 24, 256, 81); return new(new Vector3(0.93f) * (0.985f + n * 0.03f), n * 0.12f, 0.42f); }),
+        Plastic = new("plastic", 32, 0.8f, 0.1f, PaintPlastic) { Old = PaintOldPlastic },
         Screen = new("screen", 32, 0.4f, 0.1f, PaintScreen, 0, true, true),
-        Bulb = new("bulb", 16, 0.4f, 0.1f, (_, _) => new(new Vector3(1, 0.93f, 0.78f), 0, 0.4f, 0, new Vector3(1, 0.86f, 0.62f)), 0, true);
+        Bulb = new("bulb", 16, 0.4f, 0.1f, (_, _) => new(new Vector3(1, 0.93f, 0.78f), 0, 0.4f, 0, new Vector3(1, 0.86f, 0.62f)), 0, true),
+        Paint = new("paint", 128, 1.6f, 0.4f, (u, v) => Painted(u, v, 0.4f, 0)) { Old = (u, v) => Painted(u, v, 0.4f, 1) },
+        Rust = new("rust", 64, 0.8f, 0.16f, PaintRust),
+        Corrugated = new("corrugated", 192, 1.6f, 1.2f, (u, v) => PaintCorrugated(u, v, 0)) { Old = (u, v) => PaintCorrugated(u, v, 1), Shade = 0.25f },
+        Concrete = new("concrete", 128, 1.6f, 0.4f, PaintConcrete),
+        ChainLink = new("chain_link", 128, 1.6f, 0.30f, PaintChainLink) { Holes = true, Guard = 16 },
+        Blank = new("blank", 64, 0.8f, 0.4f, PaintBlank, 0, false, true) { Shade = 0.25f },
+        Stripes = new("stripes", 32, 1.6f, 0.2f, PaintStripes, 0, false, true),
+        Grille = new("grille", 32, 0.8f, 0.2f, PaintGrille, 0, false, true),
+        Goods = new("goods", 64, 3.2f, 0.2f, PaintGoods, 0, false, true),
+        Camo = new("camo", 64, 16, 0.75f, PaintCamo) { Holes = true, Guard = 8 },
+        Signal = new("signal", 16, 0.8f, 0.1f, PaintSignal, 0, true, true);
 
     /// <summary>In the order of the atlas. New bands go to the end of their page, so that older exports keep fitting.</summary>
     public static IReadOnlyList<Band> All { get; } = Number(
         Wood, Boards, EndGrain, Iron, Metal, Stone, Rubble, Brick, Plaster, Tiles, Glaze, Clay, Cloth, Burlap, Leather, Wax, Rope, Glass, Soot, Flame, Embers, Pane, Arcane,
-        Panel, Plastic, Screen, Bulb, Net, Hay);
+        Panel, Plastic, Screen, Bulb, Net, Hay, Paint, Rust, Corrugated, Concrete, ChainLink, Blank, Stripes, Grille, Goods, Camo, Signal);
 
-    private static readonly Band[] Workshop = [Panel, Plastic, Screen, Bulb];
+    private static readonly Band[] Workshop = [Panel, Plastic, Screen, Bulb, Paint, Rust, Corrugated, Concrete, ChainLink, Blank, Stripes, Grille, Goods, Camo, Signal];
 
     /// <summary>The bands a whole era shares. Two pages, because one would grow too high: hand-made things, and factory-made ones.</summary>
     public static IReadOnlyList<Band> Page(Era era) => era is Era.Medieval or Era.Fantasy ? [.. All.Except(Workshop)]

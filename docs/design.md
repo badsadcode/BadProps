@@ -5,14 +5,14 @@ BadProps makes the things that stand around in a game: furniture, tools, contain
 ## Rules that decide
 
 1. **Few triangles first.** Every type has a budget and a test holds it to that. The shape carries the silhouette; grain, joints, nails and dents are in the texture and the normal map; corners are darkened in the vertex colours.
-2. **One material.** Everything made by hand (medieval, fantasy) is on one texture page, everything from a factory (sci-fi, modern) on another. A room full of props can be one material.
+2. **One material.** Everything made by hand (medieval, fantasy) is on one texture page, everything from a factory (sci-fi, modern) on another. A room full of props can be one material. The exception is wire mesh: a second material with the same textures cuts out its holes.
 3. **The same recipe gives the same bytes.**
 4. **A type is cheap to add.** One object, no other file changes except its line in the catalogue.
 
 ## Eras and categories
 
 - Eras: medieval, fantasy, sci-fi, modern. A type lists the eras it can be made for. An era is an input like the others: `bottle` is glass in the Middle Ages and glows in a fantasy world.
-- Categories: furniture, storage, household, lighting, fire, workshop, tools, harbour, yard, mining, worship. They only sort the lists.
+- Categories: furniture, storage, household, lighting, fire, workshop, tools, harbour, yard, camp, mining, magic, worship, cargo, street, military. They only sort the lists.
 
 ## How a type is made
 
@@ -52,6 +52,8 @@ The function runs once per level. The shapes themselves drop what cannot be seen
 The page is a trim sheet: every material is a strip that repeats sideways. That gives any length of beam sharp grain without a texture of its own. A single export carries only the strips it uses; a set carries the union; `--shared` writes the whole page once beside the models.
 
 The page for hand-made things is full: all of its 2048 rows are taken. Hay got its rows from rubble and tiles, which moved the bands after them: models exported with `--shared` before that need their page exported again. The next material needs a smaller one elsewhere too, or a second page.
+
+The page for factory-made things has 1984 rows taken of 2048, so it is as good as full. New bands go to its end, so that older exports keep fitting. What comes next has to make do with the materials that are there, or gets a second page.
 
 Glass is dark and shiny, not see-through. That keeps one opaque material, and nothing has to be sorted.
 

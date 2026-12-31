@@ -13,6 +13,9 @@ public static class Common
         new("undyed", "Undyed", 0, 0.3f), new("moss", "Moss green", 0.1f, 0.6f), new("madder", "Madder red", 0.2f, 0.8f), new("woad", "Woad blue", 0.2f, 0.8f), new("ochre", "Ochre", 0.2f, 0.7f), new("crimson", "Crimson", 0.75f), new("royal", "Royal blue", 0.75f), new("purple", "Purple", 0.95f));
     public static readonly ChoiceSetting Metal = Setting.Choice("metal", "Metal",
         new("iron", "Iron", 0, 0.65f), new("brass", "Brass", 0.55f), new("steel", "Steel", 2), new("gold", "Gold", 2));
+    /// <summary>What comes out of a paint shop or a mould. Every type lists the colours that are usual for it.</summary>
+    /// <param name="usual">How many of them, from the first on, the seed may pick.</param>
+    public static ChoiceSetting Paint(int usual, params string[] colors) => Setting.Choice("color", "Colour", [.. colors.Select((c, i) => new Option(c, char.ToUpperInvariant(c[0]) + c[1..], i < usual ? 0 : 2))]);
 }
 
 /// <summary>Materials that suit the recipe.</summary>
@@ -27,6 +30,19 @@ public sealed partial class Maker
         ["undyed"] = new(0.86f, 0.79f, 0.65f), ["moss"] = new(0.44f, 0.51f, 0.30f), ["madder"] = new(0.69f, 0.27f, 0.21f), ["woad"] = new(0.31f, 0.43f, 0.57f), ["ochre"] = new(0.83f, 0.61f, 0.25f),
         ["crimson"] = new(0.64f, 0.10f, 0.13f), ["royal"] = new(0.17f, 0.25f, 0.58f), ["purple"] = new(0.42f, 0.18f, 0.44f),
     };
+
+    private static readonly Dictionary<string, Vector3> PaintTints = new()
+    {
+        ["white"] = new(0.95f, 0.94f, 0.90f), ["grey"] = new(0.60f, 0.63f, 0.64f), ["black"] = new(0.17f, 0.17f, 0.18f), ["blue"] = new(0.29f, 0.46f, 0.63f), ["turquoise"] = new(0.33f, 0.62f, 0.61f), ["green"] = new(0.33f, 0.50f, 0.38f),
+        ["olive"] = new(0.42f, 0.44f, 0.28f), ["sand"] = new(0.80f, 0.71f, 0.53f), ["yellow"] = new(0.92f, 0.70f, 0.20f), ["orange"] = new(0.78f, 0.40f, 0.15f), ["red"] = new(0.50f, 0.13f, 0.10f), ["brown"] = new(0.50f, 0.27f, 0.19f),
+    };
+
+    /// <summary>A surface in the colour that was chosen, or in one that is named. The sun has bleached it.</summary>
+    public Finish Painted(Band band, string? color = null) => new(band, Vector3.Lerp(PaintTints[color ?? Choice("color")], new(0.82f, 0.80f, 0.74f), 0.04f + Wear * 0.26f));
+    public static Finish Rust { get; } = new(Bands.Rust, Vector3.One);
+    public static Finish Concrete { get; } = new(Bands.Concrete, Vector3.One);
+    /// <summary>What comes out of a factory is a little thicker in the stylized look. Only close by, where it shows.</summary>
+    public float Chunky => Stylized && Close && Era is Era.SciFi or Era.Modern ? 1.25f : 1;
 
     /// <summary>For beams and legs.</summary>
     public Finish Wood { get; private set; } = null!;

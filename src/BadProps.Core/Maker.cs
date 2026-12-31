@@ -27,6 +27,14 @@ public sealed partial class Maker
         public List<Vector3> Colors { get; } = [];
         public List<byte> Bands { get; } = [];
         public List<int> Indices { get; } = [];
+        /// <summary>A light that a game can put out by hiding the node.</summary>
+        public bool Glows { get; init; }
+        /// <summary>A flat place for a sign: its size in metres and its rectangle on the band.</summary>
+        public Label? Label { get; init; }
+        /// <summary>For a broken piece: its share of the weight.</summary>
+        public float Share { get; init; }
+        /// <summary>The moving part that carries it along, like the door that a sign is on.</summary>
+        public Node? On { get; set; }
     }
 
     private readonly PropRecipe _recipe;
@@ -37,15 +45,21 @@ public sealed partial class Maker
     private bool _keepAll;
     /// <summary>Cut edges and round sides on every piece from close by, however thin it is. For things that a player holds in front of the camera.</summary>
     internal bool Fine { get; set; }
+    /// <summary>How far the shade in corners reaches, compared to other props.</summary>
+    internal float Reach { get; set; } = 1;
 
     internal List<Node> Nodes { get; } = [];
     internal List<Use> Uses { get; } = [];
     internal List<Shelfspace> Shelves { get; } = [];
     internal List<Solid> Solids { get; } = [];
+    internal List<Anchor> Anchors { get; } = [];
+    internal Physics? Physics { get; private set; }
+    /// <summary>Asks for the broken version: a few closed pieces, each built inside <see cref="Piece"/>.</summary>
+    public bool Broken { get; }
 
-    internal Maker(PropRecipe recipe, Vector3 size, int level)
+    internal Maker(PropRecipe recipe, Vector3 size, int level, bool broken = false)
     {
-        (_recipe, Size, Level) = (recipe, size, level);
+        (_recipe, Size, Level, Broken) = (recipe, size, level, broken);
         _key = Rng.Key(recipe.Seed, recipe.Type);
         _diagonal = size.Length();
         Nodes.Add(_node);
@@ -139,11 +153,46 @@ public sealed partial class Maker
     /// <summary>A part a game may want to hide or replace, like a flame.</summary>
     public void Loose(string name, Vector3 origin, Action build) => Part(name, origin, null, build);
 
+    /// <summary>A lamp or screen that is on. It covers what is there when it is off, so a game puts it out by hiding the node.</summary>
+    public void Glowing(string name, Vector3 origin, Action build)
+    {
+        if (!Broken) Build(new(name, Vector3.Transform(origin, _transform), null) { Glows = true }, () => Always(build));
+    }
+
+    /// <summary>A flat blank place where a game can put a sign, label or poster. A node of its own, with a rectangle of the texture that nothing else uses.</summary>
+    /// <param name="foot">Its lower edge from left to right. More than two points go around something.</param>
+    public void Blank(string name, Vector3 up, params Vector3[] foot)
+    {
+        if (Level == 2 || Broken) return;
+        float width = foot.Zip(foot.Skip(1), Vector3.Distance).Sum(), across = MathF.Min(width / up.Length() * Bands.Blank.Rows / Atlas.Width, 1);
+        Build(new(name, Vector3.Transform((foot[0] + foot[^1] + up) / 2, _transform), null) { Label = new(new(width, up.Length()), across) }, () => Always(() =>
+        {
+            float from = 0;
+            for (int i = 1; i < foot.Length; i++) { float to = from + Vector3.Distance(foot[i - 1], foot[i]) / width * across; Picture(new(Bands.Blank, Vector3.One), foot[i - 1], foot[i] - foot[i - 1], up, from, to); from = to; }
+        }));
+    }
+
+    /// <summary>A closed piece of the broken version. Its origin comes to lie in its middle.</summary>
+    /// <param name="share">How heavy it is compared to the other pieces.</param>
+    public void Piece(string name, float share, Action build)
+    {
+        var node = new Node(name, default, null) { Share = share };
+        Build(node, () => Always(build));
+        node.Pivot = (node.Positions.Aggregate(Vector3.Min) + node.Positions.Aggregate(Vector3.Max)) / 2;
+    }
+
     private void Part(string name, Vector3 pivot, Motion? motion, Action build)
     {
+        // Nothing moves any more once it is broken: the part belongs to the piece that it is on.
+        if (Broken) build(); else Build(new(name, Vector3.Transform(pivot, _transform), motion), build);
+    }
+
+    private void Build(Node node, Action build)
+    {
         var before = _node;
-        _node = new(name, Vector3.Transform(pivot, _transform), motion);
-        Nodes.Add(_node);
+        node.On = before == Nodes[0] ? null : before;
+        _node = node;
+        Nodes.Add(node);
         build();
         _node = before;
     }
@@ -157,8 +206,13 @@ public sealed partial class Maker
     public void Shine(string kind, Vector3 at, Vector3 color, float range, Vector3? facing = null) => Uses.Add(new(kind, Vector3.Transform(at, _transform), facing is { } f ? Vector3.TransformNormal(f, _transform) : null, color, range));
     /// <summary>Room for smaller things to stand on, <paramref name="clear"/> metres high.</summary>
     public void Holds(Vector3 at, float width, float depth, float clear) => Shelves.Add(new(Vector3.Transform(at, _transform), new(width, depth), clear));
+    /// <summary>What it weighs and is made of.</summary>
+    public void Weighs(float mass, Material material, bool @fixed = false, bool floats = false, Hazard hazard = Hazard.None) => Physics = new(mass, material, @fixed, floats, hazard);
+    /// <summary>Where a cable can be hooked, and the way it may pull there.</summary>
+    public void Anchor(Vector3 at, Vector3 way) => Anchors.Add(new(Vector3.Transform(at, _transform), Vector3.Normalize(Vector3.TransformNormal(way, _transform))));
     /// <summary>A box to bump into. Without any, the whole prop is one box.</summary>
-    public void Bump(Vector3 min, Vector3 max, bool round = false)
+    /// <param name="moves">It belongs to the moving part that is being built, and moves with it.</param>
+    public void Bump(Vector3 min, Vector3 max, bool round = false, bool moves = false)
     {
         Vector3 low = new(float.MaxValue), high = new(float.MinValue);
         for (int i = 0; i < 8; i++)
@@ -166,7 +220,7 @@ public sealed partial class Maker
             var p = Vector3.Transform(new((i & 1) == 0 ? min.X : max.X, (i & 2) == 0 ? min.Y : max.Y, (i & 4) == 0 ? min.Z : max.Z), _transform);
             (low, high) = (Vector3.Min(low, p), Vector3.Max(high, p));
         }
-        Solids.Add(new(low, high, round));
+        Solids.Add(new(low, high, round, moves ? _node.Name : ""));
     }
 
     // ---------------------------------------------------------------- the smallest pieces

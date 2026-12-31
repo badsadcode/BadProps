@@ -25,7 +25,7 @@ namespace BadProps.Cli
             {
                 if (!args[i].StartsWith("--")) { words.Add(args[i]); continue; }
                 string key = args[i][2..];
-                if (key is "static" or "godot" or "shared" or "middle" or "dusk" or "wire") options[key] = "yes";
+                if (key is "static" or "godot" or "shared" or "middle" or "dusk" or "wire" or "shards") options[key] = "yes";
                 else options[key] = ++i < args.Length ? args[i] : throw new ArgumentException($"--{key} needs a value.");
             }
             switch (args[0])
@@ -78,10 +78,10 @@ namespace BadProps.Cli
               --shared              textures as PNG files that all props of the era share
               --middle              the origin in the middle of the prop, not of its base
               --godot               collision inside the model, for Godot
-              --levels no  --collision no
+              --levels no  --collision no  --broken no
 
             Options for pictures
-              --size-px 1200x800  --lod 0  --open 1  --yaw 30  --pitch 20  --dusk  --wire
+              --size-px 1200x800  --lod 0  --open 1  --yaw 30  --pitch 20  --dusk  --wire  --shards (the broken version)
             """);
 
         private static void List(Dictionary<string, string> options)
@@ -130,7 +130,7 @@ namespace BadProps.Cli
         private static ExportOptions Files(Dictionary<string, string> options) => new()
         {
             MovingParts = !Flag(options, "static"), Godot = Flag(options, "godot"), Middle = Flag(options, "middle"), Textures = Flag(options, "shared") ? Textures.Shared : Textures.Inside,
-            Levels = Take(options, "levels") != "no", Collision = Take(options, "collision") != "no",
+            Levels = Take(options, "levels") != "no", Collision = Take(options, "collision") != "no", Broken = Take(options, "broken") != "no",
         };
 
         private static void Report(IEnumerable<string> files) { foreach (string f in files) Console.WriteLine($"{f}  {new FileInfo(f).Length / 1024.0:F0} KB"); }
@@ -184,7 +184,7 @@ namespace BadProps.Cli
             var (width, height) = Pixels(options, "1000x800");
             float yaw = Geo.Radians(PropRecipe.Parse(Take(options, "yaw") ?? "34", "--yaw")), pitch = Geo.Radians(PropRecipe.Parse(Take(options, "pitch") ?? "20", "--pitch")), open = PropRecipe.Parse(Take(options, "open") ?? "0", "--open");
             int lod = Math.Clamp((int)PropRecipe.Parse(Take(options, "lod") ?? "0", "--lod"), 0, 2);
-            bool dusk = Flag(options, "dusk"), wire = Flag(options, "wire");
+            bool dusk = Flag(options, "dusk"), wire = Flag(options, "wire"), shards = Flag(options, "shards");
             string? path = Take(options, "out");
             if (what.EndsWith(".set.json"))
             {
@@ -200,6 +200,7 @@ namespace BadProps.Cli
             var recipe = Recipe(what, options);
             if (options.Count > 0) return;
             var prop = Prop.Generate(recipe);
+            if (shards) prop = prop.InPieces();
             using var snapshot = new Snapshot();
             SavePicture(snapshot.Portrait(prop, width, height, yaw, pitch, lod, open, wire ? ViewMode.Wireframe : ViewMode.Shaded, dusk), path ?? $"out/{recipe.FileName}.png");
             Console.WriteLine($"{string.Join(" / ", prop.Levels.Select(l => l.Triangles))} triangles, budget {prop.Type.Budget}");

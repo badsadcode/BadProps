@@ -87,8 +87,7 @@ public sealed unsafe class PropRenderer : IDisposable
             for (int i = 0; i < parts.Count; i++)
             {
                 if (!_meshes.TryGetValue((prop, level, i), out var mesh)) _meshes[(prop, level, i)] = mesh = Create(parts[i].Mesh.On(Atlas.For(prop.Recipe.Era, prop.Recipe.Look)), parts[i].Mesh.Indices);
-                float? open = parts[i].Motion is { } motion && placed.Open is not null && placed.Open.TryGetValue(parts[i].Name, out float o) ? o * motion.Max : null;
-                draws.Add((mesh, parts[i].Place(open) * placed.Place, pictures));
+                draws.Add((mesh, parts[i].Place(p => p.Motion is { } motion && placed.Open is not null && placed.Open.TryGetValue(p.Name, out float o) ? o * motion.Max : null) * placed.Place, pictures));
                 triangles += mesh.Count / 3;
             }
             foreach (var use in prop.Uses.Where(u => u is { Color: { } c, Range: > 0 } && c != default)) lamps.Add((new(Vector3.Transform(use.At, placed.Place) + new Vector3(0, 0.02f, 0), use.Range), use.Color!.Value));
@@ -108,7 +107,8 @@ public sealed unsafe class PropRenderer : IDisposable
         _gl.Disable(EnableCap.CullFace);
         _gl.Enable(EnableCap.PolygonOffsetFill);
         _gl.PolygonOffset(1.5f, 3);
-        foreach (var (mesh, model, _) in draws) { Set(_depth, "uModel", model); Draw(mesh.Vao, PrimitiveType.Triangles, mesh.Count); }
+        Set(_depth, "uColor", 0);
+        foreach (var (mesh, model, pictures) in draws) { Bind(0, pictures.Color); Set(_depth, "uModel", model); Draw(mesh.Vao, PrimitiveType.Triangles, mesh.Count); }
         _gl.Disable(EnableCap.PolygonOffsetFill);
         _gl.Enable(EnableCap.CullFace);
 

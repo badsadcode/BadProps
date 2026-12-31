@@ -10,7 +10,7 @@ public enum Era { Medieval, Fantasy, SciFi, Modern }
 /// </summary>
 public enum Mount { Floor, Surface, Wall, Ceiling }
 
-public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Tools, Harbour, Yard, Camp, Mining, Magic, Worship }
+public enum Category { Furniture, Storage, Household, Lighting, Fire, Workshop, Tools, Harbour, Yard, Camp, Mining, Magic, Worship, Cargo, Airfield, Street, Military }
 
 /// <summary>Something the user can set for one type of prop. The panel in the app and the options of the command line come from these.</summary>
 public abstract record Setting(string Key, string Label, string Help)
@@ -75,6 +75,10 @@ public sealed record PropType(string Id, string Label, Category Category)
     public (string Type, string Tag)? For { get; init; }
     /// <summary>It continues in the next piece or is built to fit a place, so no look may bend it.</summary>
     public bool Joins { get; init; }
+    /// <summary>How much of the bending that hand-made things get in the stylized look suits this one from a factory. 0 leaves it straight.</summary>
+    public float FactoryBend { get; init; }
+    /// <summary>It comes with a broken version. <see cref="Make"/> builds that too, in pieces, when <see cref="Maker.Broken"/> says so.</summary>
+    public bool Breaks { get; init; }
     public required Action<Maker> Make { get; init; }
 
     public Vector3 UsualSize(Mount mount) => OtherSizes.FirstOrDefault(o => o.Mount == mount) is { Size: var s } && s != default ? s : Size;
@@ -82,7 +86,7 @@ public sealed record PropType(string Id, string Label, Category Category)
 }
 
 /// <summary>A place where something is used or happens, in the prop's own coordinates.</summary>
-/// <param name="Kind">sit, sleep, open, fire, light, grip or support.</param>
+/// <param name="Kind">sit, sleep, open, fire, light, grip, support, track or join.</param>
 /// <param name="Color">For lights: linear RGB.</param>
 /// <param name="Range">For lights: metres.</param>
 /// <param name="Up">For grips: along the handle, towards the head of the tool.</param>
@@ -92,7 +96,27 @@ public sealed record Use(string Kind, Vector3 At, Vector3? Facing = null, Vector
 public sealed record Shelfspace(Vector3 At, Vector2 Size, float Clear);
 
 /// <summary>A simple solid for physics: a box, or an upright cylinder if <paramref name="Round"/>.</summary>
-public sealed record Solid(Vector3 Min, Vector3 Max, bool Round = false);
+/// <param name="Part">The moving part it belongs to, if any. Its place is given for the closed part.</param>
+public sealed record Solid(Vector3 Min, Vector3 Max, bool Round = false, string Part = "");
+
+/// <summary>What it is mostly made of, for sounds, sparks and bullet holes.</summary>
+public enum Material { Metal, Wood, Plastic, Glass, Concrete, Cloth }
+
+public enum Hazard { None, Explosive, Flammable, Electric, Gas }
+
+/// <summary>A point where a cable can be hooked, and the way it may pull there.</summary>
+public sealed record Anchor(Vector3 At, Vector3 Way);
+
+/// <summary>What a game's physics need to know.</summary>
+/// <param name="Mass">Kilograms.</param>
+/// <param name="Fixed">It stands in the ground, or is too heavy to push, until something hits it hard.</param>
+public sealed record Physics(float Mass, Material Material, bool Fixed = false, bool Floats = false, Hazard Hazard = Hazard.None)
+{
+    public IReadOnlyList<Anchor> Anchors { get; init; } = [];
+}
+
+/// <summary>A piece of a broken prop. Its node has its origin in its middle.</summary>
+public sealed record Shard(PropPart Part, Vector3 Size, float Mass);
 
 /// <summary>How a part moves. Its node has its origin on the hinge.</summary>
 /// <param name="Slides">Metres along the axis instead of degrees around it.</param>

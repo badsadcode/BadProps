@@ -39,7 +39,7 @@ internal sealed class Wonk
         _scale = _size / Vector3.Max(to - from, new(1e-4f));
         var random = maker.Random("wonk");
         // A tall thing leans further than a low one, but nothing loses much of its width.
-        Vector3 most = new(MathF.Min(0.09f, MathF.Min(_size.Y * 0.10f, _size.X * 0.15f)), MathF.Min(0.022f, MathF.Min(_size.Y, MathF.Max(_size.X, _size.Z)) * 0.03f), MathF.Min(0.09f, MathF.Min(_size.Y * 0.10f, _size.Z * 0.15f)));
+        Vector3 most = new Vector3(MathF.Min(0.09f, MathF.Min(_size.Y * 0.10f, _size.X * 0.15f)), MathF.Min(0.022f, MathF.Min(_size.Y, MathF.Max(_size.X, _size.Z)) * 0.03f), MathF.Min(0.09f, MathF.Min(_size.Y * 0.10f, _size.Z * 0.15f))) * recipe.Bending;
         // It leans one way: there the top hardly gives, and on the other side it comes in a lot.
         int leanX = random.Next() < 0.5f ? 0 : 1, leanZ = random.Next() < 0.5f ? 0 : 1;
         for (int i = 0; i < 8; i++)
@@ -53,7 +53,7 @@ internal sealed class Wonk
             _corners[i] = move;
         }
         _long = _size.X >= _size.Z ? 0 : 2;
-        _sag = recipe.Mount == Mount.Ceiling ? 0 : MathF.Min(MathF.Min(0.028f, _size.Y * 0.15f), _size[_long] * 0.018f) * random.Between(0.6f, 1);
+        _sag = recipe.Mount == Mount.Ceiling ? 0 : MathF.Min(MathF.Min(0.028f, _size.Y * 0.15f), _size[_long] * 0.018f) * random.Between(0.6f, 1) * recipe.Bending;
     }
 
     private Vector3 At(Vector3 p)
@@ -96,6 +96,7 @@ internal sealed class Wonk
             }
             if (node != maker.Nodes[0]) node.Pivot = pivot;
         }
+        for (int i = 0; i < maker.Anchors.Count; i++) maker.Anchors[i] = maker.Anchors[i] with { At = At(maker.Anchors[i].At) };
         for (int i = 0; i < maker.Uses.Count; i++) maker.Uses[i] = maker.Uses[i] with { At = At(maker.Uses[i].At) };
         for (int i = 0; i < maker.Shelves.Count; i++) maker.Shelves[i] = maker.Shelves[i] with { At = At(maker.Shelves[i].At) };
     }

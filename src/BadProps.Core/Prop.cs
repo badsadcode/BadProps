@@ -7,9 +7,27 @@ namespace BadProps.Core;
 /// <param name="Pivot">Where the hinge is, in the prop's coordinates.</param>
 public sealed record PropPart(string Name, MeshData Mesh, Vector3 Pivot, Motion? Motion)
 {
+    /// <summary>A light that is on. Hiding the part puts it out.</summary>
+    public bool Glows { get; init; }
+    /// <summary>A flat place for a sign.</summary>
+    public Label? Label { get; init; }
+    /// <summary>The part that carries it along, like the door that a sign is on.</summary>
+    public PropPart? On { get; init; }
     /// <summary>Where the part is when it has moved this far; the exported position if left out.</summary>
-    public Matrix4x4 Place(float? value = null) => (Motion?.At(value ?? Motion.Rest) ?? Matrix4x4.Identity) * Matrix4x4.CreateTranslation(Pivot);
+    public Matrix4x4 Place(float? value = null) => Place(p => p == this ? value : null);
+    /// <summary>The same if what carries it may have moved too.</summary>
+    /// <param name="moved">How far a part has moved. Null for the exported position.</param>
+    public Matrix4x4 Place(Func<PropPart, float?> moved)
+    {
+        var turned = Motion?.At(moved(this) ?? Motion.Rest) ?? Matrix4x4.Identity;
+        return On is null ? turned * Matrix4x4.CreateTranslation(Pivot) : turned * Matrix4x4.CreateTranslation(Pivot - On.Pivot) * On.Place(moved);
+    }
 }
+
+/// <summary>A flat place for a sign.</summary>
+/// <param name="Size">Width and height in metres.</param>
+/// <param name="Across">It shows the band <see cref="Bands.Blank"/> from its left edge to here.</param>
+public sealed record Label(Vector2 Size, float Across);
 
 /// <param name="Until">Distance in metres up to which it is meant. Past the last one the prop is too small to matter.</param>
 public sealed record PropLevel(IReadOnlyList<PropPart> Parts, float Until)
@@ -29,12 +47,33 @@ public sealed class Prop
     public IReadOnlyList<Shelfspace> Shelves { get; }
     public IReadOnlyList<Solid> Solids { get; }
     public IReadOnlyList<Band> Bands { get; }
+    /// <summary>For the types that have it so far.</summary>
+    public Physics? Physics { get; }
+    /// <summary>What is left when it breaks, if it can.</summary>
+    public IReadOnlyList<Shard> Broken { get; } = [];
     /// <summary>What it really fills, with everything closed.</summary>
     public (Vector3 Min, Vector3 Max) Bounds { get; }
     /// <summary>What the user should know, in plain words.</summary>
     public IReadOnlyList<string> Notes { get; }
 
     public static Prop Generate(PropRecipe recipe) => new(recipe.Checked());
+
+    /// <summary>For pictures: the pieces of the broken version, moved apart.</summary>
+    public Prop InPieces()
+    {
+        if (Broken.Count == 0) throw new ArgumentException($"{Type.Label}: this type does not break.");
+        var middle = (Bounds.Min + Bounds.Max) / 2;
+        var parts = Broken.Select(s => s.Part with { Pivot = s.Part.Pivot + (s.Part.Pivot - middle) * 0.35f }).ToList();
+        return new(this, parts);
+    }
+
+    private Prop(Prop whole, List<PropPart> parts)
+    {
+        (Recipe, Uses, Shelves, Solids, Bands, Notes) = (whole.Recipe, [], [], [], whole.Bands, []);
+        Levels = [.. whole.Levels.Select(l => new PropLevel(parts, l.Until))];
+        var all = parts.SelectMany(p => p.Mesh.Vertices.Select(v => v.Position + p.Pivot)).ToList();
+        Bounds = (all.Aggregate(Vector3.Min), all.Aggregate(Vector3.Max));
+    }
 
     private Prop(PropRecipe recipe)
     {
@@ -68,6 +107,16 @@ public sealed class Prop
         Bounds = (min, max);
         Solids = first.Solids.Count > 0 ? [.. first.Solids.Select(s => s with { Min = s.Min * shrink, Max = s.Max * shrink })] : [new Solid(min, max)];
         Notes = notes;
+        Physics = first.Physics is { } p0 ? p0 with { Mass = p0.Mass * MathF.Pow(shrink, 3), Anchors = [.. first.Anchors.Select(a => a with { At = a.At * shrink })] } : null;
+        if (!Type.Breaks) return;
+
+        var broken = new Maker(recipe, size, 0, true);
+        Type.Make(broken);
+        wonk?.Bend(broken);
+        var shares = broken.Nodes.Where(n => n.Indices.Count > 0).Select(n => n.Share).ToList();
+        Broken = [.. Finish(broken, shrink).Zip(shares).Select(p => new Shard(p.First, p.First.Mesh.Vertices.Select(v => v.Position).Aggregate(Vector3.Max) - p.First.Mesh.Vertices.Select(v => v.Position).Aggregate(Vector3.Min), (Physics?.Mass ?? 0) * p.Second / shares.Sum()))];
+        // The pieces may show what is hidden while it is whole.
+        Bands = [.. Bands.Concat(Broken.SelectMany(s => s.Part.Mesh.Bands).Select(b => Core.Bands.All[b])).Distinct().OrderBy(b => b.Index)];
     }
 
     /// <summary>Adds shade and dirt, and gathers what needs no node of its own.</summary>
@@ -76,7 +125,7 @@ public sealed class Prop
         var recipe = Recipe;
         var nodes = maker.Nodes.Where(n => n.Indices.Count > 0).ToList();
         var body = Triangles(maker.Nodes[0]).ToList();
-        float reach = Math.Clamp(maker.Size.Length() * 0.22f, 0.05f, 0.4f);
+        float reach = Math.Clamp(maker.Size.Length() * 0.22f, 0.05f, 0.4f) * maker.Reach;
         var parts = new List<PropPart>();
         foreach (var node in nodes)
         {
@@ -86,6 +135,7 @@ public sealed class Prop
             var vertices = new Vertex[node.Positions.Count];
             for (int i = 0; i < vertices.Length; i++)
             {
+                missing[i] *= Core.Bands.All[node.Bands[i]].Shade;
                 var at = node.Positions[i];
                 var color = node.Colors[i];
                 if (!Core.Bands.All[node.Bands[i]].Glows)
@@ -95,10 +145,13 @@ public sealed class Prop
                 }
                 vertices[i] = new((at - node.Pivot) * shrink, node.Normals[i], node.Uvs[i], MeshData.Pack(color));
             }
-            parts.Add(new(node.Name, new(vertices, [.. node.Bands], [.. node.Indices]), node.Pivot * shrink, node.Motion is { Slides: true } slide ? slide with { Max = slide.Max * shrink, Rest = slide.Rest * shrink } : node.Motion));
+            parts.Add(new(node.Name, new(vertices, [.. node.Bands], [.. node.Indices]), node.Pivot * shrink, node.Motion is { Slides: true } slide ? slide with { Max = slide.Max * shrink, Rest = slide.Rest * shrink } : node.Motion) 
+            {
+                Glows = node.Glows, Label = node.Label is { } l ? l with { Size = l.Size * shrink } : null, On = node.On is { } on ? parts.FirstOrDefault(p => p.Name == on.Name) : null,
+            });
         }
-        // From afar nothing moves any more, and one mesh is one draw call.
-        return maker.Level == 2 && parts.Count > 1 ? [Merge(parts)] : parts;
+        // From afar nothing moves any more, and one mesh is one draw call. Only a light still has to go out.
+        return maker.Level == 2 && parts.Count > 1 ? [Merge([.. parts.Where(p => !p.Glows)]), .. parts.Where(p => p.Glows).Select(p => p.On is null ? p : p with { On = null, Mesh = p.Mesh.Moved(p.Place() * Matrix4x4.CreateTranslation(-p.Pivot)) })] : parts;
 
         float Ground(Vector3 from, Vector3 ray) => recipe.Mount switch
         {
@@ -108,7 +161,7 @@ public sealed class Prop
         };
         static IEnumerable<(Vector3, Vector3, Vector3)> Triangles(Maker.Node n)
         {
-            for (int i = 0; i < n.Indices.Count; i += 3) yield return (n.Positions[n.Indices[i]], n.Positions[n.Indices[i + 1]], n.Positions[n.Indices[i + 2]]);
+            for (int i = 0; i < n.Indices.Count; i += 3) if (!Core.Bands.All[n.Bands[n.Indices[i]]].Holes) yield return (n.Positions[n.Indices[i]], n.Positions[n.Indices[i + 1]], n.Positions[n.Indices[i + 2]]);
         }
     }
 
