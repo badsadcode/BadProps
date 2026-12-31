@@ -122,6 +122,13 @@ public sealed class FactoryTests : IDisposable
     [InlineData("sandbag_corner")]
     [InlineData("chain_link_fence")]
     [InlineData("chain_link_corner")]
+    [InlineData("scifi_wall")]
+    [InlineData("scifi_wall_corner")]
+    [InlineData("scifi_barrier")]
+    [InlineData("cable_run")]
+    [InlineData("cable_run_corner")]
+    [InlineData("pipe_run")]
+    [InlineData("pipe_run_corner")]
     public void PiecesReachTheEdgeWhereTheNextOneBegins(string type)
     {
         foreach (var look in Enum.GetValues<Look>())
@@ -139,6 +146,50 @@ public sealed class FactoryTests : IDisposable
         Assert.Equal("sandbag_corner", Slot.Fill("""{"type":"sandbag_wall","tags":["corner"]}""").Type);
     }
 
+    /// <summary>Two habitats, or two walls, with a gap or a bump between them would show.</summary>
+    [Theory]
+    [InlineData("habitat_module", "ends", "through")]
+    [InlineData("scifi_wall", "piece", "gate")]
+    [InlineData("scifi_wall", "piece", "breach")]
+    public void OutpostsJoinAtBothEnds(string type, string key, string value)
+    {
+        var recipe = PropRecipe.For(type).With(key, value);
+        var prop = Prop.Generate(recipe);
+        Assert.Equal(2, prop.Uses.Count(u => u.Kind == "join"));
+        foreach (var level in prop.Levels)
+        {
+            Assert.Equal(recipe.Size.X / 2, level.Parts[0].Mesh.Vertices.Max(v => v.Position.X), 0.002f);
+            Assert.Equal(-recipe.Size.X / 2, level.Parts[0].Mesh.Vertices.Min(v => v.Position.X), 0.002f);
+        }
+    }
+
+    [Fact]
+    public void ACommandPostHasAScreenThatAGameCanColour()
+    {
+        foreach (var level in Prop.Generate(PropRecipe.For("command_post")).Levels)
+            Assert.Equal([Bands.Screen.Index], Assert.Single(level.Parts, p => p.Name == "screen").Mesh.Bands.Select(b => (int)b).Distinct());
+    }
+
+    /// <summary>From afar a game reads the texture at a sixteenth of its size. Nothing of one band may be mixed into the next one there.</summary>
+    [Theory]
+    [InlineData(Look.Neat)]
+    [InlineData(Look.Rustic)]
+    public void NeighboursOnTheSciFiPageDoNotMix(Look look)
+    {
+        var atlas = Atlas.For(Era.SciFi, look);
+        foreach (var image in new[] { atlas.Color, atlas.Normal, atlas.Surface, atlas.Glow })
+            foreach (var band in atlas.Bands)
+            {
+                int first = (int)MathF.Round(atlas.Map(band.Index, default).Y * atlas.Height) - band.Guard, last = first + band.Rows - 1;
+                for (int i = 1; i <= 16; i++)
+                {
+                    Assert.True(Row(first - i).SequenceEqual(Row(first)), $"{band.Name}, {i} above");
+                    Assert.True(Row(last + i).SequenceEqual(Row(last)), $"{band.Name}, {i} below");
+                }
+                ReadOnlySpan<byte> Row(int y) => image.Pixels.AsSpan(y * Atlas.Width * 4, Atlas.Width * 4);
+            }
+    }
+
     [Fact]
     public void APlaceForAStackOfChairsGetsAStack()
     {
@@ -151,16 +202,16 @@ public sealed class FactoryTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, true);
 
-    public static TheoryData<string> StandIns => [.. Catalog.All.Where(t => t.For is (_, "modern")).Select(t => t.Id)];
+    public static TheoryData<string> StandIns => [.. Catalog.All.Where(t => t.For is (_, "modern" or "scifi")).Select(t => t.Id)];
 
-    /// <summary>A place made for the older type, with its usual size and the tag "modern", takes the modern one.</summary>
+    /// <summary>A place made for the older type, with its usual size and the tag of an era, takes the one from that era.</summary>
     [Theory, MemberData(nameof(StandIns))]
     public void AModernOneFitsWhereTheOldOneStood(string type)
     {
         var old = Catalog.Get(Catalog.Get(type).For!.Value.Type);
-        var recipe = Slot.Fill(FormattableString.Invariant($$"""{"type":"{{old.Id}}","mount":"{{old.Mounts[0].ToString().ToLowerInvariant()}}","size":[{{old.Size.X}},{{old.Size.Y}},{{old.Size.Z}}],"tags":["modern"]}"""));
+        var recipe = Slot.Fill(FormattableString.Invariant($$"""{"type":"{{old.Id}}","mount":"{{old.Mounts[0].ToString().ToLowerInvariant()}}","size":[{{old.Size.X}},{{old.Size.Y}},{{old.Size.Z}}],"tags":["{{Catalog.Get(type).For!.Value.Tag}}"]}"""));
         Assert.Equal(type, recipe.Type);
-        Assert.Equal(Era.Modern, recipe.Era);
+        Assert.Equal(Catalog.Get(type).Eras[0], recipe.Era);
         Assert.Empty(Prop.Generate(recipe).Notes);
     }
 

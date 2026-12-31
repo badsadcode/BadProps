@@ -129,7 +129,7 @@ For games with many kinds of wood there is `raw`: no tint, only shade and small 
 It can take the place of the neat one: the same recipe gives the same size, origin, node names, pivots, movements and places to use. Corners only move inwards, by a few millimetres, and board ends by up to 14 mm. Close by, tops and lids of several pieces cost some triangles more; the far levels cost the same.
 `--wear` still counts, but starts from the middle: a rustic prop with `--wear 0` is not new.
 
-With `--shared` it has textures of its own, `badprops_rustic_crafted_*.png` (`badprops_rustic_factory_*.png` for the modern eras). They have the layout of the neat ones, so everything said about bare wood holds, and a game needs one more material for each look. Stone, clay, glass, wax and hay are the same in both.
+With `--shared` it has textures of its own, `badprops_rustic_crafted_*.png` (`badprops_rustic_factory_*.png` for the modern era, `badprops_rustic_scifi_*.png` for sci-fi). They have the layout of the neat ones, so everything said about bare wood holds, and a game needs one more material for each look. Stone, clay, glass, wax and hay are the same in both.
 Dark wear, like cracks, stains, dents and gaps, is in the colour and shows through any two colours a game paints the wood with. How grey the wood has gone is in the **red** channel of the surface texture, which glTF leaves free: 1 is fresh, 0 is all grey. In the neat textures red is 1 everywhere, so one shader does for both. [godot/raw_wood.gdshader](../godot/raw_wood.gdshader) shows how.
 A set is either neat or not, because it has one texture. Rustic and stylized props can be in one set.
 
@@ -196,6 +196,25 @@ At each end of a fence stands half a post, and two halves make a whole one. A `s
 **What turns, opens and lights up** is a node of its own, also when it is shut: doors, drawers, lids, the blades of a fan, the dish of the radar, wheels, the arm of the gate. What sits on a moving part hangs below its node: the glow in the lamp of a `searchlight`, and that lamp in the fork that turns. `badprops describe <type>` lists the settings of one type.
 
 In the stylized look they are bent less than hand-made things, and what joins stays straight. Paint is tinted, so its rust gets darker on dark paint and redder on red paint. `badprops_factory_*.png` is their texture, `badprops_rustic_factory_*.png` in the two old looks.
+
+## An outpost in space
+
+What the section before says about physics, glows, labels, broken pieces and joining holds here too. `examples/scifi.ps1` makes the whole set on one texture, `badprops_rustic_scifi_*.png`, or `badprops_scifi_*.png` in the neat look.
+**For something worn but straight take `--look rustic`.** Nothing here is bent in the stylized look either; it only gets somewhat thicker in places. The coating chips down to dark steel, and there is dust, but no rust.
+
+- `--color` is the plates: `white`, `bone` (softer, for bright sun), `grey`, `graphite`, `sand` or `olive`. The frame is always dark.
+- `--accent` is whoever owns it: `orange`, `yellow`, `red`, `blue`, `turquoise`, `green` or `white`. The small lamps go with it.
+
+**Walls.** A `scifi_wall` is `solid`, a `gate` or a `breach` that was shot open. It joins on the left and right, and above 2.35 m a gate has a lintel. A `scifi_wall_corner` is a post as thick as the wall: a `corner` joins at +X and +Z, an `end` at -X, `between` at both sides, a `crossing` all around. With walls of 4.9 m and posts of 0.7 m everything stands on a grid of 5.6 m. Walls also join without a post.
+**Barriers** are flat on top, half a metre deep. The `folding` one has a part `shield` that turns down onto its back, and two struts on it that fold against it.
+**Containers** bear another one: a `join` on top says where. Their doors are at +X. The `passage` is open at both ends, and its floor lies almost on the ground.
+**`command_post`:** its `screen` is a glowing node with nothing else on it. Give it a material of the game's own to show who holds the base. `light` in `use` is its shine.
+**`beacon_mast`:** the node `lamp` is the light on top. **`turret_base`:** the `ring` turns, and the `join` on top is where the gun goes. **`floodlight`** and **`antenna_dish`** turn around, and tilt on what turns.
+**`habitat_module`:** `--ends right`, `left` or `through` opens ends, and two open ends join to one room. The floor is 0.18 m up. Its windows are glows. From level 2 on it is an outline with nothing inside.
+**`fuel_cell_rack`:** `cell_1` to `cell_6` are nodes, each with its glow below it. `--cells` says how many are left.
+**`cable_run`, `pipe_run`** and their corners join like walls. A pipe corner fits a pipe run of the same height that is 0.7 m deep.
+
+A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
 
@@ -531,6 +550,7 @@ In the stylized look they are bent less than hand-made things, and what joins st
 | `gas_bottle` |  | modern | floor | 0.3 x 0.6 x 0.3 | 0.18 x 0.36 x 0.18 | 0.5 x 1.8 x 0.5 | 250 |
 | `ibc_tank` |  | modern | floor | 1.2 x 1.16 x 1 | 0.72 x 0.696 x 0.6 | 1.8 x 1.74 x 1.5 | 400 |
 | `tarp_pile` | `covered_pile` | modern | floor | 2 x 1.2 x 1.5 | 1.2 x 0.72 x 0.9 | 3 x 1.8 x 2.25 | 330 |
+| `scifi_container` |  | scifi | floor | 6.1 x 2.6 x 2.45 | 3 x 2.3 x 2 | 12.2 x 3 x 3 | 900 |
 
 ### Military
 
@@ -553,6 +573,25 @@ In the stylized look they are bent less than hand-made things, and what joins st
 | `siren` |  | modern | floor | 0.8 x 5 x 0.8 | 0.48 x 3 x 0.48 | 1.2 x 7.5 x 1.2 | 400 |
 | `radio_mast` |  | modern | floor | 1 x 6 x 1 | 0.6 x 3.6 x 0.6 | 1.5 x 9 x 1.5 | 640 |
 | `satellite_dish` |  | modern | floor | 2.4 x 2.8 x 2 | 0.5 x 0.6 x 0.5 | 3.6 x 4.2 x 3 | 270 |
+| `scifi_wall` |  | scifi | floor | 4.9 x 2.6 x 0.7 | 2 x 1.2 x 0.4 | 6 x 4 x 1 | 930 |
+| `scifi_wall_corner` |  | scifi | floor | 0.7 x 2.6 x 0.7 | 0.4 x 1.2 x 0.4 | 1 x 4 x 1 | 300 |
+| `scifi_barrier` |  | scifi | floor | 3.2 x 1.05 x 0.6 | 1.6 x 0.8 x 0.45 | 4 x 1.3 x 0.9 | 420 |
+| `command_post` |  | scifi | floor | 1.5 x 1.15 x 0.9 | 0.9 x 0.69 x 0.54 | 2.25 x 1.725 x 1.35 | 290 |
+| `ammo_station` |  | scifi | floor | 1.5 x 0.75 x 0.8 | 0.9 x 0.45 x 0.48 | 2.25 x 1.125 x 1.2 | 490 |
+| `beacon_mast` |  | scifi | floor | 1.2 x 15 x 1.2 | 0.8 x 6 x 0.8 | 2 x 30 x 2 | 480 |
+| `boundary_light` |  | scifi | floor | 0.1 x 0.8 x 0.1 | 0.06 x 0.48 x 0.06 | 0.15 x 1.2 x 0.15 | 40 |
+| `scifi_generator` |  | scifi | floor | 2.2 x 1.6 x 1.2 | 1.32 x 0.96 x 0.72 | 3.3 x 2.4 x 1.8 | 490 |
+| `floodlight` |  | scifi | floor | 0.8 x 2.6 x 0.8 | 0.48 x 1.56 x 0.48 | 1.2 x 3.9 x 1.2 | 300 |
+| `turret_base` |  | scifi | floor | 1.2 x 1.1 x 1.2 | 0.72 x 0.66 x 0.72 | 1.8 x 1.65 x 1.8 | 640 |
+| `habitat_module` |  | scifi | floor | 6 x 3 x 4 | 4 x 2.7 x 3 | 12 x 4 x 6 | 1400 |
+| `watchtower` |  | scifi | floor | 3 x 7 x 3 | 2.2 x 4.5 x 2.2 | 5 x 14 x 5 | 900 |
+| `antenna_dish` |  | scifi | floor | 2 x 2.4 x 2 | 1.2 x 1.44 x 1.2 | 3 x 3.6 x 3 | 350 |
+| `sensor_pole` |  | scifi | floor | 0.6 x 3 x 0.6 | 0.36 x 1.8 x 0.36 | 0.9 x 4.5 x 0.9 | 330 |
+| `cable_run` |  | scifi | floor | 2 x 0.14 x 0.5 | 1.2 x 0.084 x 0.3 | 6 x 0.3 x 1 | 90 |
+| `cable_run_corner` |  | scifi | floor | 0.6 x 0.14 x 0.6 | 0.36 x 0.084 x 0.36 | 1.5 x 0.3 x 1.5 | 260 |
+| `pipe_run` |  | scifi | floor | 3 x 0.7 x 0.7 | 1.8 x 0.42 x 0.42 | 6 x 1.2 x 1.2 | 340 |
+| `pipe_run_corner` |  | scifi | floor | 1 x 0.7 x 1 | 0.8 x 0.42 x 0.8 | 2 x 1.05 x 2 | 420 |
+| `fuel_cell_rack` |  | scifi | floor | 1.3 x 1.2 x 0.6 | 0.78 x 0.72 x 0.36 | 1.95 x 1.8 x 0.9 | 700 |
 
 ### Street
 
@@ -596,6 +635,7 @@ In the stylized look they are bent less than hand-made things, and what joins st
 | `radar_dish` |  | modern | floor | 4 x 5 x 2 | 2.4 x 3 x 1.2 | 6 x 7.5 x 3 | 700 |
 | `tool_trolley` |  | modern | floor | 0.8 x 1 x 0.5 | 0.48 x 0.6 x 0.3 | 1.2 x 1.5 x 0.75 | 980 |
 | `engine_stand` |  | modern | floor | 1 x 1.3 x 1.2 | 0.6 x 0.78 x 0.72 | 1.5 x 1.95 x 1.8 | 900 |
+| `landing_pad_light` |  | scifi | floor | 0.36 x 0.14 x 0.36 | 0.216 x 0.084 x 0.216 | 0.54 x 0.21 x 0.54 | 110 |
 
 <!-- end of types -->
 
@@ -620,3 +660,5 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 | `piano` | V | |
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
+
+For sci-fi, the outpost is complete. After it come crates and things to pick up, the inside of ships, and what lies around on planets.

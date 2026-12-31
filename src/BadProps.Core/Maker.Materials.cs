@@ -34,11 +34,11 @@ public sealed partial class Maker
     private static readonly Dictionary<string, Vector3> PaintTints = new()
     {
         ["white"] = new(0.95f, 0.94f, 0.90f), ["grey"] = new(0.60f, 0.63f, 0.64f), ["black"] = new(0.17f, 0.17f, 0.18f), ["blue"] = new(0.29f, 0.46f, 0.63f), ["turquoise"] = new(0.33f, 0.62f, 0.61f), ["green"] = new(0.33f, 0.50f, 0.38f),
-        ["olive"] = new(0.42f, 0.44f, 0.28f), ["sand"] = new(0.80f, 0.71f, 0.53f), ["yellow"] = new(0.92f, 0.70f, 0.20f), ["orange"] = new(0.78f, 0.40f, 0.15f), ["red"] = new(0.50f, 0.13f, 0.10f), ["brown"] = new(0.50f, 0.27f, 0.19f),
+        ["olive"] = new(0.42f, 0.44f, 0.28f), ["sand"] = new(0.80f, 0.71f, 0.53f), ["yellow"] = new(0.92f, 0.70f, 0.20f), ["orange"] = new(0.78f, 0.40f, 0.15f), ["red"] = new(0.50f, 0.13f, 0.10f), ["brown"] = new(0.50f, 0.27f, 0.19f), ["bone"] = new(0.70f, 0.69f, 0.65f), ["graphite"] = new(0.18f, 0.195f, 0.215f),
     };
 
-    /// <summary>A surface in the colour that was chosen, or in one that is named. The sun has bleached it.</summary>
-    public Finish Painted(Band band, string? color = null) => new(band, Vector3.Lerp(PaintTints[color ?? Choice("color")], new(0.82f, 0.80f, 0.74f), 0.04f + Wear * 0.26f));
+    /// <summary>A surface in the colour that was chosen, or in one that is named. The sun has bleached it, but the coating of armour plate keeps its colour.</summary>
+    public Finish Painted(Band band, string? color = null) => new(band, Vector3.Lerp(PaintTints[color ?? Choice("color")], new(0.82f, 0.80f, 0.74f), band == Bands.Plate || band == Bands.Hazard ? Wear * 0.10f : 0.04f + Wear * 0.26f));
     public static Finish Rust { get; } = new(Bands.Rust, Vector3.One);
     public static Finish Concrete { get; } = new(Bands.Concrete, Vector3.One);
     /// <summary>What comes out of a factory is a little thicker in the stylized look. Only close by, where it shows.</summary>

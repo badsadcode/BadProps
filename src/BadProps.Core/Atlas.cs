@@ -19,26 +19,32 @@ public sealed class Atlas
     private readonly Dictionary<int, int> _top = [];
     private readonly Lazy<Painted> _pictures;
     private readonly Look _look;
+    private readonly int _gutter;
 
-    public Atlas(IEnumerable<Band> bands, Look look = Look.Neat)
+    /// <param name="gutter">Rows above and below every band that repeat its edge, so that small versions of the texture do not mix neighbours. With one, the bands stay in the order they are given in.</param>
+    public Atlas(IEnumerable<Band> bands, Look look = Look.Neat, int gutter = 0)
     {
         _look = PaintedAs(look);
-        Bands = [.. bands.Distinct().OrderBy(b => b.Index)];
+        _gutter = gutter;
+        Bands = gutter > 0 ? [.. bands.Distinct()] : [.. bands.Distinct().OrderBy(b => b.Index)];
         int y = 0;
-        foreach (var band in Bands) { _top[band.Index] = y; y += band.Rows; }
+        foreach (var band in Bands) { _top[band.Index] = y + gutter; y += band.Rows + gutter * 2; }
         Height = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(y, 64));
         _pictures = new(Compose);
     }
 
     /// <summary>The atlas that all props of an era and look can share, whenever they were exported. Every look has the same band in the same place.</summary>
-    public static Atlas For(Era era, Look look = Look.Neat) => Pages.GetOrAdd((era, PaintedAs(look)), k => new Atlas(Core.Bands.Page(k.Item1), k.Item2));
+    public static Atlas For(Era era, Look look = Look.Neat) => Pages.GetOrAdd((era, PaintedAs(look)), k => Of(k.Item1, Core.Bands.Page(k.Item1), k.Item2));
+
+    /// <summary>For some bands of an era. The pages of the older eras are full and in use, so only the one for sci-fi has gutters.</summary>
+    public static Atlas Of(Era era, IReadOnlyList<Band> used, Look look) => era == Era.SciFi ? new(Core.Bands.Page(era).Where(used.Contains), look, 16) : new(used, look);
 
     /// <summary>Old things have the same textures, whatever their shape.</summary>
     public static Look PaintedAs(Look look) => look == Look.Neat ? Look.Neat : Look.Rustic;
 
     public IReadOnlyList<Band> Bands { get; }
     public int Height { get; }
-    public int UsedRows => Bands.Sum(b => b.Rows);
+    public int UsedRows => Bands.Sum(b => b.Rows + _gutter * 2);
     public bool Glows => Bands.Any(b => b.Glows);
 
     public Image Color => _pictures.Value.Color;
@@ -62,10 +68,16 @@ public sealed class Atlas
         foreach (var band in Bands)
         {
             var one = Done.GetOrAdd((band, band.Old is null ? Look.Neat : _look), k => new(() => Paint(k.Item1, k.Item2))).Value;
-            all.Color.Paste(one.Color, _top[band.Index]);
-            all.Normal.Paste(one.Normal, _top[band.Index]);
-            all.Surface.Paste(one.Surface, _top[band.Index]);
-            all.Glow.Paste(one.Glow, _top[band.Index]);
+            foreach (var (page, strip) in new[] { (all.Color, one.Color), (all.Normal, one.Normal), (all.Surface, one.Surface), (all.Glow, one.Glow) })
+            {
+                int top = _top[band.Index], row = Width * 4, last = (band.Rows - 1) * row;
+                page.Paste(strip, top);
+                for (int i = 1; i <= _gutter; i++)
+                {
+                    Array.Copy(strip.Pixels, 0, page.Pixels, (top - i) * row, row);
+                    Array.Copy(strip.Pixels, last, page.Pixels, (top + band.Rows - 1 + i) * row, row);
+                }
+            }
         }
         return all;
     }

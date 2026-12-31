@@ -1,10 +1,10 @@
 # BadProps
 
-Makes game-ready props: furniture, containers, lamps, fires, and what stands in smithies and on quays. For any era: so far mostly the Middle Ages and today. One recipe and one seed always give the same files, byte for byte.
+Makes game-ready props: furniture, containers, lamps, fires, and what stands in smithies and on quays. For any era: so far mostly the Middle Ages and today, with a first outpost in space. One recipe and one seed always give the same files, byte for byte.
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 311 types: 182 for the Middle Ages, 127 for the modern world, and one from each other era.
+There are 332 types: 182 for the Middle Ages, 127 for the modern world, 22 for sci-fi, and one for fantasy.
 
 ## Use it
 
@@ -156,6 +156,13 @@ The low clay stove has a mouth for the fire under every pot. It gets a flue if i
 ![Market stall, awning, fish rack, net on a rack, drying rack, beehives, anchor, and the stall from the seller's side](docs/images/market_and_fishing.jpg)
 
 A stall sells fruit, bread, fish, pots or nothing.
+
+## An outpost in space
+
+![An outpost by day, from inside, in its habitat and at night, in Godot](docs/images/outpost.jpg)
+
+Walls with a gate and a breach, barriers, containers, a command post, an ammunition station, a beacon, a generator, habitats to walk through, a watchtower, and what fills the space between them. Thick, straight and worn, with the owner's colour as a setting: `--accent blue` makes it somebody else's.
+`examples/scifi.ps1` makes 40 pieces of it on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
 
 ## The modern world
 

@@ -1,0 +1,52 @@
+using System.Numerics;
+
+namespace BadProps.Core.Types;
+
+/// <summary>
+/// Short ways to describe what a company in space buys: thick plates in one colour on a dark frame, a little of the owner's colour, and small lamps.
+/// All of it is straight, whatever the look.
+/// </summary>
+internal static class SciFi
+{
+    /// <summary>The colour of the plates.</summary>
+    public static readonly Setting Color = Common.Paint(1, "white", "bone", "grey", "graphite", "sand", "olive");
+    /// <summary>The colour of whoever owns it. The small lamps go with it.</summary>
+    public static readonly ChoiceSetting Accent = Setting.Choice("accent", "Owner's colour", new("orange", "Orange"), new("yellow", "Yellow", 2), new("red", "Red", 2), new("blue", "Blue", 2), new("turquoise", "Turquoise", 2), new("green", "Green", 2), new("white", "White", 2));
+    public static Vector3 V(float x, float y, float z) => new(x, y, z);
+    public static readonly Setting Open = Modern.Open, Lit = Modern.Lit, Sign = Setting.Switch("label", "Place for a sign", false);
+
+    public static PropType Type(string id, string label, Category category, Vector3 size, int budget, string about, Setting[] settings, Action<Maker> make, bool breaks = false, bool joins = false, Vector3? min = null, Vector3? max = null, string[]? aliases = null, (string, string)? @for = null)
+        => Modern.Type(id, label, category, size, budget, about, [Color, Accent, .. settings], make, breaks, joins, 0, min, max, aliases: aliases, @for: @for) with { Eras = [Era.SciFi] };
+
+    public static Finish Hull(Maker m) => m.Painted(Bands.Plate).Shade(m.Random("sun").Between(0.92f, 1.02f));
+    public static Finish Frame(Maker m) => m.Painted(Bands.Plate, "graphite").Shade(m.Random("sun").Between(0.94f, 1.04f));
+    public static Finish Trim(Maker m) => m.Painted(Bands.Plate, m.Choice("accent"));
+    public static Finish Warning(Maker m) => m.Painted(Bands.Hazard, m.Choice("accent"));
+    /// <summary>For floors that people walk on.</summary>
+    public static Finish Deck { get; } = new(Bands.Deck, new(0.62f, 0.64f, 0.66f));
+    /// <summary>A second colour next to the frame and the plates.</summary>
+    public static Finish Coat(Maker m, string color) => m.Painted(Bands.Plate, color);
+    /// <summary>The lamp that goes with the owner's colour.</summary>
+    public static string Light(Maker m) => m.Choice("accent") switch { "orange" or "yellow" => "amber", "turquoise" => "blue", var c => c };
+
+    /// <summary>Upright, with eight flat sides at every level, one of which looks to the front.</summary>
+    public static void Octagon(Maker m, Finish f, (float R, float Y)[] profile) => m.Lathe(f, profile, 8, facets: true, top: true, bottom: m.Broken, turn: MathF.PI / 8, open: (_, _) => false);
+
+    /// <summary>Which of the coloured lamps on the texture that is.</summary>
+    public static int LightIndex(Maker m) => Array.IndexOf(["red", "green", "blue", "amber", "white"], Light(m));
+
+    /// <summary>A round lamp in the owner's colour, upright like a lathe. It goes into <see cref="Maker.Glowing"/>.</summary>
+    public static void GlowingDrum(Maker m, float radius, float low, float high, int sides)
+    {
+        float u = LightIndex(m) / 5f;
+        for (int i = 0; i < sides; i++)
+        {
+            float a = MathF.Tau * i / sides, b = MathF.Tau * (i + 1) / sides;
+            Vector3 from = new(MathF.Sin(a) * radius, low, MathF.Cos(a) * radius), to = new(MathF.Sin(b) * radius, low, MathF.Cos(b) * radius);
+            m.Picture(new(Bands.Signal, Vector3.One), from, to - from, new(0, high - low, 0), u + 0.04f, u + 0.16f);
+        }
+    }
+
+    /// <summary>Two places where the next piece goes on, at the left and right end.</summary>
+    public static void JoinsAtBothEnds(Maker m) => Maker.Sides(s => m.Use("join", new(s * m.W / 2, 0, 0), Vector3.UnitX * s));
+}

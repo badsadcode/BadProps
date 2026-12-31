@@ -6,6 +6,7 @@ var _sun := DirectionalLight3D.new()
 var _world := WorldEnvironment.new()
 var _camera := Camera3D.new()
 var _lamps: Array[OmniLight3D] = []
+var folder := "res://yard"
 
 func _ready() -> void:
 	_scenery()
@@ -63,7 +64,7 @@ func _ready() -> void:
 	get_tree().quit()
 
 func _put(piece: String, at: Vector3, turn := 0.0) -> void:
-	var model: Node3D = load("res://yard/%s.glb" % piece).instantiate()
+	var model: Node3D = load("%s/%s.glb" % [folder, piece]).instantiate()
 	add_child(model)
 	model.position = at
 	model.rotation_degrees.y = turn

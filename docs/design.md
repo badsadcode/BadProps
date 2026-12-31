@@ -5,7 +5,7 @@ BadProps makes the things that stand around in a game: furniture, tools, contain
 ## Rules that decide
 
 1. **Few triangles first.** Every type has a budget and a test holds it to that. The shape carries the silhouette; grain, joints, nails and dents are in the texture and the normal map; corners are darkened in the vertex colours.
-2. **One material.** Everything made by hand (medieval, fantasy) is on one texture page, everything from a factory (sci-fi, modern) on another. A room full of props can be one material. The exception is wire mesh: a second material with the same textures cuts out its holes.
+2. **One material.** Everything made by hand (medieval, fantasy) is on one texture page, everything from a factory of today on another, and everything from space (sci-fi) on a third. A room full of props can be one material. The exception is wire mesh: a second material with the same textures cuts out its holes.
 3. **The same recipe gives the same bytes.**
 4. **A type is cheap to add.** One object, no other file changes except its line in the catalogue.
 
@@ -54,6 +54,8 @@ The page is a trim sheet: every material is a strip that repeats sideways. That 
 The page for hand-made things is full: all of its 2048 rows are taken. Hay got its rows from rubble and tiles, which moved the bands after them: models exported with `--shared` before that need their page exported again. The next material needs a smaller one elsewhere too, or a second page.
 
 The page for factory-made things has 1984 rows taken of 2048, so it is as good as full. New bands go to its end, so that older exports keep fitting. What comes next has to make do with the materials that are there, or gets a second page.
+
+The page for sci-fi has 1824 of 2048 rows taken, because every band there has a gutter of 16 rows on both sides that repeats its edge. Without one, small versions of a texture mix neighbours, which shows as coloured specks from afar. The two older pages have only the three rows inside each band. What glows comes first, away from the pale plates; new bands go to the end. It shares plain materials such as plastic, glass and screens with the one for today, and has its own armour plate, tread plate and warning stripes, all of which take a tint.
 
 Glass is dark and shiny, not see-through. That keeps one opaque material, and nothing has to be sorted.
 

@@ -39,7 +39,7 @@ public static class Exporter
         var prop = Prop.Generate(recipe);
         string name = recipe.FileName;
         var output = new Output(folder);
-        var atlas = options.Textures == Textures.Shared ? Atlas.For(recipe.Era, recipe.Look) : new Atlas(prop.Bands, recipe.Look);
+        var atlas = options.Textures == Textures.Shared ? Atlas.For(recipe.Era, recipe.Look) : Atlas.Of(recipe.Era, prop.Bands, recipe.Look);
         string? shared = options.Textures == Textures.Shared ? SaveAtlas(recipe.Era, recipe.Look, output) : null;
         Write(output, name, [(name, prop)], atlas, shared, options);
         var json = About(prop, options, name, atlas);
@@ -55,12 +55,12 @@ public static class Exporter
         var output = new Output(folder);
         var look = props[0].Prop.Recipe.Look;
         if (props.Any(p => Atlas.PaintedAs(p.Prop.Recipe.Look) != Atlas.PaintedAs(look))) throw new ArgumentException("Neat and old props are on different textures. Make a set of each.");
-        var atlas = new Atlas(props.SelectMany(p => p.Prop.Bands), look);
+        var atlas = Atlas.Of(props.All(p => p.Prop.Recipe.Era == Era.SciFi) ? Era.SciFi : Era.Medieval, [.. props.SelectMany(p => p.Prop.Bands)], look);
         string? shared = null;
         if (options.Textures == Textures.Shared)
         {
             var eras = props.Select(p => p.Prop.Recipe.Era).Distinct().ToList();
-            if (eras.Select(e => Atlas.For(e)).Select(a => a.Bands.Count + ":" + a.Bands[0].Name + a.Bands[^1].Name).Distinct().Count() > 1) throw new ArgumentException("Hand-made and factory-made props are on different shared textures. Export this set with its texture inside.");
+            if (eras.Select(e => Atlas.For(e)).Select(a => a.Bands.Count + ":" + a.Bands[0].Name + a.Bands[^1].Name).Distinct().Count() > 1) throw new ArgumentException("Hand-made, factory-made and sci-fi props are on different shared textures. Export this set with its texture inside.");
             atlas = Atlas.For(eras[0], look);
             shared = SaveAtlas(eras[0], look, output);
         }
@@ -98,7 +98,7 @@ public static class Exporter
 
     private static string SaveAtlas(Era era, Look look, Output output)
     {
-        string name = "badprops_" + (look != Look.Neat ? "rustic_" : "") + (era is Era.Medieval or Era.Fantasy ? "crafted" : "factory");
+        string name = "badprops_" + (look != Look.Neat ? "rustic_" : "") + era switch { Era.Medieval or Era.Fantasy => "crafted", Era.SciFi => "scifi", _ => "factory" };
         var atlas = Atlas.For(era, look);
         output.Write(name + "_color.png", atlas.Color.ToPng());
         output.Write(name + "_normal.png", atlas.Normal.ToPng());

@@ -1,0 +1,25 @@
+# Makes an outpost of the sci-fi era, with the texture that all of it shares.
+#   powershell -File examples/scifi.ps1 [-Look neat|rustic] [-Color white] [-Accent orange] [-Out folder]
+param([ValidateSet('neat', 'rustic', 'stylized')][string]$Look = 'rustic', [string]$Color = 'white', [string]$Accent = 'orange', [string]$Out = (Join-Path $PSScriptRoot "../out/scifi_$Look"))
+$ErrorActionPreference = 'Stop'
+dotnet build (Join-Path $PSScriptRoot '../src/BadProps.Cli') -c Release -v q --nologo -maxcpucount:4
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+$tool = Join-Path $PSScriptRoot '../src/BadProps.Cli/bin/Release/net10.0/badprops.dll'
+
+$pieces = @(
+    # Walls
+    'scifi_wall --piece solid', 'scifi_wall --name scifi_wall_sign --piece solid --label yes', 'scifi_wall --name scifi_wall_low --piece solid --size 4.9,1.6,0.7', 'scifi_wall --name scifi_wall_high --piece solid --size 4.9,3.4,0.7', 'scifi_wall --name scifi_wall_gate --piece gate', 'scifi_wall --name scifi_wall_breach --piece breach',
+    'scifi_wall_corner --piece corner', 'scifi_wall_corner --name scifi_wall_end --piece end', 'scifi_wall_corner --name scifi_wall_between --piece between', 'scifi_wall_corner --name scifi_wall_crossing --piece crossing', 'scifi_wall_corner --name scifi_wall_corner_low --piece corner --size 0.7,1.6,0.7', 'scifi_wall_corner --name scifi_wall_corner_high --piece corner --size 0.7,3.4,0.7',
+    'scifi_barrier --kind solid', 'scifi_barrier --name scifi_barrier_folding --kind folding', 'scifi_container --kind closed', 'scifi_container --name scifi_container_passage --kind passage',
+    # What the base is about
+    'command_post', 'ammo_station', 'beacon_mast', 'boundary_light', 'scifi_generator', 'floodlight', 'turret_base',
+    # Buildings
+    'habitat_module', 'habitat_module --name habitat_module_right --ends right', 'habitat_module --name habitat_module_left --ends left', 'habitat_module --name habitat_module_through --ends through', 'watchtower', 'watchtower --name watchtower_open --roof no --size 3,5.5,3',
+    # In between
+    'landing_pad_light', 'antenna_dish', 'sensor_pole', 'cable_run', 'cable_run_corner', 'pipe_run --valve none', 'pipe_run --name pipe_run_valve --valve wheel', 'pipe_run_corner', 'fuel_cell_rack', 'fuel_cell_rack --name fuel_cell_rack_empty --cells 0')
+foreach ($piece in $pieces) {
+    dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
+    if ($LASTEXITCODE) { throw "$piece failed" }
+}
+# The one from before the outposts has no owner.
+dotnet $tool make supply_case --look $Look --wear 0.45 --shared --out $Out | Out-Null

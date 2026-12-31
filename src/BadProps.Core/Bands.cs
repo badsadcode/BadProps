@@ -86,17 +86,22 @@ public static partial class Bands
         Grille = new("grille", 32, 0.8f, 0.2f, PaintGrille, 0, false, true),
         Goods = new("goods", 64, 3.2f, 0.2f, PaintGoods, 0, false, true),
         Camo = new("camo", 64, 16, 0.75f, PaintCamo) { Holes = true, Guard = 8 },
-        Signal = new("signal", 16, 0.8f, 0.1f, PaintSignal, 0, true, true);
+        Signal = new("signal", 16, 0.8f, 0.1f, PaintSignal, 0, true, true),
+        Plate = new("plate", 256, 1.6f, 0.8f, (u, v) => PaintPlate(u, v, 0)) { Old = (u, v) => PaintPlate(u, v, 1) },
+        Deck = new("deck", 128, 1.6f, 0.4f, (u, v) => PaintDeck(u, v, 0)) { Old = (u, v) => PaintDeck(u, v, 1) },
+        Hazard = new("hazard", 32, 1.6f, 0.2f, (u, v) => PaintHazard(u, v, 0), 0, false, true) { Old = (u, v) => PaintHazard(u, v, 1) };
 
     /// <summary>In the order of the atlas. New bands go to the end of their page, so that older exports keep fitting.</summary>
     public static IReadOnlyList<Band> All { get; } = Number(
         Wood, Boards, EndGrain, Iron, Metal, Stone, Rubble, Brick, Plaster, Tiles, Glaze, Clay, Cloth, Burlap, Leather, Wax, Rope, Glass, Soot, Flame, Embers, Pane, Arcane,
-        Panel, Plastic, Screen, Bulb, Net, Hay, Paint, Rust, Corrugated, Concrete, ChainLink, Blank, Stripes, Grille, Goods, Camo, Signal);
+        Panel, Plastic, Screen, Bulb, Net, Hay, Paint, Rust, Corrugated, Concrete, ChainLink, Blank, Stripes, Grille, Goods, Camo, Signal, Plate, Deck, Hazard);
 
     private static readonly Band[] Workshop = [Panel, Plastic, Screen, Bulb, Paint, Rust, Corrugated, Concrete, ChainLink, Blank, Stripes, Grille, Goods, Camo, Signal];
+    private static readonly Band[] Space = [Plate, Deck, Hazard];
 
-    /// <summary>The bands a whole era shares. Two pages, because one would grow too high: hand-made things, and factory-made ones.</summary>
-    public static IReadOnlyList<Band> Page(Era era) => era is Era.Medieval or Era.Fantasy ? [.. All.Except(Workshop)]
+    /// <summary>The bands a whole era shares. Three pages, because one would grow too high: hand-made things, factory-made ones, and those from space.</summary>
+    public static IReadOnlyList<Band> Page(Era era) => era is Era.Medieval or Era.Fantasy ? [.. All.Except(Workshop).Except(Space)]
+        : era is Era.SciFi ? [Screen, Bulb, Signal, Iron, Metal, Cloth, Glass, Panel, Plastic, Rust, Concrete, ChainLink, Blank, Grille, .. Space] // what glows is away from the large pale ones
         : [Wood, Boards, EndGrain, Iron, Metal, Glaze, Cloth, Leather, Glass, .. Workshop];
 
     private static Band[] Number(params Band[] bands) { for (int i = 0; i < bands.Length; i++) bands[i].Index = i; return bands; }

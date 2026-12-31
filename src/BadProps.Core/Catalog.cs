@@ -37,6 +37,8 @@ public static class Catalog
         Backyard.Hammock, Backyard.ClothesLine, Backyard.WaterTank, Backyard.Antenna, Backyard.Sofa, Backyard.Barbecue, Backyard.Bicycle, Backyard.TyreStack, Backyard.FoodCart, Backyard.ShopShelf,
         ModernHome.Table, ModernHome.Chair, ModernHome.Stool, ModernHome.Bench, ModernHome.Bar, ModernHome.Bed, ModernHome.Cupboard, ModernHome.Drawers, ModernHome.Shelf, ModernHome.Kitchen, ModernHome.Bucket, ModernHome.Bottle, ModernHome.Lantern,
         ModernWork.Workbench, ModernWork.ToolRack, ModernWork.Ladder, ModernWork.Wheelbarrow, ModernWork.RopeCoil, ModernWork.NetPile, ModernWork.LobsterPot, ModernWork.Anchor, ModernWork.FishingRod, ModernWork.Stall, ModernWork.Awning, ModernWork.Tent, ModernWork.Backpack, ModernWork.Railing, ModernWork.Support, ModernWork.MineCart, ModernWork.WarningSign, ModernWork.Rubble,
+        OutpostWalls.Wall, OutpostWalls.Corner, OutpostWalls.Barrier, OutpostWalls.Container, OutpostPosts.Command, OutpostPosts.Ammo, OutpostPosts.Beacon, OutpostPosts.Boundary,
+        OutpostGear.Generator, OutpostGear.Floodlight, OutpostGear.TurretBase, OutpostBuildings.Habitat, OutpostBuildings.Watchtower, OutpostGear.PadLight, OutpostGear.Dish, OutpostGear.Sensor, OutpostGear.Cables, OutpostGear.CableCorner, OutpostGear.Pipes, OutpostGear.PipeCorner, OutpostGear.Cells,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 
