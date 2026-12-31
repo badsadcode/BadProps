@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 370 types: 182 for the Middle Ages, 127 for the modern world, 60 for sci-fi, and one for fantasy.
+There are 371 types: 182 for the Middle Ages, 127 for the modern world, 61 for sci-fi, and one for fantasy.
 
 ## Use it
 
@@ -173,7 +173,7 @@ And what stands inside ships: bunks, lockers, a briefing table with a glowing ma
 
 And what lies around on a planet: wreckage, a fallen trooper's gear, parachutes, a drill rig, a weather station, a probe, a tent to walk into, a sled and a folding bridge.
 
-`examples/scifi.ps1` makes 91 pieces of all this on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
+`examples/scifi.ps1` makes 93 pieces of all this on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
 
 ## The modern world
 

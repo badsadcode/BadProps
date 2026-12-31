@@ -221,6 +221,7 @@ What the section before says about physics, glows, labels, broken pieces and joi
 `grenade_crate`: `grenade_1` to `grenade_8` are nodes, `--grenades` says how many are left.
 `supply_pod`: `door_front`, `door_right`, `door_back` and `door_left` fall outwards until they touch the ground, and then need twice the room. The anchor for its parachute is on top. From level 2 on it is one closed shape unless it was exported open.
 `data_core`: the light is the node `core`. `sample_canister`: it is `sample`, and `--sample` gives its colour. `fuel_cell`: it is `glow`.
+`drop_pod`: for one trooper, and a little larger than the `supply_pod`. `door_front` falls outwards as a ramp and reaches about 2.8 m from the middle. The `harness` of the seat swings up, the use `sit` says where to sit, `screen` and `cabin` glow inside. Its collision is hollow. From level 2 on it is one closed shape unless it was exported open.
 `demolition_charge`: its `screen` glows when it is armed. It lies flat, and a game turns it by 90° for a wall.
 What fits in a hand (`ammo_box`, `data_core`, `sample_canister`, `fuel_cell`, `demolition_charge`) has a `grip` in `use`.
 
@@ -656,6 +657,7 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `grenade_crate` |  | scifi | floor | 0.72 x 0.34 x 0.46 | 0.432 x 0.204 x 0.276 | 1.08 x 0.51 x 0.69 | 850 |
 | `ammo_box` |  | scifi | floor | 0.32 x 0.26 x 0.16 | 0.192 x 0.156 x 0.096 | 0.48 x 0.39 x 0.24 | 300 |
 | `supply_pod` |  | scifi | floor | 1.6 x 3 x 1.6 | 0.96 x 1.8 x 0.96 | 2.4 x 4.5 x 2.4 | 900 |
+| `drop_pod` |  | scifi | floor | 1.8 x 3.2 x 1.8 | 1.6 x 2.8 x 1.6 | 2.6 x 4.4 x 2.6 | 920 |
 | `data_core` |  | scifi | floor | 0.36 x 0.52 x 0.36 | 0.216 x 0.312 x 0.216 | 0.54 x 0.78 x 0.54 | 260 |
 | `sample_canister` |  | scifi | floor | 0.24 x 0.56 x 0.24 | 0.144 x 0.336 x 0.144 | 0.36 x 0.84 x 0.36 | 280 |
 | `fuel_cell` |  | scifi | floor | 0.34 x 0.44 x 0.34 | 0.204 x 0.264 x 0.204 | 0.51 x 0.66 x 0.51 | 230 |

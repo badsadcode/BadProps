@@ -212,4 +212,113 @@ internal static class OutpostCrates
         m.Weighs(105 * m.W * h * m.D, Material.Metal, @fixed: true);
         m.Bump(new(-a * 0.92f, 0, -a * 0.92f), new(a * 0.92f, h * 0.9f, a * 0.92f), round: true);
     }, breaks: true);
+
+    public static readonly PropType DropPod = Type("drop_pod", "Drop pod", Category.Military, V(1.8f, 3.2f, 1.8f), 920, "Brings one trooper down from orbit. Inside is a seat with a harness, and the front falls open as a ramp.", [Open, Lit, Sign], m =>
+    {
+        // A square with cut corners, so that the front is wide enough for somebody in armour.
+        float a = MathF.Min(m.W, m.D) / 2, h = m.H, half = a * 0.62f, cut = (a - half) / MathF.Sqrt(2), corner = (a + half) / MathF.Sqrt(2), r = a / 0.924f, t = a * 0.09f, low = h * 0.165f, high = h * 0.77f;
+        bool far = m.Level == 2 && !m.Broken, shut = far && m.Number("open") == 0;
+        Finish hull = Hull(m), frame = Frame(m), trim = Trim(m), inside = Coat(m, "grey"), soft = Padding(m, "dark");
+        static Vector3 Square(Vector3 p) => MathF.Abs(p.X) < MathF.Abs(p.Z) ? p with { X = p.X * 0.62f / 0.4142f } : p with { Z = p.Z * 0.62f / 0.4142f };
+        void Body(Finish f, bool bottom, params (float R, float Y)[] profile) => m.Always(() => m.Lathe(f, profile, 8, facets: true, top: true, bottom: bottom || m.Broken, turn: MathF.PI / 8, open: (_, _) => false, warp: Square));
+        void Turned(float angle, Action build) => m.At(Matrix4x4.CreateRotationY(MathF.PI / 180 * angle), build);
+        // One plate of the wall, cut at an angle where it meets the next.
+        void Wall(Finish f, float w, float face) => m.Always(() => m.Box(f, -w, low, face - t, w, high, face, 0, Faces.Top | Faces.Bottom | Faces.Left | Faces.Right | (shut ? Faces.Back : 0), p => p.Z < face - 0.01f ? p with { X = p.X - MathF.Sign(p.X) * t * 0.4142f } : p));
+
+        m.Lump("base", 3, () =>
+        {
+            Body(frame.Shade(0.75f), true, far ? [(r * 0.5f, h * 0.04f), (r, h * 0.13f), (r, low)] : [(r * 0.5f, h * 0.04f), (r * 0.94f, h * 0.11f), (r, h * 0.13f), (r, low)]);
+            for (int i = 0; i < 4; i++) Turned(45 + 90 * i, () =>
+            {
+                m.Always(() => m.Box(frame, -a * 0.13f, 0, corner - a * 0.30f, a * 0.13f, h * 0.155f, corner + a * 0.09f, 0, far ? Faces.Top | Faces.Bottom | Faces.Back : Faces.None, p => p.Y > h * 0.1f ? p with { Z = p.Z - a * 0.06f } : p));
+                if (m.Level < 2) m.Always(() => m.Box(trim, -a * 0.17f, 0, corner - a * 0.30f, a * 0.17f, 0.035f, corner + a * 0.09f, 0, Faces.Bottom));
+            });
+            if (m.Level < 2 && !m.Broken) m.Always(() => m.Box(Deck, -half * 0.92f, low - 0.01f, -a * 0.5f, half * 0.92f, low + 0.012f, a * 0.90f, 0, Faces.Bottom));
+        });
+        string[] sides = ["wall_right", "wall_back", "wall_left"];
+        for (int i = 0; i < 3; i++) m.Lump(sides[i], 1.2f, () => Turned(90 + 90 * i, () =>
+        {
+            Wall(hull, half, a);
+            if (m.Level < 2 && !m.Broken) m.Always(() => m.Box(frame, -half * 0.55f, h * 0.52f, a - 0.01f, half * 0.55f, h * 0.66f, a + 0.008f, 0, Faces.Back));
+            if (i != 1 && m.Close && !m.Broken) m.Always(() => m.Box(inside, -half * 0.70f, h * 0.32f, a - t - 0.03f, half * 0.70f, h * 0.70f, a - t + 0.004f, 0, Faces.Front));
+        }));
+        for (int i = 0; i < 4; i++) if (!m.Broken) Turned(45 + 90 * i, () =>
+        {
+            Wall(frame, cut, corner);
+            if (m.Level < 2) m.Always(() => m.Box(trim, -cut * 0.42f, low + h * 0.04f, corner - 0.01f, cut * 0.42f, high - h * 0.04f, corner + 0.012f, 0, Faces.Back));
+        });
+
+        // The front is one door, with a window for whoever wants to see it coming.
+        m.Lump("door_front", 1, () =>
+        {
+            float w = half * 0.95f, y0 = low + 0.012f, y1 = high - 0.012f, face = a - 0.014f, l0 = Geo.Lerp(y0, y1, 0.62f), l1 = Geo.Lerp(y0, y1, 0.82f);
+            float way = 90 + MathF.Asin(MathF.Min(low / (y1 - y0), 0.9f)) * 180 / MathF.PI;
+            m.Hinged("door_front", new(0, y0, face), Vector3.UnitX, MathF.Floor(way), m.Number("open"), () =>
+            {
+                m.Always(() => m.Box(hull, -w, y0, a - t, w, y1, face, m.Level < 2 ? 0.02f : 0, shut ? Faces.All & ~Faces.Front : Faces.None, p => p.Z < a - t * 0.5f ? p with { X = p.X * 0.95f } : p));
+                m.Always(() => m.Box(frame, -w * 0.62f, l0, face - 0.01f, w * 0.62f, l1, a - 0.004f, 0, Faces.Back));
+                if (m.Broken) return;
+                m.Always(() => m.Front(Maker.DarkGlass, -w * 0.52f, l0 + 0.04f, w * 0.52f, l1 - 0.04f, a, 0, 0.3f));
+                m.Always(() => m.Front(trim, -w * 0.62f, Geo.Lerp(y0, y1, 0.87f), w * 0.62f, Geo.Lerp(y0, y1, 0.94f), face + 0.004f, 0, 0.2f));
+                if (m.Level < 2)
+                {
+                    m.Always(() => m.Front(Warning(m), -w * 0.80f, Geo.Lerp(y0, y1, 0.03f), w * 0.80f, Geo.Lerp(y0, y1, 0.09f), face + 0.004f, 0, 0.5f));
+                    // Seen from inside: treads for the way out, and the window.
+                    for (int i = 0; i < 4; i++) { float y = Geo.Lerp(y0, y1, 0.12f + i * 0.13f); m.Always(() => m.Box(frame, -w * 0.72f, y, a - t - 0.018f, w * 0.72f, y + 0.045f, a - t + 0.002f, 0, Faces.Front)); }
+                    m.Always(() => m.Picture(Maker.DarkGlass, new(w * 0.52f, l0 + 0.04f, a - t - 0.004f), new(-w * 1.04f, 0, 0), new(0, l1 - l0 - 0.08f, 0), 0, 0.3f));
+                }
+                if (m.On("label")) m.Blank("label", new(0, w * 0.6f, 0), new(-w * 0.7f, Geo.Lerp(y0, y1, 0.22f), face + 0.004f), new(w * 0.7f, Geo.Lerp(y0, y1, 0.22f), face + 0.004f));
+                m.Bump(new(-w, y0, a - t), new(w, y1, a), moves: true);
+            });
+        });
+
+        // The seat, against the back wall.
+        float back = -a + t, seat = low + 0.46f, s0 = half * 0.70f, front = back + a * 0.72f, top = MathF.Min(seat + 0.98f, high - 0.10f), chest = seat + 0.38f;
+        if (!shut) m.Lump("seat", 1.5f, () =>
+        {
+            m.Always(() => m.Box(frame, -s0 * 0.80f, low + 0.01f, back + 0.01f, s0 * 0.80f, seat - 0.09f, front - 0.08f, 0, m.Broken ? Faces.None : Faces.Bottom | Faces.Back));
+            m.Always(() => m.Box(soft, -s0 * 0.86f, seat - 0.09f, back + 0.10f, s0 * 0.86f, seat, front, m.Level < 2 ? 0.03f : 0, Faces.Back));
+            m.Always(() => m.Box(frame, -s0, seat - 0.05f, back + 0.004f, s0, top + 0.05f, back + 0.06f, 0, Faces.Back));
+            m.Always(() => m.Box(soft, -s0 * 0.82f, seat + 0.02f, back + 0.05f, s0 * 0.82f, top - 0.30f, back + 0.15f, m.Level < 2 ? 0.03f : 0, Faces.Back));
+            m.Always(() => m.Box(soft, -s0 * 0.48f, top - 0.27f, back + 0.05f, s0 * 0.48f, top, back + 0.14f, m.Level < 2 ? 0.03f : 0, Faces.Back));
+            if (m.Level < 2) Maker.Sides(s => m.Always(() => m.Box(frame, s * s0 * 1.12f, seat + 0.17f, back + 0.02f, s * s0 * 0.90f, seat + 0.23f, front - 0.12f)));
+        });
+        if (!shut && !m.Broken) m.Hinged("harness", new(0, top - 0.24f, back + 0.16f), -Vector3.UnitX, 125, m.Number("open"), () =>
+        {
+            // Two bars over the shoulders, wide enough apart for a thick chest, and a block that joins them.
+            float bar = 0.05f, high1 = top - 0.26f, reach = back + 0.55f;
+            Maker.Sides(s =>
+            {
+                float at = s * s0 * 0.62f;
+                m.Always(() => m.Box(trim, at - bar / 2, high1, back + 0.13f, at + bar / 2, high1 + bar, reach, 0, Faces.Back));
+                m.Always(() => m.Box(trim, at - bar / 2, chest, reach - bar, at + bar / 2, high1, reach, 0, Faces.Top));
+            });
+            m.Always(() => m.Box(frame, -s0 * 0.74f, chest - 0.06f, reach - bar - 0.02f, s0 * 0.74f, chest + 0.06f, reach + 0.02f, m.Level < 2 ? 0.02f : 0));
+        });
+        if (m.Level < 2 && !m.Broken)
+        {
+            // A screen on the wall to the right of whoever sits there, and light from above.
+            if (m.On("lit")) Turned(90, () => m.Glowing("screen", new(0, h * 0.52f, a - t - 0.04f), () => m.Picture(new(Bands.Screen, Vector3.One), new(half * 0.45f, h * 0.45f, a - t - 0.035f), new(-half * 0.9f, 0, 0), new(0, h * 0.10f, 0), 0, 0.5f)));
+            Downlight(m, "cabin", V(-half * 0.55f, high - 0.05f, a * 0.10f), V(half * 0.55f, high - 0.002f, a * 0.28f), "white", m.On("lit"), 2.5f);
+        }
+
+        float lamp = h * 0.978f;
+        m.Lump("nose", 2, () =>
+        {
+            Body(trim, !shut, (r, high), (r, h * 0.80f));
+            Body(hull, false, far ? [(r * 0.985f, h * 0.80f), (r * 0.5f, h * 0.95f)] : [(r * 0.985f, h * 0.80f), (r * 0.96f, h * 0.835f), (r * 0.62f, h * 0.935f), (r * 0.34f, h * 0.95f)]);
+            // Rockets above the corners brake the fall.
+            if (m.Level < 2) for (int i = 0; i < 4; i++) Turned(45 + 90 * i, () => m.Always(() => m.Box(frame, -a * 0.14f, h * 0.795f, corner - a * 0.42f, a * 0.14f, h * 0.88f, corner + a * 0.03f, 0, Faces.None, p => p.Y > h * 0.85f ? p with { Z = p.Z - a * 0.08f } : p)));
+            m.Always(() => m.Box(frame, -a * 0.13f, lamp, -a * 0.13f, a * 0.13f, h, a * 0.13f));
+        });
+        if (!m.Broken) m.Lamp("lamp", V(-a * 0.10f, h * 0.945f, -a * 0.10f), V(a * 0.10f, lamp, a * 0.10f), Light(m), m.On("lit"), 6);
+        m.Use("open", new(0, h * 0.5f, a), Vector3.UnitZ);
+        m.Use("sit", new(0, seat, back + a * 0.42f), Vector3.UnitZ);
+        m.Anchor(new(0, h, 0), Vector3.UnitY);
+        m.Weighs(85 * m.W * h * m.D, Material.Metal, @fixed: true);
+        // Hollow, so that whoever sits inside can walk out.
+        m.Bump(new(-a, 0, -a), new(a, low, a)); m.Bump(new(-a, high, -a), new(a, h * 0.93f, a)); m.Bump(new(-a, low, -a), new(a, high, back));
+        Maker.Sides(s => { m.Bump(new(MathF.Min(s * a, s * (a - t)), low, -a), new(MathF.Max(s * a, s * (a - t)), high, half)); m.Bump(new(MathF.Min(s * a, s * half), low, half), new(MathF.Max(s * a, s * half), high, a)); });
+        m.Bump(new(-s0, low, back), new(s0, seat, front));
+    }, breaks: true, min: V(1.6f, 2.8f, 1.6f), max: V(2.6f, 4.4f, 2.6f));
 }

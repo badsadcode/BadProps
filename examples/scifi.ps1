@@ -27,7 +27,9 @@ $pieces = @(
     # Out on the planets
     'crash_debris', 'crash_debris --name crash_debris_strut --kind strut', 'crash_debris --name crash_debris_engine --kind engine', 'dead_trooper_gear', 'supply_parachute', 'supply_parachute --name supply_parachute_open --state open --size 6,7,6',
     'survey_marker', 'drill_rig', 'weather_station', 'probe', 'field_tent_scifi', 'field_tent_scifi --name field_tent_scifi_open --open 1', 'camp_light', 'camp_light --name camp_light_white --light white',
-    'cargo_sled', 'cargo_sled --name cargo_sled_empty --load no', 'portable_bridge')
+    'cargo_sled', 'cargo_sled --name cargo_sled_empty --load no', 'portable_bridge',
+    # For whoever arrives from orbit
+    'drop_pod', 'drop_pod --name drop_pod_open --open 1')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

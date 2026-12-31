@@ -22,6 +22,7 @@ func _ready() -> void:
 	# What came down
 	_put("supply_pod_open", Vector3(8.6, 0, -4), 10)
 	_put("supply_parachute", Vector3(12, 0, -1.4), 60)
+	_put("drop_pod_open", Vector3(5.4, 0, -8), 5)
 	_put("supply_pod", Vector3(7, 3, -26))
 	_put("supply_parachute_open", Vector3(7, 6, -26))
 	_put("crash_debris", Vector3(5.4, 0, 2.6), 25)
@@ -37,6 +38,8 @@ func _ready() -> void:
 	_camera.fov = 60
 	_camera.look_at_from_position(Vector3(-0.6, 1.7, 3.2), Vector3(2.6, 1.7, -3))
 	await _shot("planet_drill")
+	_camera.look_at_from_position(Vector3(5.2, 1.9, -2.6), Vector3(5.4, 1.5, -8))
+	await _shot("planet_drop_pod")
 	_sun.light_energy = 0.12
 	_sun.light_color = Color("ff9a70")
 	_world.environment.background_color = Color("2a1a22")
