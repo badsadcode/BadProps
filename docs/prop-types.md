@@ -257,8 +257,13 @@ A `mine_support` tagged `scifi` gets these, also together with `junction`, `arch
 `wall_lamp`, `cage_lamp`, `work_light`: `--light` is `white`, `amber`, `red`, `green` or `blue`, and `--lit no` is out. Hiding the node `lamp` puts one out too. `cage_lamp` hangs from a ceiling with its origin there; the cable is as long as the place is high, up to 4 m, and `swing` swings. `work_light`: `head` turns and `lamp_head` tilts.
 `scifi_mine_rails`, `scifi_mine_rails_curve`, `scifi_mine_rails_switch`, `scifi_mine_rails_end`: the same track as the wooden one in [Mines](#mines), with the same ends and the same `side`, so the two can even be mixed.
 `scifi_mine_cart`: the origin goes on top of the rails. `--load` is `empty`, `rock`, `iron`, `copper`, `sulfur` or `crystal`, and the anchors for pulling are at both ends. `--state tipped` lies on the floor and wants a place about 1.7 m wide, with its load in front of it.
+`scifi_ladder`: upright sections, from 0.6 to 6 m high. The wall is behind it (-Z), and the use `climb` is where the climber's body is, 0.5 m in front. Two uses `join` are at the lower and the upper end, in the middle between the rails; the next section goes where they meet. Rungs are 0.3 m apart if the height is a multiple of that, and the step over a joint is the same. `--piece head` goes on top, on the floor above: one climbs up and steps off between its rails, without turning round. Give it a depth of about 0.7 m; its `join` fits that of the last section.
+`mine_lift`: the whole prop is what moves. One stands on a deck 8 cm above its origin, so the origin belongs 8 cm below the floor outside. `gate_front` slides to the left and is open to about half the width of the cage; `--gates two` has a `gate_back` too. The gates are solid and move. `work` is in front of the controls, and the anchor on top is for the cable.
+`mine_headframe`: stands over a hole that is at most 1.2 m narrower and 2.4 m less deep than the frame, so 4 x 4 m for the usual 5.2 x 6.6 m. The winch is at the back. `wheel` and `drum` turn. The cable ends below the wheel at the anchor, in the middle; a game draws the rest, down to the lift.
+`scifi_railing`: joins on the left and right. `--piece gate` has a `gate` of 1 m that swings to the front.
+`mine_portal`: the way through is the width less 17 % and the height less 17 %. The front (+Z) is outside. With `--label yes` the plate over the entrance has the node `label` for a name. Lamps are `lamp_left`, `lamp_right`, `beacon_left` and `beacon_right`.
 
-A place for one of these that is tagged `scifi` gets the one from space: `mine_support`, `mine_junction`, `mine_rails` and its other shapes, `mine_cart`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
+A place for one of these that is tagged `scifi` gets the one from space: `ladder`, `railing`, `mine_support`, `mine_junction`, `mine_rails` and its other shapes, `mine_cart`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
 
@@ -576,6 +581,11 @@ A place for one of these that is tagged `scifi` gets the one from space: `mine_s
 | `scifi_mine_rails_switch` |  | scifi | floor | 2.2 x 0.12 x 2.4 | 1.4 x 0.1 x 1.4 | 5 x 0.2 x 5 | 620 |
 | `scifi_mine_rails_end` |  | scifi | floor | 1 x 0.85 x 1.2 | 0.8 x 0.5 x 0.9 | 1.4 x 1.3 x 4 | 330 |
 | `scifi_mine_cart` |  | scifi | floor | 1 x 1.1 x 1.6 | 0.7 x 0.6 x 0.9 | 2.4 x 1.8 x 3 | 900 |
+| `scifi_ladder` | `shaft_ladder` | scifi | floor | 0.84 x 3 x 0.24 | 0.5 x 0.6 x 0.12 | 1.2 x 6 x 1.2 | 190 |
+| `mine_lift` | `lift_cage` | scifi | floor | 2.55 x 2.7 x 2.55 | 1.6 x 2.3 x 1.6 | 5 x 3.6 x 5 | 720 |
+| `mine_headframe` | `head_frame` | scifi | floor | 5.2 x 6.5 x 6.6 | 3.4 x 4.6 x 4.4 | 9 x 14 x 11 | 700 |
+| `scifi_railing` |  | scifi | floor | 2 x 1.1 x 0.14 | 0.6 x 0.8 x 0.1 | 4 x 1.4 x 0.4 | 190 |
+| `mine_portal` |  | scifi | floor | 6 x 5 x 1.4 | 2.6 x 2.8 x 0.8 | 10 x 8 x 3 | 400 |
 
 ### Magic
 
@@ -754,4 +764,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports, lamps, rails and carts; shafts with a ladder and a lift, machinery, an entrance and small things are to come.
+For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports, lamps, rails, carts, shafts and an entrance; machinery and small things are to come.

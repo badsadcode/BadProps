@@ -106,6 +106,8 @@ public class SlotTests
     [InlineData("mine_support", "junction,corner,scifi", "scifi_mine_junction")]
     [InlineData("mine_support", "scifi,junction", "scifi_mine_junction")]
     [InlineData("mine_rails", "scifi", "scifi_mine_rails")]
+    [InlineData("ladder", "scifi", "scifi_ladder")]
+    [InlineData("railing", "scifi", "scifi_railing")]
     [InlineData("mine_rails", "curve,left,scifi", "scifi_mine_rails_curve")]
     [InlineData("mine_rails", "end,scifi", "scifi_mine_rails_end")]
     [InlineData("mine_cart", "scifi,tipped", "scifi_mine_cart")]

@@ -4,7 +4,7 @@ Makes game-ready props: furniture, containers, lamps, fires, and what stands in 
 
 ![A cottage's worth of props, 5719 triangles and one material](docs/images/cottage.jpg)
 
-There are 381 types: 182 for the Middle Ages, 127 for the modern world, 71 for sci-fi, and one for fantasy.
+There are 386 types: 182 for the Middle Ages, 127 for the modern world, 76 for sci-fi, and one for fantasy.
 
 ## Use it
 
@@ -175,9 +175,13 @@ And what lies around on a planet: wreckage, a fallen trooper's gear, parachutes,
 
 ![A mine with steel supports, lamps, rails and ore carts, in Godot](docs/images/space_mine.jpg)
 
-And the first pieces for a mine: steel supports as frames and arches, whole, bent and broken, a junction, lamps for the wall, the ceiling and the floor, and rails with ore carts, standing or tipped over.
+And pieces for a mine: steel supports as frames and arches, whole, bent and broken, a junction, lamps for the wall, the ceiling and the floor, and rails with ore carts, standing or tipped over.
 
-`examples/scifi.ps1` makes 120 pieces of all this on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
+![A shaft with a head frame, a ladder and a lift, and the entrance of a mine, in Godot](docs/images/mine_shaft.jpg)
+
+For its shafts there are a ladder in sections, a lift cage, a head frame with a winch, and railings, and for the entrance a portal with a place for its name.
+
+`examples/scifi.ps1` makes 132 pieces of all this on one texture, and [docs/prop-types.md](docs/prop-types.md#an-outpost-in-space) says how they fit together.
 
 ## The modern world
 

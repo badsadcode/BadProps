@@ -146,9 +146,30 @@ public sealed class FactoryTests : IDisposable
         Assert.Equal("sandbag_corner", Slot.Fill("""{"type":"sandbag_wall","tags":["corner"]}""").Type);
     }
 
+    /// <summary>Whoever climbs must not notice where a section ends: the same step everywhere, and the same rails.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4.5f)]
+    [InlineData(1.2f)]
+    public void LadderSectionsStandOnEachOther(float high)
+    {
+        var section = PropRecipe.For("scifi_ladder");
+        var prop = Prop.Generate(section with { Size = section.Size with { Y = high } });
+        var head = Prop.Generate(section.With("piece", "head") with { Size = new(0.84f, 1.1f, 0.24f) });
+        var joins = prop.Uses.Where(u => u.Kind == "join").ToList();
+        Assert.Equal([0, high], joins.Select(j => j.At.Y));
+        Assert.Equal(joins[0].At.X, head.Uses.Single(u => u.Kind == "join").At.X);
+        // The rungs are the boxes between the rails.
+        var rungs = prop.Levels[0].Parts[0].Mesh.Vertices.Where(v => MathF.Abs(v.Position.X) < 0.375f).Select(v => v.Position.Y).Where(y => y > 0.01f && y < high - 0.01f).Distinct().Order().ToList();
+        Assert.Equal(0.3f, rungs[2] - rungs[0], 2);
+        Assert.Equal(0.3f, rungs[0] + (high - rungs[^2]), 2);
+    }
+
     /// <summary>Two habitats, or two walls, with a gap or a bump between them would show.</summary>
     [Theory]
     [InlineData("habitat_module", "ends", "through")]
+    [InlineData("scifi_railing", "piece", "straight")]
+    [InlineData("scifi_railing", "piece", "gate")]
     [InlineData("scifi_wall", "piece", "gate")]
     [InlineData("scifi_wall", "piece", "breach")]
     public void OutpostsJoinAtBothEnds(string type, string key, string value)

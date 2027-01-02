@@ -80,7 +80,50 @@ func _ready() -> void:
 	_put("scifi_mine_cart_tipped_empty", Vector3(38, 0, -2), 30)
 	_camera.look_at_from_position(Vector3(42.2, 3, 2.2), Vector3(40.3, 0.2, -2.4))
 	await _shot("mine_rails")
+	await _shaft(Vector3(80, 0, 0))
+	await _portal(Vector3(120, 0, 0))
 	get_tree().quit()
+
+## A shaft of 4 x 4 m, 9 m deep, with a ladder and a lift that hangs halfway.
+func _shaft(at: Vector3) -> void:
+	for side: Array in [[Vector3(-5, 4.5, 0), Vector3(6, 9, 16)], [Vector3(5, 4.5, 0), Vector3(6, 9, 16)], [Vector3(0, 4.5, -5), Vector3(4, 9, 6)]]: _block(at + side[0], side[1])
+	var top := at + Vector3(0, 9, 0)
+	for y: float in [0.0, 3.0, 6.0]: _put("scifi_ladder", at + Vector3(-1.88, y, 0), 90)
+	_put("scifi_ladder_head", top + Vector3(-2.11, 0, 0), 90)
+	_put("mine_headframe", top)
+	_put("mine_lift_open", at + Vector3(0.45, 4.6, 0))
+	_put("scifi_railing", top + Vector3(2.1, 0, -1), 90)
+	_put("scifi_railing", top + Vector3(2.1, 0, 1), 90)
+	_put("scifi_railing", top + Vector3(-1, 0, -2.1))
+	_put("scifi_railing", top + Vector3(1, 0, -2.1))
+	_put("scifi_railing_short", top + Vector3(-2.1, 0, 1.3), 90)
+	_put("scifi_railing_short", top + Vector3(-2.1, 0, -1.3), 90)
+	_camera.look_at_from_position(at + Vector3(1.6, 11.5, 13), at + Vector3(0, 8, 0))
+	await _shot("mine_shaft")
+	_camera.look_at_from_position(top + Vector3(-1.1, 1.75, 3.6), top + Vector3(-1.4, -0.6, -0.6))
+	await _shot("mine_shaft_edge")
+	_camera.look_at_from_position(at + Vector3(0.1, 6.35, -0.7), at + Vector3(0.9, 5.7, 1.2))
+	await _shot("mine_lift")
+
+func _portal(at: Vector3) -> void:
+	_block(at + Vector3(-7.5, 4, -3.4), Vector3(10, 8, 6))
+	_block(at + Vector3(7.5, 4, -3.4), Vector3(10, 8, 6))
+	_block(at + Vector3(0, 6.4, -3.4), Vector3(5, 4.4, 6))
+	_put("mine_portal_sign", at)
+	for z: float in [3.6, 1.2, -1.2, -3.6]: _put("scifi_mine_rails", at + Vector3(0, 0, z))
+	_put("scifi_mine_cart_iron", at + Vector3(0, 0.12, 1.6))
+	_put("floodlight", at + Vector3(4, 0, 2.5), 200)
+	_camera.look_at_from_position(at + Vector3(4.6, 1.9, 9), at + Vector3(0, 2.3, 0))
+	await _shot("mine_portal")
+
+func _block(at: Vector3, size: Vector3) -> void:
+	var block := MeshInstance3D.new()
+	block.mesh = BoxMesh.new()
+	block.mesh.size = size
+	block.position = at
+	block.material_override = StandardMaterial3D.new()
+	block.material_override.albedo_color = Color("7a6555")
+	add_child(block)
 
 ## Rough rock around the way: 3 m wide, and 6 m from z = -8 on.
 func _rock() -> void:

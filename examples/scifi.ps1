@@ -38,7 +38,10 @@ $pieces = @(
     'scifi_mine_rails', 'scifi_mine_rails --name scifi_mine_rails_short --size 1,0.12,1.2', 'scifi_mine_rails_curve --side right', 'scifi_mine_rails_curve --name scifi_mine_rails_curve_left --side left',
     'scifi_mine_rails_switch --side right', 'scifi_mine_rails_switch --name scifi_mine_rails_switch_left --side left', 'scifi_mine_rails_end',
     'scifi_mine_cart --state standing --load empty', 'scifi_mine_cart --name scifi_mine_cart_rock --state standing --load rock', 'scifi_mine_cart --name scifi_mine_cart_iron --state standing --load iron', 'scifi_mine_cart --name scifi_mine_cart_crystal --state standing --load crystal',
-    'scifi_mine_cart --name scifi_mine_cart_tipped --state tipped --load rock --size 1.7,1.1,1.6', 'scifi_mine_cart --name scifi_mine_cart_tipped_empty --state tipped --load empty --size 1.7,1.1,1.6')
+    'scifi_mine_cart --name scifi_mine_cart_tipped --state tipped --load rock --size 1.7,1.1,1.6', 'scifi_mine_cart --name scifi_mine_cart_tipped_empty --state tipped --load empty --size 1.7,1.1,1.6',
+    'scifi_ladder', 'scifi_ladder --name scifi_ladder_short --size 0.84,1.2,0.24', 'scifi_ladder --name scifi_ladder_head --piece head --size 0.84,1.1,0.7',
+    'mine_lift', 'mine_lift --name mine_lift_open --open 1', 'mine_lift --name mine_lift_two_gates --gates two', 'mine_headframe', 'mine_portal', 'mine_portal --name mine_portal_sign --label yes',
+    'scifi_railing', 'scifi_railing --name scifi_railing_short --size 1,1.1,0.14', 'scifi_railing --name scifi_railing_gate --piece gate')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }
