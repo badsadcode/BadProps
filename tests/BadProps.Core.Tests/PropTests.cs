@@ -159,6 +159,10 @@ public class PropTests(Xunit.Abstractions.ITestOutputHelper output)
     [InlineData("mine_rails_curve", 2)]
     [InlineData("mine_rails_switch", 3)]
     [InlineData("mine_rails_end", 1)]
+    [InlineData("scifi_mine_rails", 2)]
+    [InlineData("scifi_mine_rails_curve", 2)]
+    [InlineData("scifi_mine_rails_switch", 3)]
+    [InlineData("scifi_mine_rails_end", 1)]
     public void RailsSayWhereTheNextPieceGoesOn(string type, int ends)
     {
         foreach (string side in (string[])["right", "left"])

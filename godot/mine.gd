@@ -28,11 +28,20 @@ func _ready() -> void:
 	# What they left
 	_put("cable_run", Vector3(-1, 0, 4.6), 90)
 	_put("cable_run", Vector3(-1, 0, 6.6), 90)
-	_put("explosive_barrel", Vector3(1, 0, 4.5), 20)
+	_put("explosive_barrel", Vector3(-1, 0, 2.6), 20)
 	_put("tool_cart", Vector3(1, 0, 1.3), -80)
-	_put("scifi_generator", Vector3(1.9, 0, -13), -90)
+	_put("scifi_generator", Vector3(2, 0, -14.6), -90)
 	_put("weapon_crate", Vector3(-2, 0, -16), 80)
 	_put("drill_rig", Vector3(0.6, -1, -21), 15)
+	# Track along the right side, and a cart that did not make it
+	for z: float in [9.6, 7.2]: _put("scifi_mine_rails", Vector3(0.35, 0, z))
+	_put("scifi_mine_cart_crystal", Vector3(0.35, 0.12, 5))
+	_put("scifi_mine_rails", Vector3(0.35, 0, 4.8))
+	_put("scifi_mine_rails_end", Vector3(0.35, 0, 3.0))
+	_put("scifi_mine_cart_tipped", Vector3(1.5, 0, -10.4), 25)
+	for z: float in [-11.0, -13.4]: _put("scifi_mine_rails", Vector3(0, 0, z))
+	_put("scifi_mine_rails_switch", Vector3(0.6, 0, -15.8))
+	_put("scifi_mine_cart", Vector3(0, 0.12, -12.6))
 	for lamp in _lamps: lamp.visible = true; lamp.light_energy = 1.6; lamp.shadow_enabled = true
 	# A lamp on a helmet
 	var head := SpotLight3D.new()
@@ -59,6 +68,18 @@ func _ready() -> void:
 	_put("scifi_mine_junction", Vector3(24.5, 0, -3))
 	_camera.look_at_from_position(Vector3(21.2, 2, 4.4), Vector3(22.2, 1.3, -3))
 	await _shot("mine_shapes")
+	# A yard of track: two curves, a switch, straight pieces and an end stop that all have to meet.
+	_put("scifi_mine_rails_end", Vector3(40, 0, -6.6))
+	_put("scifi_mine_rails", Vector3(40, 0, -4.8))
+	_put("scifi_mine_rails_switch", Vector3(40.6, 0, -2.4))
+	_put("scifi_mine_rails_curve", Vector3(39.5, 0, -0.2), 180)
+	_put("scifi_mine_rails_short", Vector3(42.1, 0, -0.7), 90)
+	_put("scifi_mine_rails", Vector3(42.9, 0, -3.1), 90)
+	_put("scifi_mine_cart", Vector3(42.9, 0.12, -3.1), 90)
+	_put("scifi_mine_cart_iron", Vector3(40, 0.12, -4.9))
+	_put("scifi_mine_cart_tipped_empty", Vector3(38, 0, -2), 30)
+	_camera.look_at_from_position(Vector3(42.2, 3, 2.2), Vector3(40.3, 0.2, -2.4))
+	await _shot("mine_rails")
 	get_tree().quit()
 
 ## Rough rock around the way: 3 m wide, and 6 m from z = -8 on.

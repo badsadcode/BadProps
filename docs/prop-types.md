@@ -255,8 +255,10 @@ What stands against a wall has its back at -Z. `fire_extinguisher` and `wall_pip
 `scifi_mine_junction`: `corner`, `branch` and `crossing` are open to the same sides as those of a `mine_junction`.
 A `mine_support` tagged `scifi` gets these, also together with `junction`, `arch`, `bent` and so on.
 `wall_lamp`, `cage_lamp`, `work_light`: `--light` is `white`, `amber`, `red`, `green` or `blue`, and `--lit no` is out. Hiding the node `lamp` puts one out too. `cage_lamp` hangs from a ceiling with its origin there; the cable is as long as the place is high, up to 4 m, and `swing` swings. `work_light`: `head` turns and `lamp_head` tilts.
+`scifi_mine_rails`, `scifi_mine_rails_curve`, `scifi_mine_rails_switch`, `scifi_mine_rails_end`: the same track as the wooden one in [Mines](#mines), with the same ends and the same `side`, so the two can even be mixed.
+`scifi_mine_cart`: the origin goes on top of the rails. `--load` is `empty`, `rock`, `iron`, `copper`, `sulfur` or `crystal`, and the anchors for pulling are at both ends. `--state tipped` lies on the floor and wants a place about 1.7 m wide, with its load in front of it.
 
-A place for one of these that is tagged `scifi` gets the one from space: `mine_support`, `mine_junction`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
+A place for one of these that is tagged `scifi` gets the one from space: `mine_support`, `mine_junction`, `mine_rails` and its other shapes, `mine_cart`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
 
@@ -569,6 +571,11 @@ A place for one of these that is tagged `scifi` gets the one from space: `mine_s
 | `probe` |  | scifi | floor | 1.3 x 1.4 x 1.3 | 0.78 x 0.84 x 0.78 | 1.95 x 2.1 x 1.95 | 480 |
 | `scifi_mine_support` |  | scifi | floor | 3 x 2.8 x 0.3 | 1.4 x 1.6 x 0.12 | 7 x 5.5 x 0.8 | 330 |
 | `scifi_mine_junction` |  | scifi | floor | 3 x 2.8 x 3 | 1.4 x 1.6 x 1.4 | 7 x 5.5 x 7 | 620 |
+| `scifi_mine_rails` |  | scifi | floor | 1 x 0.12 x 2.4 | 0.8 x 0.1 x 0.6 | 1.4 x 0.2 x 4 | 260 |
+| `scifi_mine_rails_curve` |  | scifi | floor | 2 x 0.12 x 2 | 1.3 x 0.1 x 1.3 | 5 x 0.2 x 5 | 480 |
+| `scifi_mine_rails_switch` |  | scifi | floor | 2.2 x 0.12 x 2.4 | 1.4 x 0.1 x 1.4 | 5 x 0.2 x 5 | 620 |
+| `scifi_mine_rails_end` |  | scifi | floor | 1 x 0.85 x 1.2 | 0.8 x 0.5 x 0.9 | 1.4 x 1.3 x 4 | 330 |
+| `scifi_mine_cart` |  | scifi | floor | 1 x 1.1 x 1.6 | 0.7 x 0.6 x 0.9 | 2.4 x 1.8 x 3 | 900 |
 
 ### Magic
 
@@ -747,4 +754,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports and lamps; rails and carts, shafts with a ladder and a lift, machinery, an entrance and small things are to come.
+For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports, lamps, rails and carts; shafts with a ladder and a lift, machinery, an entrance and small things are to come.

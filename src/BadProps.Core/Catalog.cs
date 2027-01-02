@@ -43,7 +43,7 @@ public static class Catalog
         ShipQuarters.Bunk, ShipQuarters.Locker, ShipQuarters.Rack, ShipQuarters.Mess, ShipQuarters.Vending, ShipStations.CrashSeat, ShipStations.Briefing, ShipStations.Console, ShipStations.Chair, ShipStations.Clone, ShipStations.MedicalBed,
         ShipFittings.Net, ShipFittings.Cart, ShipFittings.Extinguisher, ShipFittings.Lamp, ShipFittings.Grate, ShipFittings.Pipes,
         PlanetWrecks.Debris, PlanetWrecks.Gear, PlanetWrecks.Parachute, PlanetField.Marker, PlanetField.Drill, PlanetField.Weather, PlanetField.Probe, PlanetCamp.Tent, PlanetCamp.Light, PlanetCamp.Sled, PlanetCamp.Bridge,
-        SpaceMine.Support, SpaceMine.Junction, SpaceMine.WallLamp, SpaceMine.CageLamp, SpaceMine.WorkLight,
+        SpaceMine.Support, SpaceMine.Junction, SpaceMine.WallLamp, SpaceMine.CageLamp, SpaceMine.WorkLight, SpaceRails.Track, SpaceRails.Bend, SpaceRails.Switch, SpaceRails.End, SpaceRails.Cart,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 

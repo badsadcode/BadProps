@@ -2,20 +2,21 @@ using System.Numerics;
 
 namespace BadProps.Core.Types;
 
-/// <summary>Wooden rails and what rolls on them. All pieces fit together: the same gauge and the same height.</summary>
+/// <summary>Wooden rails and what rolls on them. All pieces fit together: the same gauge and the same height. Those of steel in <see cref="SpaceRails"/> follow the same lines.</summary>
 internal static class Rails
 {
     /// <summary>The upper side of the rails is this high above the floor, if the place allows it. Carts stand there.</summary>
     internal const float Top = 0.12f;
     private const float RailWide = 0.06f, Beyond = 0.20f;
-    private static readonly Setting Gauge = Setting.Number("gauge", "Gauge", 0.6f, 0.4f, 1.0f, 0.05f, "Metres between the middles of the rails. Give a cart the same"),
-        Iron = Setting.Choice("rails", "Rails", new("wood", "Bare wood", 0, 0.5f), new("strapped", "Iron on top", 0.4f));
+    internal static readonly Setting Gauge = Setting.Number("gauge", "Gauge", 0.6f, 0.4f, 1.0f, 0.05f, "Metres between the middles of the rails. Give a cart the same");
+    private static readonly Setting Iron = Setting.Choice("rails", "Rails", new("wood", "Bare wood", 0, 0.5f), new("strapped", "Iron on top", 0.4f));
 
     /// <summary>Half the length of a sleeper, which is also how far the middle of the track lies from the side of a curve.</summary>
     private static float Half(float gauge) => gauge / 2 + Beyond;
 
     private static void Rail(Maker m, float top, params Vector3[] path)
     {
+        if (m.Era == Era.SciFi) { SpaceRails.Rail(m, top, path); return; }
         bool iron = m.Choice("rails") == "strapped";
         for (int i = 0; i + 1 < path.Length; i++)
         {
@@ -26,14 +27,16 @@ internal static class Rails
         }
     }
 
-    private static void Sleeper(Maker m, Vector3 left, Vector3 right, float top, float shade)
+    /// <param name="middle">Of the track, which is not always that of the sleeper.</param>
+    private static void Sleeper(Maker m, Vector3 left, Vector3 right, Vector3 middle, float gauge, float top, float shade)
     {
+        if (m.Era == Era.SciFi) { SpaceRails.Sleeper(m, left, right, middle, gauge, top, shade); return; }
         float high = top - 0.055f;
         m.Always(() => m.Beam(m.Wood.Shade(shade), left with { Y = high / 2 }, right with { Y = high / 2 }, Vector3.UnitY, 0.13f, high, m.Close ? 0.012f : 0, Edges.AlongX, Faces.Bottom));
     }
 
     /// <summary>Track along Z. Its sleepers keep their distance over the joint to the next piece.</summary>
-    private static void Straight(Maker m, float x, float back, float front, float gauge, float top, Func<float, float>? longer = null)
+    internal static void Straight(Maker m, float x, float back, float front, float gauge, float top, Func<float, float>? longer = null)
     {
         var random = m.Random("sleepers");
         float half = Half(gauge);
@@ -43,7 +46,7 @@ internal static class Rails
             float z = Geo.Lerp(back, front, (i + 0.5f) / count), skew = random.Around(0.03f), shade = random.Between(0.68f, 0.9f), cut = random.Next() * 0.03f, right = x + half - random.Next() * 0.03f;
             if (longer is not null) right = MathF.Max(right, longer(z));
             if (m.Level == 2 && i % 2 == 1) continue;
-            Sleeper(m, new(x - half + cut, 0, z - skew), new(right, 0, z + skew), top, shade);
+            Sleeper(m, new(x - half + cut, 0, z - skew), new(right, 0, z + skew), new(x, 0, z), gauge, top, shade);
         }
         Maker.Sides(s => Rail(m, top, new(x + s * gauge / 2, 0, back), new(x + s * gauge / 2, 0, front)));
     }
@@ -67,13 +70,13 @@ internal static class Rails
         {
             float a = MathF.PI / 2 * (i + 0.5f) / count, shade = random.Between(0.68f, 0.9f);
             if (a < from || m.Level == 2 && i % 2 == 1) continue;
-            Sleeper(m, On(a, -half), On(a, half - 0.02f), top, shade);
+            Sleeper(m, On(a, -half), On(a, half - 0.02f), On(a, 0), gauge, top, shade);
         }
-        for (float at = z + r + 0.3f; at < m.D / 2 - 0.1f && from == 0; at += 0.6f) Sleeper(m, new(x - half, 0, at), new(x + half, 0, at), top, 0.8f);
-        for (float at = r + 0.3f; at < m.W - half - 0.1f; at += 0.6f) Sleeper(m, new(x + side * at, 0, z - half), new(x + side * at, 0, z + half), top, 0.8f);
+        for (float at = z + r + 0.3f; at < m.D / 2 - 0.1f && from == 0; at += 0.6f) Sleeper(m, new(x - half, 0, at), new(x + half, 0, at), new(x, 0, at), gauge, top, 0.8f);
+        for (float at = r + 0.3f; at < m.W - half - 0.1f; at += 0.6f) Sleeper(m, new(x + side * at, 0, z - half), new(x + side * at, 0, z + half), new(x + side * at, 0, z), gauge, top, 0.8f);
     }
 
-    private static float Fit(Maker m, float room) => MathF.Min(m.Number("gauge"), room - Beyond * 2);
+    internal static float Fit(Maker m, float room) => MathF.Min(m.Number("gauge"), room - Beyond * 2);
 
     public static readonly PropType Track = new("mine_rails", "Rails", Category.Mining)
     {
@@ -121,7 +124,7 @@ internal static class Rails
             Curve(m, side, gauge, m.H - 0.004f, apart);
             // The tongue lies inside the rail that the branch leaves, and turns towards it.
             float tx = -side * x + side * (gauge / 2 - RailWide * 1.15f), length = MathF.Min(0.7f, m.D * 0.3f), back = z - length - 0.06f;
-            m.Hinged("tongue", new(tx, m.H - 0.02f, back), new(0, side, 0), 9, 0, () => m.Beam(m.Iron, new(tx, m.H - 0.02f, back), new(tx, m.H - 0.02f, z - 0.06f), Vector3.UnitY, 0.035f, 0.045f, 0, Edges.None, Faces.Bottom, 0.5f));
+            m.Hinged("tongue", new(tx, m.H - 0.02f, back), new(0, side, 0), 9, 0, () => m.Beam(m.Era == Era.SciFi ? SpaceRails.Steel : m.Iron, new(tx, m.H - 0.02f, back), new(tx, m.H - 0.02f, z - 0.06f), Vector3.UnitY, 0.035f, 0.045f, 0, Edges.None, Faces.Bottom, 0.5f));
             m.Use("track", new(-side * x, m.H, z), Vector3.UnitZ);
             m.Use("track", new(-side * x, m.H, -z), -Vector3.UnitZ);
             m.Use("track", new(side * m.W / 2, m.H, -z + half), new(side, 0, 0));

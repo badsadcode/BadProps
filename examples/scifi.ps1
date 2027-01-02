@@ -34,7 +34,11 @@ $pieces = @(
     'scifi_mine_support', 'scifi_mine_support --name scifi_mine_support_bent --state bent', 'scifi_mine_support --name scifi_mine_support_broken --state broken',
     'scifi_mine_support --name scifi_mine_arch --shape arch', 'scifi_mine_support --name scifi_mine_arch_bent --shape arch --state bent', 'scifi_mine_support --name scifi_mine_arch_broken --shape arch --state broken',
     'scifi_mine_support --name scifi_mine_support_wide --size 6,4,0.3', 'scifi_mine_support --name scifi_mine_arch_wide --shape arch --size 6,4,0.3', 'scifi_mine_junction',
-    'wall_lamp', 'wall_lamp --name wall_lamp_red --light red', 'cage_lamp', 'cage_lamp --name cage_lamp_amber --light amber', 'work_light')
+    'wall_lamp', 'wall_lamp --name wall_lamp_red --light red', 'cage_lamp', 'cage_lamp --name cage_lamp_amber --light amber', 'work_light',
+    'scifi_mine_rails', 'scifi_mine_rails --name scifi_mine_rails_short --size 1,0.12,1.2', 'scifi_mine_rails_curve --side right', 'scifi_mine_rails_curve --name scifi_mine_rails_curve_left --side left',
+    'scifi_mine_rails_switch --side right', 'scifi_mine_rails_switch --name scifi_mine_rails_switch_left --side left', 'scifi_mine_rails_end',
+    'scifi_mine_cart --state standing --load empty', 'scifi_mine_cart --name scifi_mine_cart_rock --state standing --load rock', 'scifi_mine_cart --name scifi_mine_cart_iron --state standing --load iron', 'scifi_mine_cart --name scifi_mine_cart_crystal --state standing --load crystal',
+    'scifi_mine_cart --name scifi_mine_cart_tipped --state tipped --load rock --size 1.7,1.1,1.6', 'scifi_mine_cart --name scifi_mine_cart_tipped_empty --state tipped --load empty --size 1.7,1.1,1.6')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

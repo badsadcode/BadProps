@@ -29,6 +29,12 @@ internal static class Rocks
     internal static void Pile(Maker m, Vector3 at, Vector3 half, string ore, int stones, float square = 0, float full = 0)
     {
         var (dull, bright) = Look(m, ore);
+        Pile(m, at, half, dull.Band == Bands.Soot ? dull : new Finish(Bands.Rubble, dull.Tint * 0.95f), dull, bright, stones, square, full);
+    }
+
+    /// <summary>The same of anything: <paramref name="ground"/> is the heap, and the stones on it are of the other two.</summary>
+    internal static void Pile(Maker m, Vector3 at, Vector3 half, Finish ground, Finish dull, Finish bright, int stones, float square = 0, float full = 0)
+    {
         var random = m.Random("pile" + at);
         float roll = random.Next() * 6, one = MathF.Min(half.X, half.Z), peak = half.Y * 0.86f;
         float High(float far) => Geo.Lerp(far < 0.55f ? Geo.Lerp(1, 0.68f, far / 0.55f) : Geo.Lerp(0.68f, 0, (far - 0.55f) / 0.45f), 1, full) * peak;
@@ -39,7 +45,6 @@ internal static class Rocks
         }
         m.At(at.X, at.Y, at.Z, () =>
         {
-            var ground = dull.Band == Bands.Soot ? dull : new Finish(Bands.Rubble, dull.Tint * 0.95f);
             if (m.Level == 2 && square > 0.9f)
             {
                 // From afar a pyramid that still reaches into the corners.
