@@ -250,7 +250,13 @@ What stands against a wall has its back at -Z. `fire_extinguisher` and `wall_pip
 `cargo_sled`: `load` is a node, and the anchor for a rope is at the front, which is +Z.
 `portable_bridge`: one walks along X. The node `half` folds by 180° onto the other half. It is meant for a ditch of up to about 4 m, with a ramp on each side. The collision of a ramp is four low steps.
 
-A place for one of these that is tagged `scifi` gets the one from space: `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
+**Down in a mine.** What stands where is up to the generator of the mine, as in [Mines](#mines).
+`scifi_mine_support`: exactly as wide and as high as its place, from 1.4 x 1.6 m to 7 x 5.5 m. `--shape` is `frame` or `arch`, `--state` is `intact`, `bent` or `broken`. A beam takes `(width + height) x 3.5 %` on each side and from above, at most 0.3 m. Frames have a knee in the upper corners, and a bent one leaves up to 12 % less height in the middle. A broken one blocks the right half; the way through is on the left.
+`scifi_mine_junction`: `corner`, `branch` and `crossing` are open to the same sides as those of a `mine_junction`.
+A `mine_support` tagged `scifi` gets these, also together with `junction`, `arch`, `bent` and so on.
+`wall_lamp`, `cage_lamp`, `work_light`: `--light` is `white`, `amber`, `red`, `green` or `blue`, and `--lit no` is out. Hiding the node `lamp` puts one out too. `cage_lamp` hangs from a ceiling with its origin there; the cable is as long as the place is high, up to 4 m, and `swing` swings. `work_light`: `head` turns and `lamp_head` tilts.
+
+A place for one of these that is tagged `scifi` gets the one from space: `mine_support`, `mine_junction`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
 ## Types that exist
 
@@ -373,6 +379,9 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `modern_lantern` |  | modern | surface, floor | 0.18 x 0.34 x 0.18 | 0.108 x 0.204 x 0.108 | 0.27 x 0.51 x 0.27 | 420 |
 | `ceiling_light` |  | scifi | ceiling | 1.2 x 0.12 x 0.32 | 0.72 x 0.072 x 0.192 | 1.8 x 0.18 x 0.48 | 180 |
 | `camp_light` |  | scifi | floor | 0.26 x 0.42 x 0.26 | 0.156 x 0.252 x 0.156 | 0.39 x 0.63 x 0.39 | 240 |
+| `wall_lamp` |  | scifi | wall | 0.46 x 0.3 x 0.2 | 0.276 x 0.18 x 0.12 | 1.4 x 0.7 x 0.5 | 260 |
+| `cage_lamp` |  | scifi | ceiling | 0.34 x 0.9 x 0.34 | 0.204 x 0.54 x 0.204 | 1 x 4 x 1 | 300 |
+| `work_light` |  | scifi | floor | 1 x 1.9 x 1 | 0.6 x 1.14 x 0.6 | 2 x 3.4 x 2 | 380 |
 | `crystal_lamp` |  | fantasy | surface, floor | 0.22 x 0.42 x 0.22 | 0.08 x 0.15 x 0.08 | 1.4 x 2.6 x 1.4 | 420 |
 | `desk_lamp` |  | modern | surface | 0.24 x 0.44 x 0.34 | 0.12 x 0.2 x 0.18 | 0.5 x 0.9 x 0.8 | 420 |
 
@@ -558,6 +567,8 @@ A place for one of these that is tagged `scifi` gets the one from space: `concre
 | `drill_rig` |  | scifi | floor | 2.4 x 4.6 x 2.4 | 1.6 x 3 x 1.6 | 4 x 8 x 4 | 1110 |
 | `weather_station` |  | scifi | floor | 1.3 x 3 x 1.3 | 0.78 x 1.8 x 0.78 | 1.95 x 4.5 x 1.95 | 710 |
 | `probe` |  | scifi | floor | 1.3 x 1.4 x 1.3 | 0.78 x 0.84 x 0.78 | 1.95 x 2.1 x 1.95 | 480 |
+| `scifi_mine_support` |  | scifi | floor | 3 x 2.8 x 0.3 | 1.4 x 1.6 x 0.12 | 7 x 5.5 x 0.8 | 330 |
+| `scifi_mine_junction` |  | scifi | floor | 3 x 2.8 x 3 | 1.4 x 1.6 x 1.4 | 7 x 5.5 x 7 | 620 |
 
 ### Magic
 
@@ -736,4 +747,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete.
+For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports and lamps; rails and carts, shafts with a ladder and a lift, machinery, an entrance and small things are to come.

@@ -29,7 +29,12 @@ $pieces = @(
     'survey_marker', 'drill_rig', 'weather_station', 'probe', 'field_tent_scifi', 'field_tent_scifi --name field_tent_scifi_open --open 1', 'camp_light', 'camp_light --name camp_light_white --light white',
     'cargo_sled', 'cargo_sled --name cargo_sled_empty --load no', 'portable_bridge',
     # For whoever arrives from orbit
-    'drop_pod', 'drop_pod --name drop_pod_open --open 1')
+    'drop_pod', 'drop_pod --name drop_pod_open --open 1',
+    # Down in a mine. Supports are made for the width and height of a gallery; these are for the usual one and a wide one.
+    'scifi_mine_support', 'scifi_mine_support --name scifi_mine_support_bent --state bent', 'scifi_mine_support --name scifi_mine_support_broken --state broken',
+    'scifi_mine_support --name scifi_mine_arch --shape arch', 'scifi_mine_support --name scifi_mine_arch_bent --shape arch --state bent', 'scifi_mine_support --name scifi_mine_arch_broken --shape arch --state broken',
+    'scifi_mine_support --name scifi_mine_support_wide --size 6,4,0.3', 'scifi_mine_support --name scifi_mine_arch_wide --shape arch --size 6,4,0.3', 'scifi_mine_junction',
+    'wall_lamp', 'wall_lamp --name wall_lamp_red --light red', 'cage_lamp', 'cage_lamp --name cage_lamp_amber --light amber', 'work_light')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

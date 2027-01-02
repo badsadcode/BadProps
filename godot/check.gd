@@ -46,9 +46,10 @@ func _count(model: Node) -> Dictionary:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		triangles += m.mesh.get_faces().size() / 3
 		materials[m.mesh.surface_get_material(0)] = true
-		var b := m.global_transform * m.get_aabb()
-		box = b if first else box.merge(b)
-		first = false
+		# Corner by corner: the box around a turned box would be too large.
+		for p in m.mesh.get_faces():
+			box = AABB(m.global_transform * p, Vector3.ZERO) if first else box.expand(m.global_transform * p)
+			first = false
 	return {"triangles": triangles, "materials": materials.keys(), "box": box}
 
 func _check(file: String) -> void:
@@ -58,6 +59,10 @@ func _check(file: String) -> void:
 		var told: Dictionary = d.levels[level]
 		var model: Node3D = load("res://props/" + told.model).instantiate()
 		add_child(model)
+		# The bounds are those with everything closed.
+		for part: String in d.get("parts", {}):
+			var node: Node3D = model.find_child(part, true, false)
+			if node and d.parts[part].kind == "turn": node.rotation = Vector3.ZERO
 		var real := _count(model)
 		_expect(real.triangles == int(told.triangles), "%s: %d triangles, the json says %d" % [told.model, real.triangles, told.triangles])
 		_expect(real.materials.size() == 1, "%s has %d materials" % [told.model, real.materials.size()])

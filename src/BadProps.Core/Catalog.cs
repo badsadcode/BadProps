@@ -43,16 +43,19 @@ public static class Catalog
         ShipQuarters.Bunk, ShipQuarters.Locker, ShipQuarters.Rack, ShipQuarters.Mess, ShipQuarters.Vending, ShipStations.CrashSeat, ShipStations.Briefing, ShipStations.Console, ShipStations.Chair, ShipStations.Clone, ShipStations.MedicalBed,
         ShipFittings.Net, ShipFittings.Cart, ShipFittings.Extinguisher, ShipFittings.Lamp, ShipFittings.Grate, ShipFittings.Pipes,
         PlanetWrecks.Debris, PlanetWrecks.Gear, PlanetWrecks.Parachute, PlanetField.Marker, PlanetField.Drill, PlanetField.Weather, PlanetField.Probe, PlanetCamp.Tent, PlanetCamp.Light, PlanetCamp.Sled, PlanetCamp.Bridge,
+        SpaceMine.Support, SpaceMine.Junction, SpaceMine.WallLamp, SpaceMine.CageLamp, SpaceMine.WorkLight,
         OtherEras.CrystalLamp, OtherEras.SupplyCase, OtherEras.DeskLamp,
     ];
 
     private static readonly Dictionary<string, PropType> ByName = All.SelectMany(t => t.Aliases.Prepend(t.Id).Select(n => (n, t))).ToDictionary(p => p.n, p => p.t);
 
-    /// <summary>The type that a place asks for with its name and tags. The first tag that leads to another type counts.</summary>
+    /// <summary>The type that a place asks for with its name and tags. The first tag that leads to another type counts, and from there the next one. An era comes last: a junction in a mine is first a junction, then one of steel.</summary>
     public static string Meant(string name, IEnumerable<string> tags)
     {
         string type = Get(name).Id;
-        return tags.Select(tag => All.FirstOrDefault(t => t.For == (type, tag))?.Id).FirstOrDefault(id => id is not null) ?? type;
+        foreach (string tag in tags.OrderBy(t => t is "modern" or "scifi"))
+            type = All.FirstOrDefault(t => t.For == (type, tag))?.Id ?? type;
+        return type;
     }
 
     public static bool Knows(string name) => ByName.ContainsKey(name);
