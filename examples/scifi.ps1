@@ -40,8 +40,11 @@ $pieces = @(
     'scifi_mine_cart --state standing --load empty', 'scifi_mine_cart --name scifi_mine_cart_rock --state standing --load rock', 'scifi_mine_cart --name scifi_mine_cart_iron --state standing --load iron', 'scifi_mine_cart --name scifi_mine_cart_crystal --state standing --load crystal',
     'scifi_mine_cart --name scifi_mine_cart_tipped --state tipped --load rock --size 1.7,1.1,1.6', 'scifi_mine_cart --name scifi_mine_cart_tipped_empty --state tipped --load empty --size 1.7,1.1,1.6',
     'scifi_ladder', 'scifi_ladder --name scifi_ladder_short --size 0.84,1.2,0.24', 'scifi_ladder --name scifi_ladder_head --piece head --size 0.84,1.1,0.7',
-    'mine_lift', 'mine_lift --name mine_lift_open --open 1', 'mine_lift --name mine_lift_two_gates --gates two', 'mine_headframe', 'mine_portal', 'mine_portal --name mine_portal_sign --label yes',
-    'scifi_railing', 'scifi_railing --name scifi_railing_short --size 1,1.1,0.14', 'scifi_railing --name scifi_railing_gate --piece gate')
+    'mine_lift', 'mine_lift --name mine_lift_small --size 2.2,2.7,2.2', 'mine_lift --name mine_lift_open --open 1', 'mine_lift --name mine_lift_two_gates --gates two', 'mine_headframe', 'mine_portal', 'mine_portal --name mine_portal_sign --label yes',
+    'scifi_railing', 'scifi_railing --name scifi_railing_short --size 1,1.1,0.14', 'scifi_railing --name scifi_railing_gate --piece gate',
+    'mine_drill', 'ore_conveyor --load empty', 'ore_conveyor --name ore_conveyor_iron --load iron', 'ore_conveyor --name ore_conveyor_end --piece end --load empty', 'ore_conveyor_ramp --load empty', 'ore_conveyor_ramp --name ore_conveyor_ramp_iron --load iron',
+    'ore_crusher --load empty', 'ore_crusher --name ore_crusher_iron --load iron', 'scifi_pump', 'mine_fan', 'mine_duct', 'mine_duct --name mine_duct_bend --piece bend --size 1.2,1,1.2', 'mine_duct --name mine_duct_torn --piece torn',
+    'cable_drum --cable full', 'cable_drum --name cable_drum_lying --state lying --cable half --size 1.3,0.9,1.3')
 foreach ($piece in $pieces) {
     dotnet $tool make @($piece -split ' ') --look $Look --wear 0.45 --color $Color --accent $Accent --shared --out $Out | Out-Null
     if ($LASTEXITCODE) { throw "$piece failed" }

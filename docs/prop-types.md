@@ -262,6 +262,15 @@ A `mine_support` tagged `scifi` gets these, also together with `junction`, `arch
 `mine_headframe`: stands over a hole that is at most 1.2 m narrower and 2.4 m less deep than the frame, so 4 x 4 m for the usual 5.2 x 6.6 m. The winch is at the back. `wheel` and `drum` turn. The cable ends below the wheel at the anchor, in the middle; a game draws the rest, down to the lift.
 `scifi_railing`: joins on the left and right. `--piece gate` has a `gate` of 1 m that swings to the front.
 `mine_portal`: the way through is the width less 17 % and the height less 17 %. The front (+Z) is outside. With `--label yes` the plate over the entrance has the node `label` for a name. Lamps are `lamp_left`, `lamp_right`, `beacon_left` and `beacon_right`.
+`mine_drill`: looks at the wall with its front (+Z). `boom` lifts by 30 degrees, `hammer` slides along it and takes `drill` with it, which turns.
+`ore_conveyor`: joins along Z, from 1 to 6 m long. The belt is 15 cm below the top edge. `--piece end` has the motor and a `drum` at the front; for the other end, turn it around. The belt does not move by itself: a game pushes what lies on it.
+`ore_conveyor_ramp`: stands by itself and goes up towards the front. With its usual size it reaches just over the edge of an `ore_crusher`.
+`ore_crusher`: the hopper and the mouth are `width x 12.5 %` to the right of the middle. What comes out falls on a belt of 0.95 m height that begins below the mouth. `roller_front` and `roller_back` turn towards each other.
+`--load` fills the belts and the crusher with `rock`, `iron`, `copper`, `sulfur` or `crystal`. Without a load the crusher shows its teeth.
+`scifi_pump`: water comes in on the right and goes out at the top; both are uses of kind `join`. `valve` turns.
+`mine_fan`: `blades` turn, and a use `join` at the back is where a duct begins.
+`mine_duct`: hangs below a ceiling, with its origin there, and joins along Z. Its axis is at the height of its uses `join`. `--piece bend` leads from the back to the right, and may be turned in any way; give it about 1.2 x 1 x 1.2 m. `--piece torn` ends at the front.
+`cable_drum`: `--state` is `standing` or `lying`, `--cable` is `full`, `half` or `empty`. Lying, its height is the smaller side.
 
 A place for one of these that is tagged `scifi` gets the one from space: `ladder`, `railing`, `mine_support`, `mine_junction`, `mine_rails` and its other shapes, `mine_cart`, `concrete_barrier`, `generator`, `satellite_dish`, `tool_trolley`. `scifi_wall`, `cable_run` and `pipe_run` tagged `corner` get the corner.
 
@@ -586,6 +595,14 @@ A place for one of these that is tagged `scifi` gets the one from space: `ladder
 | `mine_headframe` | `head_frame` | scifi | floor | 5.2 x 6.5 x 6.6 | 3.4 x 4.6 x 4.4 | 9 x 14 x 11 | 700 |
 | `scifi_railing` |  | scifi | floor | 2 x 1.1 x 0.14 | 0.6 x 0.8 x 0.1 | 4 x 1.4 x 0.4 | 190 |
 | `mine_portal` |  | scifi | floor | 6 x 5 x 1.4 | 2.6 x 2.8 x 0.8 | 10 x 8 x 3 | 400 |
+| `mine_drill` | `tunnel_drill`, `drill_jumbo` | scifi | floor | 1.7 x 1.9 x 3.2 | 1.02 x 1.14 x 1.92 | 2.55 x 2.85 x 4.8 | 760 |
+| `ore_conveyor` |  | scifi | floor | 1.1 x 0.95 x 2 | 0.7 x 0.6 x 1 | 1.8 x 1.6 x 6 | 420 |
+| `ore_conveyor_ramp` |  | scifi | floor | 1.1 x 2.9 x 4.6 | 0.7 x 1.4 x 2.4 | 1.8 x 6 x 10 | 800 |
+| `ore_crusher` | `rock_crusher` | scifi | floor | 2.6 x 2.4 x 2.2 | 1.56 x 1.44 x 1.32 | 3.9 x 3.6 x 3.3 | 1000 |
+| `scifi_pump` |  | scifi | floor | 1.7 x 1.3 x 0.9 | 1.02 x 0.78 x 0.54 | 2.55 x 1.95 x 1.35 | 620 |
+| `mine_fan` |  | scifi | floor | 1.7 x 1.9 x 1.4 | 1.02 x 1.14 x 0.84 | 2.55 x 2.85 x 2.1 | 620 |
+| `mine_duct` |  | scifi | ceiling | 0.84 x 1 x 3 | 0.4 x 0.45 x 0.8 | 1.8 x 2.2 x 6 | 460 |
+| `cable_drum` |  | scifi | floor | 0.9 x 1.3 x 1.3 | 0.4 x 0.4 x 0.4 | 2 x 2.4 x 2.4 | 440 |
 
 ### Magic
 
@@ -764,4 +781,4 @@ Names that BadVillages (V) or BadShipyard (S) already use and that BadProps cann
 
 For the modern world, the first island is complete. After it come resorts, industry, building sites, offices, the capital, farms, the north and the jungle, and then small things to pick up.
 
-For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports, lamps, rails, carts, shafts and an entrance; machinery and small things are to come.
+For sci-fi, the outpost, crates, things to pick up, the inside of ships and what lies around on planets are complete. For mines there are supports, lamps, rails, carts, shafts, an entrance and machines; small things are to come.

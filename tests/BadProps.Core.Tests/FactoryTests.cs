@@ -129,6 +129,8 @@ public sealed class FactoryTests : IDisposable
     [InlineData("cable_run_corner")]
     [InlineData("pipe_run")]
     [InlineData("pipe_run_corner")]
+    [InlineData("ore_conveyor")]
+    [InlineData("mine_duct")]
     public void PiecesReachTheEdgeWhereTheNextOneBegins(string type)
     {
         foreach (var look in Enum.GetValues<Look>())

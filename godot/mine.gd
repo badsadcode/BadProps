@@ -82,6 +82,7 @@ func _ready() -> void:
 	await _shot("mine_rails")
 	await _shaft(Vector3(80, 0, 0))
 	await _portal(Vector3(120, 0, 0))
+	await _machines(Vector3(160, 0, 0))
 	get_tree().quit()
 
 ## A shaft of 4 x 4 m, 9 m deep, with a ladder and a lift that hangs halfway.
@@ -115,6 +116,25 @@ func _portal(at: Vector3) -> void:
 	_put("floodlight", at + Vector3(4, 0, 2.5), 200)
 	_camera.look_at_from_position(at + Vector3(4.6, 1.9, 9), at + Vector3(0, 2.3, 0))
 	await _shot("mine_portal")
+
+## Ore comes out of a heap, goes up into the crusher and away on a belt. Next to it a fan with its duct, a pump and a drill.
+func _machines(at: Vector3) -> void:
+	_put("ore_conveyor_ramp_iron", at + Vector3(0, 0, -3.2))
+	_put("ore_crusher_iron", at + Vector3(-0.32, 0, 0))
+	_put("ore_conveyor_iron", at + Vector3(0, 0, 1.9))
+	_put("ore_conveyor_iron", at + Vector3(0, 0, 3.9))
+	_put("ore_conveyor_end", at + Vector3(0, 0, 5.9))
+	_put("scifi_pump", at + Vector3(3.2, 0, 1.2), -20)
+	_put("cable_drum", at + Vector3(2.9, 0, 3.6), 30)
+	_put("cable_drum_lying", at + Vector3(4.6, 0, 3.0))
+	_put("mine_drill", at + Vector3(-4.2, 0, 1.5), 25)
+	_put("mine_fan", at + Vector3(4.4, 0, -1.6))
+	# The ducts hang 3 m up in the mine; here they go on behind the fan at its height.
+	_put("mine_duct", at + Vector3(4.4, 1.49, -3.8))
+	_put("mine_duct_bend", at + Vector3(4.58, 1.49, -5.9), -90)
+	for n: Array in [["machines", Vector3(5.4, 3.2, 7.4), Vector3(0.1, 0.9, 0.4)], ["machines_crusher", Vector3(-2.2, 4.2, 3.2), Vector3(0.1, 1.5, 0)], ["machines_drill", Vector3(-6.4, 1.9, 4.0), Vector3(-3.9, 0.95, 1.7)], ["machines_fan", Vector3(7.6, 2.2, -1.2), Vector3(4.3, 1.0, -3.0)]]:
+		_camera.look_at_from_position(at + n[1], at + n[2])
+		await _shot("mine_" + n[0])
 
 func _block(at: Vector3, size: Vector3) -> void:
 	var block := MeshInstance3D.new()
